@@ -19,7 +19,7 @@ ALIASES = {"⬜": "ready", "🟡": "in-progress", "🔵": "built", "✅": "verif
            "in progress": "in-progress", "done": "verified"}
 
 STATUS_RE = re.compile(r"^\*\*Status:\*\* `(?P<tag>.)` (?P<word>[^(\n]*?)"
-                       r"(?: \(branch `(?P<branch>[^`]*)`\))?\s*$", re.M)
+                       r"(?: \(branch `(?P<branch>[^`]*)`\))?[ \t]*$", re.M)
 
 
 def fail(msg):
