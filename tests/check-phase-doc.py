@@ -6,7 +6,8 @@ Usage:
   python3 tests/check-phase-doc.py FIXTURE NN [NN ...]
       [--transcript RUN.jsonl]   also check REQUIREMENTS was only grepped or read by section (N1.3)
       [--compare HANDWRITTEN.md] report structural differences from a hand-written phase doc
-      [--new-d D21]              that D-id must now be in REQUIREMENTS and greps to one HISTORY line (R5.3)
+      [--new-d-after 20]         some D-id above D20 is now in REQUIREMENTS, has a HISTORY line and is used by a written doc (R5.3)
+      [--refused NN]             phase NN (done in PLAN) got no phase.md
 Templates are read from this repo (the script's parent folder). Exits non-zero on any failure.
 """
 import argparse, glob, json, os, re, sys
@@ -21,6 +22,15 @@ def template_headings():
     t = open(os.path.join(REPO, 'templates', 'PHASE.md')).read()
     sk = re.search(r'```markdown\n(.*?)\n```', t, re.S).group(1)
     return [l for l in sk.splitlines() if l.startswith('## ')]
+
+def template_testing_labels():
+    t = open(os.path.join(REPO, 'templates', 'PHASE.md')).read()
+    sk = re.search(r'```markdown\n(.*?)\n```', t, re.S).group(1)
+    return testing_labels(sk)
+
+def testing_labels(doc):
+    td = re.search(r'## Testing Decisions\n(.*?)\n## ', doc, re.S)
+    return re.findall(r'^- \*\*([^*]+):\*\*', td.group(1), re.M) if td else []
 
 def ids(text, p):
     """R7 / R7.1 / N3.2 / D10 style IDs with prefix p, as a set."""
@@ -72,6 +82,8 @@ def check_phase(fx, nn, reqs):
     rows = set(re.findall(r'^\| (R\d+\.\d+) \|', reqs, re.M))
     kids = {r for r in ids(doc, 'R') if '.' in r and r.split('.')[0] in closes}
     (ok if kids <= rows else bad)(f'{nn}: R children named exist in REQUIREMENTS (unknown: {sorted(kids - rows)})')
+    tl, wl = testing_labels(doc), template_testing_labels()
+    (ok if tl == wl else bad)(f'{nn}: Testing Decisions labels are the template\'s (got {tl}, want {wl})')
     stories = re.findall(r'^\d+\. As ', doc, re.M)
     (ok if len(stories) >= 10 else bad)(f'{nn}: long user-story list ({len(stories)} stories, want >= 10)')
     (ok if not re.search(r'```', doc) else bad)(f'{nn}: no code blocks in the phase doc')
@@ -81,9 +93,7 @@ def struct(doc):
     """Headings, meta field labels and the bold labels under Testing Decisions."""
     lines = doc.splitlines()
     meta = [f.strip().split(' ')[0] for f in lines[2].strip('_').split('·')] if len(lines) > 2 else []
-    td = re.search(r'## Testing Decisions\n(.*?)\n## ', doc, re.S)
-    lab = re.findall(r'^- \*\*([^*]+):\*\*', td.group(1), re.M) if td else []
-    return {'headings': [l for l in lines if l.startswith('#')][1:], 'meta': meta, 'testing labels': lab}
+    return {'headings': [l for l in lines if l.startswith('#')][1:], 'meta': meta, 'testing labels': testing_labels(doc)}
 
 def compare(doc, hand):
     h, g = struct(open(hand).read()), struct(doc)
@@ -117,19 +127,24 @@ def check_transcript(path):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('fixture'); a.add_argument('phases', nargs='+')
-    a.add_argument('--transcript'); a.add_argument('--compare'); a.add_argument('--new-d')
+    a.add_argument('--transcript'); a.add_argument('--compare'); a.add_argument('--new-d-after', type=int)
+    a.add_argument('--refused', action='append', default=[])
     o = a.parse_args()
     reqs = open(os.path.join(o.fixture, 'docs', 'REQUIREMENTS.md')).read()
     docs = [check_phase(o.fixture, nn, reqs) for nn in o.phases]
     if o.compare and docs[0]: compare(docs[0], o.compare)
     if o.transcript: check_transcript(o.transcript)
-    if o.new_d:
-        d = o.new_d
-        (ok if re.search(r'^- \*\*' + d + r':\*\* ', reqs, re.M) else bad)(f'R5.3: {d} line in REQUIREMENTS')
+    if o.new_d_after is not None:
+        new = sorted({d for d in re.findall(r'^- \*\*(D\d+):\*\* ', reqs, re.M) if int(d[1:]) > o.new_d_after})
+        (ok if new else bad)(f'R5.3: new D-id above D{o.new_d_after} in REQUIREMENTS ({new})')
         hist = open(os.path.join(o.fixture, 'docs', 'HISTORY.md')).read()
-        n = len(re.findall(r'^- \*\*' + d + r'\b', hist, re.M))
-        (ok if n >= 1 else bad)(f'R5.3: {d} has a HISTORY entry line ({n})')
-        (ok if any(d in (x or '') for x in docs) else bad)(f'R5.3: a written phase doc uses {d}')
+        for d in new:
+            n = len(re.findall(r'^- \*\*' + d + r'\b', hist, re.M))
+            (ok if n == 1 else bad)(f'R5.3: {d} greps to one HISTORY entry line ({n})')
+            (ok if any(d in (x or '') for x in docs) else bad)(f'R5.3: a written phase doc uses {d}')
+    for nn in o.refused:
+        found = glob.glob(os.path.join(o.fixture, 'docs', 'phases', nn + '-*', 'phase.md'))
+        (ok if not found else bad)(f'{nn}: done phase refused, no phase.md written ({found})')
     print(f'\n{len(fails)} failed' if fails else '\nall passed')
     sys.exit(1 if fails else 0)
 
