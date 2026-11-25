@@ -123,11 +123,10 @@ _Last updated: 2026-11-25_
 | R12.3 | Piloted on a copy of japanese-dictionary-services | The copy ends in the R2.2 layout; the real repo is untouched | `⬜` |
 | R12.4 | Adds one line to the project's CLAUDE.md: read `docs/JUMPPOINT.md` first | CLAUDE.md has exactly one such line, added once | `⬜` |
 
-### R13: tdd `⬜`
-
+### R13: tdd `🔵`
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R13.1 | Builds one task test-first (red, green, refactor), recreated from Pocock's tdd | Each task's commit includes tests that failed before the change | `⬜` |
+| R13.1 | Builds one task test-first (red, green, refactor), recreated from Pocock's tdd | Each task's commit includes tests that failed before the change | `🔵` |
 
 ### R14: review-phase `⬜`
 

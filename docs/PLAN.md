@@ -13,7 +13,7 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 | 01 | Foundation | R1, R2, R3 | N2.1, N2.2, N3.1 | none | `⬜` |
 | 02 | State skills | R4, R8, R9, R10 | N1.1, N1.4, N1.5, N6.2 | 01 | `⬜` |
 | 03 | Phase and task docs | R5, R6 | N1.3 | 01 | `⬜` |
-| 04 | Build | R7, R13, R14 | N3.2, N6.1 | 02, 03 | `⬜` |
+| 04 | Build | R7, R13, R14 | N3.2, N6.1 | 02, 03 | `🟡` |
 | 05 | Change and migration | R11, R12 | N1.2, N4.1, N5.1, N2.3 | 04 | `⬜` |
 
 **Parallel:** 02 and 03 can run at the same time once 01 is done.
