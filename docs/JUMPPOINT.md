@@ -6,9 +6,11 @@ _Last updated: 2026-11-25 · hand-written until update-jumppoint exists (phase 0
 
 ## Next
 
-- **Phase 01: Foundation:** `⬜`, nothing blocks it. Closes R1, R2, R3. See [PLAN.md § 01](PLAN.md#01-foundation).
-- **Next action:** build [task 01: plugin and grill-requirements tracer](phases/01-foundation/tasks/01-plugin-tracer.md), the only frontier task. Context: [phases/01-foundation/phase.md](phases/01-foundation/phase.md). implement-phase doesn't exist yet, so build by hand and update status lines by hand.
-- **After that:** phases 02 and 03 can run in parallel windows.
+- **Build state:** all work is on branch `build/all-phases` (never `main`). Paused mid-run on 2026-11-25. Shared build notes for implementers were in the session scratchpad and may be gone; the rules are in each phase doc and `templates/`.
+- **Done (merged):** phase 01 tasks 01–07 (01, 03, 06 `🔵`, rest `✅`); phase 02 tasks 01–07 (06 `🔵`); phase 03 task 03; phase 04 tasks 01 (`🔵`) and 05. Status lines in each task file are current.
+- **In flight when paused:** phase 03 tasks 01–02 (branch `p03-t01-02`) and phase 04 task 02 (branch `p04-t02`). Merge them into `build/all-phases` if they finished, otherwise rebuild.
+- **Next action:** remaining frontier: [phase 03 task 04](phases/03-phase-and-task-docs/tasks/04-to-tasks-rerun.md) (after 03/01), then phase 04 tasks 03, 04, 06, then all of phase 05. Then review the branch with `review-phase`, roll up status with `skills/update-status`, archive done phases, and run `update-jumppoint`.
+- **Open conflict:** D1's plugin name `budhil-thijm-skills` contains the author's name; N3.1 forbids personal names. Needs the user's call (rename vs amend N3.1).
 
 ## Open questions
 
