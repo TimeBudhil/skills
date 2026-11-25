@@ -4,7 +4,7 @@ Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text he
 
 _Last updated: 2026-11-25_
 
-_Bootstrap: drafted by hand because to-plan doesn't exist yet. Once a phase ships its skill, later phases use it (dogfooding): after P2 and P3, P4 and P5 get their phase docs and tasks from to-phase-doc and to-tasks._
+_Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase docs were written by hand on 2026-11-25. Tasks for all five phases were also written by hand. The hand-written 04 phase doc and tasks are comparison fixtures for to-phase-doc and to-tasks (tasks 03/01, 03/04)._
 
 ## Phases
 
@@ -23,35 +23,35 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. Once a phase ship
 - **Closes:** R1 (plugin manifest, marketplace, README, MIT notice, grill-me recommendation, global grill-requirements removed), R2 (every doc template, layout, ID scheme, status tags, Decisions/Open Questions, HISTORY format, phase archive rule), R3 (grill-requirements moved into the plugin and upgraded to write REQUIREMENTS, GLOSSARY and HISTORY).
 - **Why first:** every other skill writes from the R2 templates, and grill-requirements is the main starting point (R3.1).
 - **Done when:** the plugin installs, all templates exist, and a grill-requirements run in an empty folder produces the three docs from them.
-- **Folder:** `phases/01-foundation/` (hand-written)
+- **Phase doc:** [phases/01-foundation/phase.md](phases/01-foundation/phase.md) · [7 tasks](phases/01-foundation/tasks/)
 
 ## 02: State skills
 
 - **Closes:** R4 to-plan, R8 update-status, R9 update-jumppoint, R10 gather-jumppoint.
 - **Why here:** they read and write PLAN, JUMPPOINT and status tags, which P4 and P5 depend on. Once to-plan exists, re-run it on this file to check it reproduces this plan's shape.
 - **Done when:** to-plan regenerates this PLAN.md from REQUIREMENTS.md, update-jumppoint writes a JUMPPOINT.md for this repo, and gather-jumppoint resumes from it.
-- **Folder:** `phases/02-state-skills/` (hand-written)
+- **Phase doc:** [phases/02-state-skills/phase.md](phases/02-state-skills/phase.md) · [7 tasks](phases/02-state-skills/tasks/)
 
 ## 03: Phase and task docs
 
 - **Closes:** R5 to-phase-doc (adapted from Pocock's to-spec), R6 to-tasks (adapted from to-tickets).
 - **Why here:** P4 needs the phase.md and task-file formats, and its tasks can be produced by these skills.
 - **Done when:** to-phase-doc and to-tasks produce `phases/04-build/` for this repo.
-- **Folder:** `phases/03-phase-and-task-docs/` (hand-written)
+- **Phase doc:** [phases/03-phase-and-task-docs/phase.md](phases/03-phase-and-task-docs/phase.md) · [4 tasks](phases/03-phase-and-task-docs/tasks/)
 
 ## 04: Build
 
 - **Closes:** R7 implement-phase (adapted from implement-spec), R13 tdd, R14 review-phase.
 - **Why here:** needs task files (P3) and update-status claims (P2).
 - **Done when:** implement-phase builds P5's tasks in at least two parallel windows without a collision, and the phase is archived per R2.7.
-- **Folder:** `phases/04-build/` (from to-phase-doc + to-tasks)
+- **Phase doc:** [phases/04-build/phase.md](phases/04-build/phase.md) · [6 tasks](phases/04-build/tasks/)
 
 ## 05: Change and migration
 
 - **Closes:** R11 amend, R12 restructure (including the pilot on a copy of japanese-dictionary-services).
 - **Why last:** amend edits phases and tasks (P3, P4 formats); the pilot is the end-to-end check of the whole pack.
 - **Done when:** the pilot copy ends in the standard layout, the fresh-window test (N4.1) passes on it, and two grill-requirements runs on the same input match in structure (N2.3).
-- **Folder:** `phases/05-change-and-migration/` (from to-phase-doc + to-tasks, built by implement-phase)
+- **Phase doc:** [phases/05-change-and-migration/phase.md](phases/05-change-and-migration/phase.md) · [5 tasks](phases/05-change-and-migration/tasks/), built by implement-phase
 
 ## Not planned
 

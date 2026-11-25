@@ -229,6 +229,7 @@ _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security 
 - **D17:** PLAN.md stays at or under 150 lines; done phases collapse to one line each.
 - **D18:** The phase review skill is named `review-phase`, to avoid clashing with the built-in `/code-review`.
 - **D19:** Doc templates are standalone files in one shared `templates/` folder, referenced by every skill, so a format change is made once.
+- **D20:** One test seam for the whole pack: run a skill on a throwaway fixture project and check only the docs it leaves (headings, IDs, links, budgets).
 - **D12:** GLOSSARY.md replaces the example repo's CONTEXT.md.
 - **D13:** grill-me stays external and is recommended in the README.
 

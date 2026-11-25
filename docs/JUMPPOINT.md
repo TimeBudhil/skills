@@ -7,7 +7,7 @@ _Last updated: 2026-11-25 · hand-written until update-jumppoint exists (phase 0
 ## Next
 
 - **Phase 01: Foundation** — `⬜`, nothing blocks it. Closes R1, R2, R3. See [PLAN.md § 01](PLAN.md#01-foundation).
-- **Next action:** create `phases/01-foundation/phase.md` and its tasks by hand (to-phase-doc and to-tasks don't exist yet), then build them.
+- **Next action:** build [task 01: plugin and grill-requirements tracer](phases/01-foundation/tasks/01-plugin-tracer.md), the only frontier task. Context: [phases/01-foundation/phase.md](phases/01-foundation/phase.md). implement-phase doesn't exist yet, so build by hand and update status lines by hand.
 - **After that:** phases 02 and 03 can run in parallel windows.
 
 ## Open questions
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | Active phase: `phase.md` + `tasks/NN-slug.md` (none yet) |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Phase docs and tasks for 01–05 written, all ready |

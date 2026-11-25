@@ -41,3 +41,15 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 - **Old R2.1:** "The pack ships one template per doc: JUMPPOINT, REQUIREMENTS, PLAN, HISTORY, GLOSSARY, phase.md, task file | Each template exists with fixed headings; every skill writes from its template".
 - **Why:** the old text didn't say where templates live, so they could end up embedded in each skill's instructions (as the current grill-requirements' template.md sits in its own skill folder). One shared folder means a format is adjusted once and every skill follows it.
 - **Affected:** phase 01 (not started), which already closes R2. No other phase or task changes.
+
+## 2026-11-25: Phase docs 01–05 written (D20)
+
+- All five phase docs were written by hand with Matt Pocock's to-spec structure, into `docs/phases/NN-slug/phase.md`, not an issue tracker (D3). The user asked for every phase at once, rather than just 01.
+- **D20:** one test seam, run a skill on a fixture and check the docs it leaves. Rejected: headless `claude -p` scripts (could come later with S2), manual review only.
+- **Fact checked:** plugin skills reach shared files through `${CLAUDE_PLUGIN_ROOT}`, which several official plugins use. That makes D19's shared `templates/` folder workable. `${CLAUDE_SKILL_DIR}` is for one skill's own files.
+
+## 2026-11-25: Tasks for phases 01–05 written by hand
+
+- 29 tasks in all (7, 7, 4, 6, 5), each a vertical slice with blockers, the R/N-ids it covers, an acceptance checklist and status ready. Every R child of each phase is covered by at least one task.
+- The user asked for 04 and 05 too, rather than leaving them for to-tasks to generate (PLAN's earlier plan). The hand-written 04 tasks become the comparison fixture for to-tasks.
+- Phase 01 tasks 02–04 are chained because all three edit grill-requirements; task 05 (templates) can run in parallel with 03–04.
