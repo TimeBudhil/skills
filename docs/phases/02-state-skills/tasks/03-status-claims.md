@@ -6,8 +6,8 @@
 
 **Covers:** R8.1
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `p02-t03-04`)
 
-- [ ] Claiming a ready task writes 'in progress' and the branch name
-- [ ] A second claim on the same task is refused with the holder's branch
-- [ ] A manual run can set any status on a fixture task
+- [x] Claiming a ready task writes 'in progress' and the branch name
+- [x] A second claim on the same task is refused with the holder's branch
+- [x] A manual run can set any status on a fixture task
