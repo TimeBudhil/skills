@@ -35,3 +35,9 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 - **D17 (O5):** PLAN.md budget of 150 lines, done phases collapsed. Accepted as advised.
 - **D18 (O6):** `review-phase` name accepted, to avoid the built-in `/code-review`.
 - **S7–S11** added as queued ideas, deliberately not investigated: expanded amend, idea queue, screenshot e2e tests, build-mvp/prototype workflow, opinionated UI-dev skills. Queuing them this way is itself the S8 idea.
+
+## 2026-11-25: R2.1 amended (D19)
+
+- **Old R2.1:** "The pack ships one template per doc: JUMPPOINT, REQUIREMENTS, PLAN, HISTORY, GLOSSARY, phase.md, task file | Each template exists with fixed headings; every skill writes from its template".
+- **Why:** the old text didn't say where templates live, so they could end up embedded in each skill's instructions (as the current grill-requirements' template.md sits in its own skill folder). One shared folder means a format is adjusted once and every skill follows it.
+- **Affected:** phase 01 (not started), which already closes R2. No other phase or task changes.

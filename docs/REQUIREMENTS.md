@@ -32,7 +32,7 @@ _Last updated: 2026-11-25_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R2.1 | The pack ships one template per doc: JUMPPOINT, REQUIREMENTS, PLAN, HISTORY, GLOSSARY, phase.md, task file | Each template exists with fixed headings; every skill writes from its template | `⬜` |
+| R2.1 | The pack ships one template file per doc (JUMPPOINT, REQUIREMENTS, PLAN, HISTORY, GLOSSARY, phase.md, task file) in one shared `templates/` folder; skills point to these files and never copy their content into SKILL.md (D19) | Editing one template changes the output of every skill that writes that doc; no SKILL.md contains a doc's headings | `⬜` |
 | R2.2 | All docs live in the project's `docs/`, UPPERCASE names; phases in `docs/phases/NN-slug/phase.md`, tasks in `docs/phases/NN-slug/tasks/NN-slug.md` | A fresh project after the main flow has exactly this layout | `⬜` |
 | R2.3 | ID scheme: R/N (with `.n` children), S, X, D, O; phase NN matches its PLAN number; task NN within its phase | IDs are never renumbered or reused; a removed ID stays retired | `⬜` |
 | R2.4 | Status tags `⬜ 🟡 🔵 ✅` on R/N rows, tasks and phases | Every row, task and phase carries exactly one tag | `⬜` |
@@ -228,6 +228,7 @@ _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security 
 - **D16:** Build the main stack first; small-project adjustments are Stretch (S6).
 - **D17:** PLAN.md stays at or under 150 lines; done phases collapse to one line each.
 - **D18:** The phase review skill is named `review-phase`, to avoid clashing with the built-in `/code-review`.
+- **D19:** Doc templates are standalone files in one shared `templates/` folder, referenced by every skill, so a format change is made once.
 - **D12:** GLOSSARY.md replaces the example repo's CONTEXT.md.
 - **D13:** grill-me stays external and is recommended in the README.
 
