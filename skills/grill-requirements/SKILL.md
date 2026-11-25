@@ -113,3 +113,7 @@ Then write the other two docs:
 - **HISTORY:** if `docs/HISTORY.md` doesn't exist, write it from its template's skeleton with one entry for this session. If it exists, append the entry the way its template says, without reading the file. The entry has one line per D-id you recorded (the why and the rejected alternatives), and one line per ID you retired or replaced, with its old text.
 
 Done when the user confirms the files; REQUIREMENTS' `##` headings are exactly its template's, in the template's order; every R and N row carries exactly one status tag; every R and N child has an acceptance criterion; GLOSSARY holds every term on your list; and every D-id you recorded greps to exactly one line in HISTORY.
+
+### 8. Offer JUMPPOINT
+
+Follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Never write `docs/JUMPPOINT.md` yourself.

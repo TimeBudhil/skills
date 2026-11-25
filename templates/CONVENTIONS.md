@@ -65,3 +65,15 @@ A phase is archived once every one of its tasks is `✅` (update-status reports 
 4. **Collapse PLAN.** Delete the phase's `## NN:` section; its Phases table row, at `✅`, is its one line (D17).
 
 The phase's number is never reused. Anything that pointed into the deleted folder points to the HISTORY entry instead.
+
+## Offer protocol
+
+Every skill that writes docs ends with this step, after its own docs are written and checked. It's the only way a skill other than update-jumppoint touches JUMPPOINT (R9.2, N1.4, N6.2).
+
+1. **Ask.** Ask the user one question: "update JUMPPOINT now?" (with `AskUserQuestion` if it's available, recommended answer yes). Never skip the question and never treat silence or an earlier yes as a yes.
+2. **On no:** stop. Don't read, write or touch `docs/JUMPPOINT.md`; it stays unchanged. Say `/update-jumppoint` refreshes it anytime.
+3. **On yes:** start one subagent (the Agent tool) with this one-line brief, and do nothing else with JUMPPOINT yourself:
+
+   > Run the update-jumppoint skill on this project's docs/ and reply with exactly one line: the file's line count and the next phase it names, or the error.
+
+4. **Relay.** Show the user the subagent's one-line result as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
