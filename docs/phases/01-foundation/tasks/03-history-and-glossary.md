@@ -6,9 +6,11 @@
 
 **Covers:** R2.5 (HISTORY link), R2.6, R3.3
 
-**Status:** ready
+**Status:** `🔵` built, not verified (branch `p01-t03-04`)
 
-- [ ] A first run in an empty folder leaves REQUIREMENTS, GLOSSARY and HISTORY in `docs/`
-- [ ] Every D-id greps to exactly one HISTORY entry
+- [x] A first run in an empty folder leaves REQUIREMENTS, GLOSSARY and HISTORY in `docs/`
+- [x] Every D-id greps to exactly one HISTORY entry
 - [ ] The skill appends to HISTORY without reading it whole
-- [ ] GLOSSARY holds the domain terms the interview used
+- [x] GLOSSARY holds the domain terms the interview used
+
+_Unverified: "appends to HISTORY without reading it whole" is checked on task 04's update run (a first run has no HISTORY to append to)._

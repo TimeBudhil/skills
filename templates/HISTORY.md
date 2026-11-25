@@ -8,6 +8,7 @@
 - **Budget:** none for the file. One entry per session or event; one line per ID touched.
 - **Creating:** write the skeleton below once, with the title, the preamble line and the first entry. Never rewrite the file after that.
 - **Appending:** add new entries at the bottom without opening the file, e.g. a shell append (`cat >> docs/HISTORY.md <<'EOF'` … `EOF`), starting with a blank line. To check what's already there (the highest D-id used, whether an ID has an entry), grep; don't read.
+- **Entry kinds:** most entries record decisions and changed IDs (the skeleton's entry). A phase archive is also an entry in the same shape, headed `## YYYY-MM-DD: Phase NN <Name> archived (<R-ids closed>)`; its lines are set by `CONVENTIONS.md` § Archiving a phase.
 - **Never edit or delete** an existing entry. A correction is a new entry.
 - **Next free ID:** HISTORY keeps retired and closed IDs after REQUIREMENTS drops their text, so grep both files before numbering a new D, O or other ID.
 
