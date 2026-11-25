@@ -6,7 +6,7 @@
 
 **Covers:** R11.1, R11.2, N1.2
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] The changed row keeps its ID
 - [ ] One HISTORY entry holds the old and new text and the why

@@ -6,7 +6,7 @@
 
 **Covers:** R6.1 (re-run), R9.2 (offer in to-tasks)
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] With one task claimed, a re-run leaves it byte-identical
 - [ ] A run on phase 04 of a copy of this repo covers R7, R13, R14; the differences from the hand-written tasks are reviewed

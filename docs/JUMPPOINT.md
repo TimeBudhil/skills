@@ -6,7 +6,7 @@ _Last updated: 2026-11-25 · hand-written until update-jumppoint exists (phase 0
 
 ## Next
 
-- **Phase 01: Foundation** — `⬜`, nothing blocks it. Closes R1, R2, R3. See [PLAN.md § 01](PLAN.md#01-foundation).
+- **Phase 01: Foundation:** `⬜`, nothing blocks it. Closes R1, R2, R3. See [PLAN.md § 01](PLAN.md#01-foundation).
 - **Next action:** build [task 01: plugin and grill-requirements tracer](phases/01-foundation/tasks/01-plugin-tracer.md), the only frontier task. Context: [phases/01-foundation/phase.md](phases/01-foundation/phase.md). implement-phase doesn't exist yet, so build by hand and update status lines by hand.
 - **After that:** phases 02 and 03 can run in parallel windows.
 

@@ -6,7 +6,7 @@
 
 **Covers:** R9.2, N1.4, N6.2
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] grill-requirements and to-plan both ask before updating JUMPPOINT
 - [ ] On yes, the main transcript holds only the subagent's one-line result

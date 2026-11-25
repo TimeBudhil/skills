@@ -6,7 +6,7 @@
 
 **Covers:** R4.1, R4.2, N1.3, N1.5
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] On a copy of this repo, the output reproduces the hand-written PLAN's shape
 - [ ] Every In-Scope R-id is in exactly one phase; PLAN holds no task text

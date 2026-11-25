@@ -6,7 +6,7 @@
 
 **Covers:** R6.1, R6.2, R6.3
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] No task file appears before approval
 - [ ] Every R-id in the phase is covered by at least one task

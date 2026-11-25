@@ -21,7 +21,7 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 ## 01: Foundation
 
 - **Closes:** R1 (plugin manifest, marketplace, README, MIT notice, grill-me recommendation, global grill-requirements removed), R2 (every doc template, layout, ID scheme, status tags, Decisions/Open Questions, HISTORY format, phase archive rule), R3 (grill-requirements moved into the plugin and upgraded to write REQUIREMENTS, GLOSSARY and HISTORY).
-- **Why first:** every other skill writes from the R2 templates, and grill-requirements is the main starting point (R3.1).
+- **Why here:** every other skill writes from the R2 templates, and grill-requirements is the main starting point (R3.1).
 - **Done when:** the plugin installs, all templates exist, and a grill-requirements run in an empty folder produces the three docs from them.
 - **Phase doc:** [phases/01-foundation/phase.md](phases/01-foundation/phase.md) · [7 tasks](phases/01-foundation/tasks/)
 
@@ -49,7 +49,7 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 ## 05: Change and migration
 
 - **Closes:** R11 amend, R12 restructure (including the pilot on a copy of japanese-dictionary-services).
-- **Why last:** amend edits phases and tasks (P3, P4 formats); the pilot is the end-to-end check of the whole pack.
+- **Why here:** amend edits phases and tasks (P3, P4 formats); the pilot is the end-to-end check of the whole pack.
 - **Done when:** the pilot copy ends in the standard layout, the fresh-window test (N4.1) passes on it, and two grill-requirements runs on the same input match in structure (N2.3).
 - **Phase doc:** [phases/05-change-and-migration/phase.md](phases/05-change-and-migration/phase.md) · [5 tasks](phases/05-change-and-migration/tasks/), built by implement-phase
 

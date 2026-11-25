@@ -6,7 +6,7 @@
 
 **Covers:** R7.1 (subset), R7.2
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] `/implement-phase NN 02,04` builds only those tasks
 - [ ] Two windows started on the same phase never build the same task

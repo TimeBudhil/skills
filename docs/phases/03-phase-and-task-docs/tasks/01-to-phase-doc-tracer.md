@@ -6,7 +6,7 @@
 
 **Covers:** R5.1, R5.2, N1.3
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] Run on phase 04 of a copy of this repo, the output has every template heading and names R7, R13, R14 and the right N and D-ids
 - [ ] The transcript shows only grep or section reads of REQUIREMENTS

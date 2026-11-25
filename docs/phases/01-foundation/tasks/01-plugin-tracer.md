@@ -6,7 +6,7 @@
 
 **Covers:** R1.1, R2.1 (REQUIREMENTS template only), R2.2, R3.1
 
-**Status:** 🔵 built, one check unverified (branch `p01-t01-02`)
+**Status:** `🔵` built, not verified (branch `p01-t01-02`): one check unverified
 
 - [x] `/plugin marketplace add` on the repo, then install, lists grill-requirements under the plugin's namespace
 - [ ] In an empty folder with only this plugin enabled, a run writes `docs/REQUIREMENTS.md`

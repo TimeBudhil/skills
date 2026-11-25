@@ -6,7 +6,7 @@
 
 **Covers:** R10.1
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] In a fresh window on a copy of this repo, the brief names the next phase, its open tasks and their R-ids
 - [ ] The transcript shows only JUMPPOINT and the files it links being read

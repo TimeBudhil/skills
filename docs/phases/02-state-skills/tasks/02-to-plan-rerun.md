@@ -6,7 +6,7 @@
 
 **Covers:** R4.3, N1.5
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] With one phase marked started and a requirement added, a re-run leaves the started phase byte-identical
 - [ ] The new requirement lands in an unstarted or new phase
