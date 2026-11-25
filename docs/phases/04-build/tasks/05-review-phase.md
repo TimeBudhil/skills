@@ -6,8 +6,7 @@
 
 **Covers:** R14.1
 
-**Status:** `⬜` ready
-
+**Status:** `🟡` in progress (branch `p04-t05`)
 - [ ] A planted skipped acceptance item is reported with its R-id and file
 - [ ] A planted convention break is reported under standards
 - [ ] Runs with only this plugin enabled
