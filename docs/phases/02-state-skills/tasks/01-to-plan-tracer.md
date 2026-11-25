@@ -6,9 +6,11 @@
 
 **Covers:** R4.1, R4.2, N1.3, N1.5
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `p02-t01-02`)
 
-- [ ] On a copy of this repo, the output reproduces the hand-written PLAN's shape
-- [ ] Every In-Scope R-id is in exactly one phase; PLAN holds no task text
-- [ ] PLAN is within 150 lines
-- [ ] The transcript shows no whole-file read of REQUIREMENTS
+- [x] On a copy of this repo, the output reproduces the hand-written PLAN's shape
+- [x] Every In-Scope R-id is in exactly one phase; PLAN holds no task text
+- [x] PLAN is within 150 lines
+- [x] The transcript shows no whole-file read of REQUIREMENTS
+
+_Checked:_ headless run on a scratch copy of this repo's docs (PLAN, phases and JUMPPOINT removed): `tests/check-plan.py` PASS (template headings, table columns and field labels match the hand-written PLAN; 80 lines; 8 phases; all 14 capabilities once), `tests/check-no-whole-read.py` PASS (REQUIREMENTS touched only by the skill's grep/sed commands). The phase cut (8 phases) differs from the hand-written 5; the check is shape, not cut.

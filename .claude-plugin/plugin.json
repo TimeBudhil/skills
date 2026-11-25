@@ -5,6 +5,7 @@
   "license": "MIT",
   "keywords": ["requirements", "planning", "docs", "skills"],
   "skills": [
-    "./skills/grill-requirements"
+    "./skills/grill-requirements",
+    "./skills/to-plan"
   ]
 }
