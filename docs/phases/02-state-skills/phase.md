@@ -1,6 +1,6 @@
 # Phase 02: State skills
 
-_Written 2026-11-25 · closes R4, R8, R9, R10 · checks N1.1, N1.4, N1.5, N6.2 · decisions D5–D8, D10, D17 · blocked by: 01 · can run in parallel with 03 · status `🔵`_
+_Written 2026-11-25 · closes R4, R8, R9, R10 · checks N1.1, N1.4, N1.5, N6.2 · decisions D5–D8, D10, D17 · blocked by: 01 · can run in parallel with 03 · status `⬜`_
 
 ## Problem Statement
 
