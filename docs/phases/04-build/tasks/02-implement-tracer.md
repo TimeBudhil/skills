@@ -6,7 +6,7 @@
 
 **Covers:** R7.1 (whole phase), R7.2, R7.4
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] On a fixture with tasks A, B and C (C blocked by A and B), C starts only after A and B are ✅
 - [ ] Each task is claimed before work and its status is current after

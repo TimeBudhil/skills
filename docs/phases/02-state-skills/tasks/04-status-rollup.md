@@ -6,7 +6,7 @@
 
 **Covers:** R8.2, R8.3, R8.4
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] Finishing the last task covering an R row sets the row's tag; earlier tasks don't
 - [ ] The phase flips only on the last ✅ and the report line appears

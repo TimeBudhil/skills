@@ -6,7 +6,7 @@
 
 **Covers:** R1.2, R1.3, R1.5, N3.1
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] README has the flow diagram, a row for every planned skill and every doc, and a 'Recommended with' line for grill-me
 - [ ] NOTICE and license credit Matt Pocock under MIT

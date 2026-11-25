@@ -6,7 +6,7 @@
 
 **Covers:** R13.1
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] On a fixture task, the commit includes a test that fails on the parent commit and passes after
 - [ ] Tests go through the phase doc's seam, not internal functions

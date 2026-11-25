@@ -6,7 +6,7 @@
 
 **Covers:** R12.1
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] On a small fixture with ad-hoc docs, every source section appears in the mapping as placed or archived
 - [ ] The output matches the standard layout

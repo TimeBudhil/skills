@@ -6,7 +6,7 @@
 
 **Covers:** R5.3
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] With one D-id removed from the fixture, a run asks for it, then writes the D-id and a HISTORY entry
 - [ ] No written phase doc names a decision that isn't a D-id

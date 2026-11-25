@@ -6,7 +6,7 @@
 
 **Covers:** R1.4
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] The global copy is gone (removed only after the user confirms)
 - [ ] Asking to gather requirements triggers the plugin's grill-requirements

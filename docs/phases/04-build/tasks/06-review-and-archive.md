@@ -6,7 +6,7 @@
 
 **Covers:** R7.3 (review), R7.5, N3.2, N6.1
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] After a fixture phase finishes, HISTORY has its summary and the folder is gone
 - [ ] A simulated failure before the HISTORY write leaves the folder in place

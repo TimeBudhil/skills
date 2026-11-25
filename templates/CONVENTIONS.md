@@ -54,3 +54,14 @@ HISTORY.md is append-only, newest at the bottom. A skill appends without reading
 
 - Every D-id has an entry line that starts with its `**<ID>`, so a grep for the ID finds its why. A revised decision gets a new entry, so the latest why is the last match.
 - An entry is never edited after it's written. A later change gets a new entry.
+
+## Archiving a phase
+
+A phase is archived once every one of its tasks is `✅` (update-status reports "phase NN ready to archive"). implement-phase does it at the end of a phase; anyone archiving by hand follows the same steps, in this order:
+
+1. **Write the HISTORY entry.** Append one entry in the shape above, headed `## YYYY-MM-DD: Phase NN <Name> archived (<R-ids closed>)`, with one line each for: the R-ids closed, the D-ids made or applied, notable choices that aren't D-ids, and the branch it was built on.
+2. **Confirm it was written.** Grep HISTORY for that heading. If it isn't there, stop: the folder stays.
+3. **Then delete the folder** `docs/phases/NN-slug/`, in the same commit as the HISTORY entry.
+4. **Collapse PLAN.** Delete the phase's `## NN:` section; its Phases table row, at `✅`, is its one line (D17).
+
+The phase's number is never reused. Anything that pointed into the deleted folder points to the HISTORY entry instead.

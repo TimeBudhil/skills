@@ -6,7 +6,7 @@
 
 **Covers:** R7.3 (branch/worktree flow)
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] On the A/B/C fixture, A and B run concurrently in separate worktrees
 - [ ] Both merge cleanly into the integration branch

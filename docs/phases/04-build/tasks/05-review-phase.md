@@ -6,7 +6,7 @@
 
 **Covers:** R14.1
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] A planted skipped acceptance item is reported with its R-id and file
 - [ ] A planted convention break is reported under standards

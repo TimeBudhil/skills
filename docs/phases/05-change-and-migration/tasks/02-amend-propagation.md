@@ -6,7 +6,7 @@
 
 **Covers:** R11.3
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] On a fixture with one started and one unstarted phase, the unstarted one is updated and the started one is flagged
 - [ ] No In-Scope R-id ends up in zero or two phases

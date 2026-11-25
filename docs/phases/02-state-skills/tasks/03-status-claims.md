@@ -6,7 +6,7 @@
 
 **Covers:** R8.1
 
-**Status:** ready
+**Status:** `⬜` ready
 
 - [ ] Claiming a ready task writes 'in progress' and the branch name
 - [ ] A second claim on the same task is refused with the holder's branch
