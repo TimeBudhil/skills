@@ -45,10 +45,31 @@ Facts are your job; decisions are the user's. Anything you can learn by reading 
 
 ### 1. Check what exists
 
-- If `docs/REQUIREMENTS.md` exists (or the user named a path), read it. You're **updating**: keep IDs stable, fill gaps, move items between buckets on request, and add new items with the next free ID. Skip steps the existing file already settles, and ask only about gaps and changes.
-- If there's a codebase, explore it: stack, existing features, data models, routes, tests, config. Map each existing feature to a capability and give it a status tag from the conventions (built and checked by a passing test: `✅`; built with no check you can run: `🔵`; incomplete: `🟡`). With no codebase, every row starts `⬜`. Present what you inferred in the first round so the user can confirm or correct it ("I see login with email/password. Keep it in scope as-is?").
+Read what's there before asking anything:
 
-Done when you know whether this is a fresh file or an update, and every existing feature you found has a proposed capability and tag.
+- **`docs/JUMPPOINT.md`**, if it exists: read it first and follow its read rules for the other docs.
+- **`docs/REQUIREMENTS.md`** (or the path the user named), if it exists: read it whole. This is the one skill allowed to. You're **updating**.
+- **`docs/GLOSSARY.md`**, if it exists: read it whole, and start your term list from it.
+- **`docs/HISTORY.md`**, if it exists: never read it. Grep it for the highest number used with each prefix (`grep -oE '\*\*D[0-9]+' docs/HISTORY.md`), since retired and closed IDs may only be there.
+- **The codebase**, if there is one: explore it: stack, existing features, data models, routes, tests, config. Map each existing feature to a capability (an existing R row where one fits) and give it a status tag from the conventions (built and checked by a passing test: `✅`; built with no check you can run: `🔵`; incomplete: `🟡`). With no codebase, every row starts `⬜`.
+
+**First round.** Open with what you found, so the user can confirm or correct it: each existing feature with its proposed capability and tag ("I see login with email/password, built, with a passing test: `✅`. Keep it in scope as-is?"). In update mode, ask in the same round only about:
+
+- **Gaps:** features in the code with no row, and template sections that are empty or missing.
+- **Changes:** what the user wants added, moved between buckets, or dropped.
+- **Untestable items:** rows with no acceptance criterion, or one too vague to pass or fail.
+
+Then skip every later step the existing file already settles, and run the rest only for the gaps and changes.
+
+**Rules for an update** (the conventions file has the full ID rules):
+
+- An existing ID never changes its number, and its row stays where it is. Edit its text or tag in place only when the user asked or the code shows the tag is out of date.
+- A new item takes the next free ID with its prefix: one above the highest in REQUIREMENTS *and* HISTORY.
+- A move between buckets retires the old ID and adds the item under a new ID in the new bucket. The retired line names its replacement.
+- A dropped item is retired, not deleted.
+- Every retirement and replaced text goes into this session's HISTORY entry, with the old text.
+
+Done when you know whether this is a fresh file or an update; every existing feature you found has a proposed capability and tag; and, in an update, you have the highest ID used for each prefix and the list of gaps, changes and untestable items to ask about.
 
 ### 2. Context
 
@@ -82,13 +103,13 @@ Done when every checklist area is either covered by a requirement or skipped wit
 
 ### 7. Write and review
 
-Create `docs/` if it's missing, then write `docs/REQUIREMENTS.md` (unless the user named another path) from the template's skeleton. See [example.md](example.md) for the level of detail to match. Every decision you noted becomes a D-id line. Anything still unresolved becomes an O-id, not a silent assumption.
+Create `docs/` if it's missing, then write `docs/REQUIREMENTS.md` (unless the user named another path) from the template's skeleton. In an update, edit the existing file in place instead, keeping every existing row and line, and update its `_Last updated_` date. See [example.md](example.md) for the level of detail to match. Every decision you noted becomes a D-id line. Anything still unresolved becomes an O-id, not a silent assumption.
 
 Show the user a short summary (capability counts per bucket, the decisions, and the open questions) and ask one final round: anything to move, add, or cut? Apply changes.
 
 Then write the other two docs:
 
-- **GLOSSARY:** write `docs/GLOSSARY.md` from its template's skeleton with every term on your list.
+- **GLOSSARY:** write `docs/GLOSSARY.md` from its template's skeleton with every term on your list. If it exists, add the new terms and fix changed meanings in place, as its template says.
 - **HISTORY:** if `docs/HISTORY.md` doesn't exist, write it from its template's skeleton with one entry for this session. If it exists, append the entry the way its template says, without reading the file. The entry has one line per D-id you recorded (the why and the rejected alternatives), and one line per ID you retired or replaced, with its old text.
 
 Done when the user confirms the files; REQUIREMENTS' `##` headings are exactly its template's, in the template's order; every R and N row carries exactly one status tag; every R and N child has an acceptance criterion; GLOSSARY holds every term on your list; and every D-id you recorded greps to exactly one line in HISTORY.

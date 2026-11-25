@@ -6,8 +6,10 @@
 
 **Covers:** R3.2, N2.2
 
-**Status:** ready
+**Status:** `✅` verified (branch `p01-t03-04`)
 
-- [ ] On a fixture with an existing REQUIREMENTS.md, a re-run keeps every existing ID unchanged
-- [ ] A requested bucket move retires the old ID and adds a new one; no ID is reused
-- [ ] On a fixture with code, existing features are proposed with a status tag in the first round
+- [x] On a fixture with an existing REQUIREMENTS.md, a re-run keeps every existing ID unchanged
+- [x] A requested bucket move retires the old ID and adds a new one; no ID is reused
+- [x] On a fixture with code, existing features are proposed with a status tag in the first round
+
+_Note: the fixture's one test couldn't run headless, so the first round proposed `🟡` tags, not `✅`; the tag-with-feature behaviour is what was checked._

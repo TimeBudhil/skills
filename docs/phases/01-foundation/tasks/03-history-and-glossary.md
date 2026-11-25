@@ -10,7 +10,7 @@
 
 - [x] A first run in an empty folder leaves REQUIREMENTS, GLOSSARY and HISTORY in `docs/`
 - [x] Every D-id greps to exactly one HISTORY entry
-- [ ] The skill appends to HISTORY without reading it whole
+- [x] The skill appends to HISTORY without reading it whole
 - [x] GLOSSARY holds the domain terms the interview used
 
-_Unverified: "appends to HISTORY without reading it whole" is checked on task 04's update run (a first run has no HISTORY to append to)._
+_Unverified: on task 04's update run the skill never read `docs/HISTORY.md` and appended with a shell `cat >>`, but the headless test's permission allowlist blocked that write; the entry it prepared was appended by hand to finish the check. A run with the append allowed hasn't been done._
