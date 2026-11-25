@@ -93,7 +93,6 @@ _Last updated: 2026-11-25_
 | R8.4 | Never edits JUMPPOINT | JUMPPOINT unchanged by update-status | `⬜` |
 
 ### R9: update-jumppoint `⬜`
-
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R9.1 | Creates or rewrites JUMPPOINT.md: read/update rules, doc index, next phase + links to its phase.md and R-ids, open questions blocking it | All four sections present; every link resolves | `⬜` |

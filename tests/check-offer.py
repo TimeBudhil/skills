@@ -61,9 +61,20 @@ def no(before, after):
         check(a.exists() and a.read_bytes() == b.read_bytes(), "JUMPPOINT is unchanged after a no")
 
 
+def report_text(text):
+    """The subagent's own report, without the harness frame and trailer (agentId, usage)."""
+    if "The report follows:" in text:
+        body = text.split("The report follows:", 1)[1]
+        lines = [l for l in body.splitlines() if l.startswith("  ") and l.strip()]
+        return "\n".join(l.strip() for l in lines)
+    return text.split("\nagentId:", 1)[0].strip()
+
+
 def yes(transcript, after):
     events = [json.loads(l) for l in pathlib.Path(transcript).read_text().splitlines() if l.strip()]
     main = [e for e in events if e.get("parent_tool_use_id") is None]
+    # Reading JUMPPOINT first (its read rules) is allowed; writing it, or touching it after the
+    # offer, is not.
     agent_ids, touched = set(), []
     for e in main:
         if e.get("type") != "assistant":
@@ -71,13 +82,15 @@ def yes(transcript, after):
         for c in e["message"].get("content", []):
             if c.get("type") != "tool_use":
                 continue
-            inp = json.dumps(c.get("input", {}))
-            if c["name"] in ("Agent", "Task") and "update-jumppoint" in inp:
+            inp = c.get("input", {})
+            if c["name"] in ("Agent", "Task") and "update-jumppoint" in json.dumps(inp):
                 agent_ids.add(c["id"])
-            elif "JUMPPOINT" in inp and c["name"] in ("Write", "Edit", "Read", "Bash"):
+            elif c["name"] in ("Write", "Edit") and str(inp.get("file_path", "")).endswith("JUMPPOINT.md"):
                 touched.append(c["name"])
+            elif agent_ids and "JUMPPOINT" in json.dumps(inp):
+                touched.append(c["name"] + " after offer")
     check(len(agent_ids) == 1, f"main session started one subagent for update-jumppoint (found {len(agent_ids)})")
-    check(not touched, f"main session never read or wrote JUMPPOINT itself ({touched or 'none'})")
+    check(not touched, f"main session never wrote JUMPPOINT, nor touched it after the offer ({touched or 'none'})")
     results = []
     for e in main:
         if e.get("type") != "user":
@@ -86,7 +99,7 @@ def yes(transcript, after):
             if c.get("type") == "tool_result" and c.get("tool_use_id") in agent_ids:
                 content = c.get("content")
                 texts = [x.get("text", "") for x in content] if isinstance(content, list) else [content or ""]
-                results.append(texts[0].strip() if texts else "")
+                results.append(report_text(texts[0] if texts else ""))
     report = results[0] if results else ""
     check(bool(report) and "\n" not in report, f"subagent's result is one line: {report[:120]!r}")
     check(pathlib.Path(after).exists(), "JUMPPOINT exists after a yes")
