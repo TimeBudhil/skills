@@ -6,6 +6,8 @@
   "keywords": ["requirements", "planning", "docs", "skills"],
   "skills": [
     "./skills/grill-requirements",
-    "./skills/to-plan"
+    "./skills/to-plan",
+    "./skills/to-tasks",
+    "./skills/update-status"
   ]
 }

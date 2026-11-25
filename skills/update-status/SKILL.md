@@ -1,0 +1,37 @@
+---
+name: update-status
+description: Move a task's status (ready, in progress with its branch as the claim, built, verified) and roll the change up to its requirement tags and its phase in PLAN. Use when a task is claimed or finished, when implement-phase or an implementer reports progress, or when the user wants to fix a wrong status mark by hand.
+---
+
+# Update Status
+
+update-status is the only writer of progress marks. Every mark moves through one script, so a run never edits a tag by hand:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" \
+  --docs docs --phase <NN> --task <NN> --status <status> [--branch <name>] [--force]
+```
+
+`<status>` is `ready`, `in-progress`, `built` or `verified` (the tags `⬜`, `🟡`, `🔵`, `✅` work too). The tags and their meaning are in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md`; the Status line's exact text is in `${CLAUDE_PLUGIN_ROOT}/templates/TASK.md`. The script writes both formats; you never type a Status line yourself.
+
+## Steps
+
+1. **Pick the arguments.** From the caller or the user: the phase number, the task number, the new status and, for a claim, the branch name (`git branch --show-current` when it's the current branch). When the user names a task by title, find its file under `docs/phases/NN-slug/tasks/` and use its number.
+2. **Run the script once.** Done when it exits.
+3. **Relay the result.** Exit 0: pass the script's output lines back verbatim, including any `phase NN ready to archive` line, which the caller acts on. Non-zero: the move was refused or failed and nothing was written; pass the refusal back as it is, naming the branch that holds the claim.
+
+## Claims
+
+- Claiming a task is moving it to `in-progress` with `--branch`. The branch in the Status line is the claim (D10): another window reads it and skips the task.
+- A claim on a task held by another branch is refused, as is a claim on a task already `🔵` or `✅`. Report the refusal to the caller, who picks another task.
+- **Manual fixes** (only when the user asks): `--force` takes over a stale claim (for example, from a crashed session) or reopens a finished task. Moving a task to `ready` releases its claim.
+- Moving to `built` or `verified` keeps the claim's branch unless `--branch` gives a new one.
+
+## Roll-up
+
+After every move the script recomputes, in the same run:
+
+- **Requirement rows:** each R and N row the task's Covers line names (a bare capability such as `R8` stands for all its children) gets the **minimum** status over every task file that names it, in the order ready < in progress < `🔵` < `✅`. So a row reaches `✅` only when its last covering task does. A row no task names stays as it is. Each touched capability heading is then rolled up from its children by the CONVENTIONS roll-up rule.
+- **Phase:** the phase's row in the PLAN Phases table and the status in its `phase.md` meta line get the CONVENTIONS roll-up of its tasks, so the phase is `✅` only when every task is `✅`. Then the script prints `phase NN ready to archive`. Archiving is the caller's job (implement-phase, or the user following the CONVENTIONS archive steps).
+
+The script writes only task Status lines, REQUIREMENTS tags, the PLAN Status column and the phase meta line's status. JUMPPOINT has one owner, update-jumppoint (R8.4): leave it for that skill to refresh.
