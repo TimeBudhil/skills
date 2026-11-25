@@ -3,10 +3,5 @@
   "version": "0.1.0",
   "description": "Skills that turn a developer's requirements and decisions into a standard docs/ set (REQUIREMENTS, PLAN, phases, tasks) and build from it.",
   "license": "MIT",
-  "keywords": ["requirements", "planning", "docs", "skills"],
-  "skills": [
-    "./skills/grill-requirements",
-    "./skills/to-tasks",
-    "./skills/update-status"
-  ]
+  "keywords": ["requirements", "planning", "docs", "skills"]
 }
