@@ -17,7 +17,8 @@ TASK_TEMPLATE = os.path.join(ROOT, "templates", "TASK.md")
 
 def task_skeleton():
     """The fenced skeleton from templates/TASK.md."""
-    text = open(TASK_TEMPLATE, encoding="utf-8").read()
+    with open(TASK_TEMPLATE, encoding="utf-8") as f:
+        text = f.read()
     return re.search(r"```markdown\n(.*?)```", text, re.S).group(1)
 
 
@@ -160,6 +161,65 @@ class TaskStatusAndClaims(unittest.TestCase):
         r = self.fx.set("01", "in-progress", "rescue", "--force")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.fx.status_line(T1), "**Status:** `🟡` in progress (branch `rescue`)")
+
+
+class RollUp(unittest.TestCase):
+    """Fixture covers: task 01 -> R1.1, N1.1; task 02 -> R1.1 (partial), R1.2."""
+
+    def setUp(self):
+        self.fx = Fixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def test_only_the_last_task_covering_a_row_sets_its_tag(self):
+        self.fx.set("01", "in-progress", "a")
+        self.assertEqual(self.fx.row_tag("N1.1"), "🟡")  # sole cover
+        self.assertEqual(self.fx.row_tag("R1.1"), "⬜")  # task 02 still ready
+        self.fx.set("01", "verified")
+        self.assertEqual(self.fx.row_tag("N1.1"), "✅")
+        self.assertEqual(self.fx.row_tag("R1.1"), "⬜")
+        self.assertEqual(self.fx.heading_tag("N1"), "✅")
+        self.assertEqual(self.fx.heading_tag("R1"), "⬜")
+        self.fx.set("02", "in-progress", "b")
+        self.assertEqual(self.fx.row_tag("R1.1"), "🟡")
+        self.assertEqual(self.fx.heading_tag("R1"), "🟡")
+        self.fx.set("02", "built")
+        self.assertEqual(self.fx.row_tag("R1.1"), "🔵")
+        self.assertEqual(self.fx.row_tag("R1.2"), "🔵")
+        self.assertEqual(self.fx.heading_tag("R1"), "🔵")
+        self.fx.set("02", "verified")
+        self.assertEqual(self.fx.row_tag("R1.1"), "✅")
+        self.assertEqual(self.fx.row_tag("R1.2"), "✅")
+        self.assertEqual(self.fx.heading_tag("R1"), "✅")
+        # a row no task covers stays as it is
+        self.assertEqual(self.fx.row_tag("R2.1"), "✅")
+        self.assertEqual(self.fx.heading_tag("R2"), "⬜")
+
+    def phase_meta_tag(self):
+        return re.search(r"status `(.)`_$", self.fx.read("phases/01-first/phase.md"), re.M).group(1)
+
+    def test_phase_flips_only_on_the_last_verified_task_and_reports(self):
+        r = self.fx.set("01", "in-progress", "a")
+        self.assertEqual((self.fx.plan_tag("01"), self.phase_meta_tag()), ("🟡", "🟡"))
+        r = self.fx.set("01", "verified")
+        self.assertEqual((self.fx.plan_tag("01"), self.phase_meta_tag()), ("🟡", "🟡"))
+        self.assertNotIn("ready to archive", r.stdout)
+        r = self.fx.set("02", "built", "b")
+        self.assertEqual((self.fx.plan_tag("01"), self.phase_meta_tag()), ("🔵", "🔵"))
+        self.assertNotIn("ready to archive", r.stdout)
+        r = self.fx.set("02", "verified")
+        self.assertEqual((self.fx.plan_tag("01"), self.phase_meta_tag()), ("✅", "✅"))
+        self.assertIn("phase 01 ready to archive", r.stdout.splitlines())
+        self.assertEqual(self.fx.plan_tag("02"), "⬜")  # other phases untouched
+
+    def test_jumppoint_is_byte_identical_after_every_run(self):
+        before = self.fx.read_bytes("JUMPPOINT.md")
+        runs = [("01", "in-progress", "a"), ("01", "in-progress", "b"),  # 2nd refused
+                ("01", "built", None), ("01", "verified", None),
+                ("02", "in-progress", "b"), ("02", "verified", None),  # phase done
+                ("02", "ready", None), ("02", "in-progress", "c", "--force")]
+        for task, status, branch, *extra in runs:
+            self.fx.set(task, status, branch, *extra)
+            self.assertEqual(self.fx.read_bytes("JUMPPOINT.md"), before, (task, status))
 
 
 if __name__ == "__main__":

@@ -81,8 +81,119 @@ def main(argv=None):
             fail(f"refused: phase {a.phase} task {a.task} is already `{m['tag']}`; "
                  f"use --force to reopen it")
     new = status_line(status, a.branch or held_by)
-    write(path, text[:m.start()] + new + text[m.end():])
+    text = text[:m.start()] + new + text[m.end():]
+    write(path, text)
     print(f"task {a.phase}/{a.task}: `{m['tag']}` -> `{STATUSES[status][0]}`")
+    roll_up_requirements(a.docs, covers(text))
+    roll_up_phase(a.docs, a.phase.zfill(2))
+
+
+# ---- roll-up to PLAN and the phase doc ---------------------------------------
+
+def roll_up_phase(docs, phase):
+    tags = [tag for path, tag, _ in all_tasks(docs)
+            if os.path.basename(os.path.dirname(os.path.dirname(path))).startswith(f"{phase}-")]
+    if not tags:
+        return
+    tag = roll_up(tags)
+    plan = os.path.join(docs, "PLAN.md")
+    if os.path.exists(plan):
+        row = re.compile(rf"^(\| {phase} \|.*\| )`(.)`( \|)$", re.M)
+        text = read(plan)
+        m = row.search(text)
+        if m and m.group(2) != tag:
+            print(f"phase {phase} (PLAN): `{m.group(2)}` -> `{tag}`")
+            write(plan, row.sub(lambda m: f"{m.group(1)}`{tag}`{m.group(3)}", text, count=1))
+    for doc in glob.glob(os.path.join(docs, "phases", f"{phase}-*", "phase.md")):
+        meta = re.compile(r"^(_Written .*status )`(.)`(_)$", re.M)
+        text = read(doc)
+        m = meta.search(text)
+        if m and m.group(2) != tag:
+            write(doc, meta.sub(lambda m: f"{m.group(1)}`{tag}`{m.group(3)}", text, count=1))
+    if tag == "✅":
+        print(f"phase {phase} ready to archive")
+
+
+# ---- roll-up to REQUIREMENTS -------------------------------------------------
+
+ORDER = ["⬜", "🟡", "🔵", "✅"]  # ready < in progress < built < verified
+COVERS_RE = re.compile(r"^\*\*Covers:\*\* (.*)$", re.M)
+ID_RE = re.compile(r"\b([RN]\d+(?:\.\d+)?)\b")
+ROW_RE = re.compile(r"^(\| (?P<id>[RN]\d+\.\d+) \|.*\| )(?P<cell>`(?P<tag>.)`[^|]*?)( \|)$", re.M)
+HEAD_RE = re.compile(r"^(### (?P<id>[RN]\d+): .*?)`(?P<tag>.)`\s*$", re.M)
+
+
+def covers(task_text):
+    """IDs named on a task's Covers line; bracketed notes are ignored."""
+    m = COVERS_RE.search(task_text)
+    if not m:
+        return set()
+    return set(ID_RE.findall(re.sub(r"\([^)]*\)", "", m.group(1))))
+
+
+def all_tasks(docs):
+    for path in sorted(glob.glob(os.path.join(docs, "phases", "*", "tasks", "*.md"))):
+        text = read(path)
+        m = STATUS_RE.search(text)
+        if m:
+            yield path, m["tag"], covers(text)
+
+
+def expand(ids, row_ids):
+    """A bare capability id (R8) stands for every child row it has."""
+    out = set()
+    for i in ids:
+        out |= {r for r in row_ids if r.split(".")[0] == i} if "." not in i else {i}
+    return out
+
+
+def roll_up(tags):
+    """CONVENTIONS roll-up of a capability (or phase) from its children."""
+    tags = list(tags)
+    if all(t == "✅" for t in tags):
+        return "✅"
+    if all(t == "⬜" for t in tags):
+        return "⬜"
+    if all(t in ("🔵", "✅") for t in tags):
+        return "🔵"
+    return "🟡"
+
+
+def roll_up_requirements(docs, task_covers):
+    path = os.path.join(docs, "REQUIREMENTS.md")
+    if not task_covers or not os.path.exists(path):
+        return
+    text = read(path)
+    rows = {m["id"]: m["tag"] for m in ROW_RE.finditer(text)}
+    touched = expand(task_covers, rows)
+    tasks = [(tag, expand(ids, rows)) for _, tag, ids in all_tasks(docs)]
+    new_tags = {}
+    for rid in touched & rows.keys():
+        mine = [tag for tag, ids in tasks if rid in ids]
+        if mine:
+            new_tags[rid] = min(mine, key=ORDER.index)
+
+    def set_row(m):
+        tag = new_tags.get(m["id"])
+        if not tag or tag == m["tag"]:
+            return m.group(0)
+        print(f"{m['id']}: `{m['tag']}` -> `{tag}`")
+        return f"{m.group(1)}`{tag}`{m.group(5)}"
+
+    text = ROW_RE.sub(set_row, text)
+    rows = {m["id"]: m["tag"] for m in ROW_RE.finditer(text)}
+    caps = {rid.split(".")[0] for rid in new_tags}
+
+    def set_head(m):
+        kids = [t for r, t in rows.items() if r.split(".")[0] == m["id"]]
+        if m["id"] not in caps or not kids:
+            return m.group(0)
+        tag = roll_up(kids)
+        if tag != m["tag"]:
+            print(f"{m['id']}: `{m['tag']}` -> `{tag}`")
+        return f"{m.group(1)}`{tag}`"
+
+    write(path, HEAD_RE.sub(set_head, text))
 
 
 if __name__ == "__main__":

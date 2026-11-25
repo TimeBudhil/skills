@@ -6,8 +6,8 @@
 
 **Covers:** R8.2, R8.3, R8.4
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `p02-t03-04`)
 
-- [ ] Finishing the last task covering an R row sets the row's tag; earlier tasks don't
-- [ ] The phase flips only on the last ✅ and the report line appears
-- [ ] JUMPPOINT is byte-identical before and after every update-status run
+- [x] Finishing the last task covering an R row sets the row's tag; earlier tasks don't
+- [x] The phase flips only on the last ✅ and the report line appears
+- [x] JUMPPOINT is byte-identical before and after every update-status run
