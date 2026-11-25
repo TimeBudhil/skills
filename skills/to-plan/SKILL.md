@@ -81,3 +81,24 @@ Done when all three checks pass and the user has seen the final table.
 ### 4. Offer JUMPPOINT
 
 Follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Never write `docs/JUMPPOINT.md` yourself.
+
+## Re-planning
+
+A re-run after REQUIREMENTS changed (R4.3). Before proposing anything, sort every phase in the existing PLAN:
+
+- **Done:** status `✅` in the Phases table.
+- **Started:** status anything but `⬜`, or any of its task files has a status other than `⬜` ready.
+- **Unstarted:** the rest.
+
+Then:
+
+- **Done and started phases are frozen.** Copy their table row and their `## NN:` section byte for byte: same number, name, R-ids, N-ids, blocked by, text. Never move an R-id into or out of one. The only change ever made to a frozen phase is collapsing a done one (below).
+- **Done phases are one line** (D17): a `✅` phase has no `## NN:` section, only its table row. If a done phase still has a section, delete the section and keep the row as is.
+- **Unstarted phases** may be re-cut, reordered among themselves or dropped, but keep their numbers where they keep their content. If one has a phase folder already, keep its number and tell the user its phase doc needs to-phase-doc re-run.
+- **New R-ids** (in REQUIREMENTS, in no phase) go into an unstarted phase or a new one. A new phase takes the next free number: one above the highest phase number ever used, in PLAN or in `docs/phases/`, or in HISTORY (`grep -oE 'Phase [0-9]{2}' docs/HISTORY.md`). Numbers are never reused.
+- **Retired R-ids** are removed from unstarted phases. If one sits in a frozen phase, leave it and tell the user.
+- A new R-id that only fits a frozen phase (it extends work in flight) still goes to a new or unstarted phase; say so in its **Why here**.
+
+- In step 3, edit the existing `docs/PLAN.md` in place instead of rewriting it: change only unstarted rows and sections, add new ones in number order, collapse done ones, and update `_Last updated_` and **Parallel**. Afterwards, check that every frozen phase's row and section are unchanged.
+
+The proposal in step 2 shows only the changes: new phases, re-cut unstarted ones, and where each new R-id went.
