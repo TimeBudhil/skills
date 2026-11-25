@@ -1,0 +1,67 @@
+# budhil-thijm-skills
+
+A Claude Code plugin of skills that turn a developer's requirements and decisions into one standard `docs/` set (REQUIREMENTS, PLAN, phases, tasks) and then build from it. Every skill writes from the same shared templates in `templates/`, so each doc has exactly one format.
+
+**Recommended with:** grill-me, an external and optional companion for stress-testing a plan or decision before you record it. The pack does not depend on it and does not ship it.
+
+## Install
+
+```text
+/plugin marketplace add <path or git URL of this repo>
+/plugin install budhil-thijm-skills@budhil-thijm-skills
+```
+
+Skills are namespaced under the plugin, for example `/budhil-thijm-skills:grill-requirements`.
+
+## Main flow
+
+```mermaid
+flowchart LR
+  grill-requirements --> to-plan --> to-phase-doc --> to-tasks
+  to-tasks -- new window --> gather-jumppoint --> implement-phase
+  implement-phase -. per task .-> tdd
+  implement-phase -. at the end .-> review-phase
+```
+
+Start with grill-requirements in any folder, even an empty one. After it, plan the phases, write one phase doc, break it into tasks, then open a fresh window, gather context from JUMPPOINT and build the phase. update-status and update-jumppoint keep the docs current along the way; amend and restructure handle changes and existing projects.
+
+## Skills
+
+Status: `✅` built in this version, `⬜` planned.
+
+| Skill | Purpose | Reads | Writes | Status |
+|---|---|---|---|---|
+| `grill-requirements` | Interview the user until the project's scope is pinned down; update mode keeps existing IDs | JUMPPOINT, REQUIREMENTS, GLOSSARY and code when they exist; greps HISTORY | REQUIREMENTS, GLOSSARY, HISTORY | `✅` |
+| `to-plan` | Group R-ids into ordered phases with dependencies; a re-run keeps started phases | REQUIREMENTS (by ID), PLAN | PLAN, HISTORY | `⬜` |
+| `to-phase-doc` | Write one phase's `phase.md` from its PLAN section, R rows and decisions; asks for missing decisions | PLAN section, the phase's R rows and D-ids (grep), GLOSSARY, code | `phase.md`, new D-ids in REQUIREMENTS, HISTORY | `⬜` |
+| `to-tasks` | Break one phase into vertical-slice task files after the user approves the breakdown | `phase.md`, GLOSSARY | `tasks/NN-slug.md` | `⬜` |
+| `implement-phase` | Build a phase's frontier tasks (or a subset), claiming each, calling tdd per task and review-phase at the end, then archive the phase | JUMPPOINT, `phase.md`, task files | Code, task checklists; HISTORY on archive | `⬜` |
+| `update-status` | Set task, requirement and phase status tags; a claim records the branch | Task Status lines, REQUIREMENTS tags, PLAN | Task Status lines, REQUIREMENTS tags, PLAN status, `phase.md` meta line | `⬜` |
+| `update-jumppoint` | Rewrite JUMPPOINT: rules, doc index, next phase, blocking open questions; offered by every writing skill | CONVENTIONS, PLAN, REQUIREMENTS (by ID), `phase.md` meta lines | JUMPPOINT | `⬜` |
+| `gather-jumppoint` | Load just enough context for the next task in a fresh window; read-only | JUMPPOINT, then only the files and IDs it links | Nothing | `⬜` |
+| `amend` | Change a requirement or decision in place, keep its ID, and update or flag affected phases and tasks | REQUIREMENTS (by ID), PLAN, phase docs, task files | REQUIREMENTS, HISTORY, unstarted phase and task docs | `⬜` |
+| `restructure` | Map a project's existing docs into the standard set, then offer grill-requirements | The project's existing docs | The doc set, HISTORY, one line in CLAUDE.md | `⬜` |
+| `tdd` | Build one task test-first (red, green, refactor) | The task file, GLOSSARY, code | Tests and code | `⬜` |
+| `review-phase` | Review a phase's branch against its phase doc, tasks, R rows and code standards | The branch diff, `phase.md`, task files, R rows | A findings report (no docs) | `⬜` |
+
+## Docs
+
+Every doc lives in the project's `docs/`. Its template, with the full rules, is in `templates/`; the ID scheme, status tags, layout and archive rule are in `templates/CONVENTIONS.md`.
+
+| Doc | What it holds | Written by | Read by |
+|---|---|---|---|
+| `JUMPPOINT.md` | The read-first file: read and update rules, doc index, next phase, blocking open questions | update-jumppoint | Every session first, whole; gather-jumppoint |
+| `REQUIREMENTS.md` | In-Scope, Stretch, Out-of-Scope and Non-functional requirements, Decisions (D) and Open Questions (O) | grill-requirements, to-phase-doc, amend; update-status sets tags | Later skills, by grepping IDs |
+| `PLAN.md` | Ordered phases, their R-ids, blockers and status | to-plan; update-status sets status | Only the current phase's section and the Phases table |
+| `HISTORY.md` | Append-only log: the why behind decisions, old texts, archived phases | Any skill that adds a decision, retires an ID or archives a phase | Grepped by ID, never read whole |
+| `GLOSSARY.md` | One line per domain term | grill-requirements, then any skill that introduces a term | Every skill that writes prose, whole |
+| `phase.md` | One phase's problem, solution, user stories and decisions (`phases/NN-slug/phase.md`) | to-phase-doc | to-tasks, implement-phase, whole |
+| `tasks/NN-slug.md` | One vertical slice: what to build, blockers, covered IDs, status, checklist | to-tasks; update-status edits Status | implement-phase and its implementers |
+
+## NOTICE
+
+Parts of this pack are adapted from Matt Pocock's skills plugin (mattpocock-skills), used under the MIT License, Copyright (c) 2026 Matt Pocock. The plugin layout follows his; to-phase-doc, to-tasks, implement-phase, tdd and review-phase are adapted from his to-spec, to-tickets, implement-spec, tdd and code-review skills, and each adapted skill names its source at the top. His copyright and permission notice are kept in `LICENSE`.
+
+## License
+
+MIT. See `LICENSE`.
