@@ -6,9 +6,9 @@
 
 **Covers:** R2.3, R2.4, R2.5 (D/O sections), R3.4
 
-**Status:** ready
+**Status:** ✅ verified (branch `p01-t01-02`)
 
-- [ ] The conventions file exists and the REQUIREMENTS template points to it, not restating it
-- [ ] A fixture interview that makes an architecture choice produces a D-id in Decisions
-- [ ] Every In-Scope and Non-functional child in the output has an acceptance criterion
-- [ ] Rows carry exactly one of the four tags, with 🔵 defined as built but not verified
+- [x] The conventions file exists and the REQUIREMENTS template points to it, not restating it
+- [x] A fixture interview that makes an architecture choice produces a D-id in Decisions
+- [x] Every In-Scope and Non-functional child in the output has an acceptance criterion
+- [x] Rows carry exactly one of the four tags, with 🔵 defined as built but not verified

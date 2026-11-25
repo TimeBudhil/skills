@@ -1,0 +1,56 @@
+# Conventions
+
+Shared rules for every doc the pack writes. Templates and skills point here and never restate these rules. JUMPPOINT's read and update rules are generated from this file (D7).
+
+## Layout
+
+- Every doc lives in the project's `docs/` folder, with an UPPERCASE name: `docs/JUMPPOINT.md`, `docs/REQUIREMENTS.md`, `docs/PLAN.md`, `docs/GLOSSARY.md`, `docs/HISTORY.md`.
+- Each phase has a folder `docs/phases/NN-slug/` holding `phase.md`, and its tasks in `docs/phases/NN-slug/tasks/NN-slug.md`.
+- `NN` is two digits. `slug` is lowercase words joined by hyphens.
+- Each doc's format is its template in this folder (`templates/<DOC>.md`). A skill writes a doc only from its template.
+
+## IDs
+
+| Prefix | Means | Lives in | Children |
+|---|---|---|---|
+| `R` | In-Scope capability | REQUIREMENTS | `R1.1`, `R1.2`, …: one testable behaviour each |
+| `N` | Non-functional area | REQUIREMENTS | `N1.1`, …: one measurable quality bar each |
+| `S` | Stretch item | REQUIREMENTS | none |
+| `X` | Out-of-Scope item | REQUIREMENTS | none |
+| `D` | Decision | REQUIREMENTS (one line); its why in HISTORY | none |
+| `O` | Open question | REQUIREMENTS | none |
+| phase `NN` | A phase | PLAN, `docs/phases/NN-slug/` | Matches its PLAN number |
+| task `NN` | A task within one phase | `docs/phases/NN-slug/tasks/` | Numbered within its phase |
+
+- **Never renumber, never reuse.** An ID keeps its number for life, even when items around it move or go.
+- **Next free ID:** one more than the highest ever used with that prefix (children: within their parent). Count retired IDs too: grep REQUIREMENTS and HISTORY for the prefix.
+- **Retiring R, N, S, X or D:** the line or row stays where it is; its text becomes `_Retired YYYY-MM-DD: <reason, or the ID that replaces it>._` and its old text goes to HISTORY. Moving an item between buckets gives it a new ID in the new bucket and retires the old one.
+- **Closing an O:** an answered or dropped open question is removed from REQUIREMENTS; its answer (often a new D) goes to HISTORY under the O-id. Its number is never reused.
+- References between docs use the bare ID (`R3.2`, `D4`), so a grep for the ID finds every use.
+
+## Status tags
+
+| Tag | Means |
+|---|---|
+| `⬜` | New: not started. |
+| `🟡` | Partial: started, or working but short of the requirement. Add a short note on what's missing. |
+| `🔵` | Built, not verified: the work is done but its acceptance check hasn't been run and passed. |
+| `✅` | Verified: built, and its acceptance check ran and passed. |
+
+- Every R and N row (capability and child), every task and every phase carries exactly one tag, written in backticks (`` `🔵` ``). S, X, D and O items carry none.
+- Every project uses all four tags, including a new project in an empty folder (where everything starts `⬜`).
+- **Roll-up** (a capability from its children, a phase from its tasks): `✅` if every child is `✅`; `⬜` if every child is `⬜`; `🔵` if every child is `🔵` or `✅`; otherwise `🟡`.
+
+## HISTORY entries
+
+HISTORY.md is append-only, newest at the bottom. A skill appends without reading the file. Each entry has this shape:
+
+```markdown
+## YYYY-MM-DD: <what happened> (<IDs touched>)
+
+- **<ID>:** <what changed>. <why>. Rejected: <alternatives considered>.
+- **<ID> old text:** <the text it replaced, when something was replaced>
+```
+
+- Every D-id has an entry line that starts with its `**<ID>`, so a grep for the ID finds its why. A revised decision gets a new entry, so the latest why is the last match.
+- An entry is never edited after it's written. A later change gets a new entry.

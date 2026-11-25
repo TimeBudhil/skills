@@ -9,13 +9,17 @@ Interview the user relentlessly about their project, then write `docs/REQUIREMEN
 
 ## The doc you write
 
-The format of REQUIREMENTS.md is defined in one shared template: `${CLAUDE_PLUGIN_ROOT}/templates/REQUIREMENTS.md`. Read it before step 1. It owns the doc's headings, the four buckets, the ID levels, the acceptance-criterion rule and the status tags. Follow it exactly and never restate it from memory: if the template and this file ever disagree on the doc's shape, the template wins.
+The format of REQUIREMENTS.md is defined in one shared template: `${CLAUDE_PLUGIN_ROOT}/templates/REQUIREMENTS.md`. The ID scheme, status tags, `docs/` layout and HISTORY entry shape are in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md`. Read both before step 1. Together they own the doc's headings, the four buckets, the ID levels, the acceptance-criterion rule, the status tags and the decision and open-question formats. Follow them exactly and never restate them from memory: if they and this file ever disagree on the doc's shape, they win.
 
 When the user gives a requirement, decide its level by the template's ID rules: if it bundles several behaviours, it's a capability, so break it down; if it's one behaviour, find or create its parent capability.
 
 ## Testable
 
 Every row the template says needs an acceptance criterion gets one. When an answer is vague ("fast", "secure", "easy to use"), push back with a recommended concrete version and ask the user to confirm or adjust it.
+
+## Recording decisions
+
+Whenever the user picks between real alternatives that shape the build (stack, storage, architecture, a scope trade-off), that's a decision. Note it as the next free D-id as soon as it's made, with the alternatives you offered and the reason the user gave (or your recommendation's reason, if they just accepted it). If the reason isn't clear, ask for it in the next round. Every noted decision ends up as one line in the template's decisions section.
 
 ## Asking questions
 
@@ -32,7 +36,7 @@ Facts are your job; decisions are the user's. Anything you can learn by reading 
 ### 1. Check what exists
 
 - If `docs/REQUIREMENTS.md` exists (or the user named a path), read it. You're **updating**: keep IDs stable, fill gaps, move items between buckets on request, and add new items with the next free ID. Skip steps the existing file already settles, and ask only about gaps and changes.
-- If there's a codebase, explore it: stack, existing features, data models, routes, tests, config. Map each existing feature to a capability and give it a status tag from the template. Present what you inferred in the first round so the user can confirm or correct it ("I see login with email/password. Keep it in scope as-is?").
+- If there's a codebase, explore it: stack, existing features, data models, routes, tests, config. Map each existing feature to a capability and give it a status tag from the conventions (built and checked by a passing test: `✅`; built with no check you can run: `🔵`; incomplete: `🟡`). With no codebase, every row starts `⬜`. Present what you inferred in the first round so the user can confirm or correct it ("I see login with email/password. Keep it in scope as-is?").
 
 Done when you know whether this is a fresh file or an update, and every existing feature you found has a proposed capability and tag.
 
@@ -68,8 +72,8 @@ Done when every checklist area is either covered by a requirement or skipped wit
 
 ### 7. Write and review
 
-Create `docs/` if it's missing, then write `docs/REQUIREMENTS.md` (unless the user named another path) from the template's skeleton. See [example.md](example.md) for the level of detail to match. Anything still unresolved goes under the template's open-questions section, not silently assumed.
+Create `docs/` if it's missing, then write `docs/REQUIREMENTS.md` (unless the user named another path) from the template's skeleton. See [example.md](example.md) for the level of detail to match. Every decision you noted becomes a D-id line. Anything still unresolved becomes an O-id, not a silent assumption.
 
-Show the user a short summary (capability counts per bucket plus the open questions) and ask one final round: anything to move, add, or cut? Apply changes.
+Show the user a short summary (capability counts per bucket, the decisions, and the open questions) and ask one final round: anything to move, add, or cut? Apply changes.
 
-Done when the user confirms the file and its `##` headings are exactly the template's, in the template's order.
+Done when the user confirms the file; its `##` headings are exactly the template's, in the template's order; every R and N row carries exactly one status tag; and every R and N child has an acceptance criterion.
