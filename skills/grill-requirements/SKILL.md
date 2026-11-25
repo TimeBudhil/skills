@@ -1,15 +1,21 @@
 ---
 name: grill-requirements
-description: Grill the user about a software project until its scope is pinned down, then write docs/REQUIREMENTS.md sorted into In-Scope, Stretch, Out-of-Scope and Non-functional requirements. Use when the user wants to gather, scope or define requirements for a new or existing project, or update an existing REQUIREMENTS.md.
+description: Grill the user about a software project until its scope is pinned down, then write docs/REQUIREMENTS.md sorted into In-Scope, Stretch, Out-of-Scope and Non-functional requirements, plus docs/GLOSSARY.md and docs/HISTORY.md. Use when the user wants to gather, scope or define requirements for a new or existing project, or update an existing REQUIREMENTS.md.
 ---
 
 # Grill Requirements
 
-Interview the user relentlessly about their project, then write `docs/REQUIREMENTS.md`. The user is a developer scoping their own work: speak plainly, skip jargon explanations, and push hard on fuzzy answers.
+Interview the user relentlessly about their project, then write `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md` and `docs/HISTORY.md`. The user is a developer scoping their own work: speak plainly, skip jargon explanations, and push hard on fuzzy answers.
 
-## The doc you write
+## The docs you write
 
-The format of REQUIREMENTS.md is defined in one shared template: `${CLAUDE_PLUGIN_ROOT}/templates/REQUIREMENTS.md`. The ID scheme, status tags, `docs/` layout and HISTORY entry shape are in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md`. Read both before step 1. Together they own the doc's headings, the four buckets, the ID levels, the acceptance-criterion rule, the status tags and the decision and open-question formats. Follow them exactly and never restate them from memory: if they and this file ever disagree on the doc's shape, they win.
+Each doc's format is defined in one shared template:
+
+- `${CLAUDE_PLUGIN_ROOT}/templates/REQUIREMENTS.md`
+- `${CLAUDE_PLUGIN_ROOT}/templates/GLOSSARY.md`
+- `${CLAUDE_PLUGIN_ROOT}/templates/HISTORY.md`
+
+The ID scheme, status tags, `docs/` layout and HISTORY entry shape are in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md`. Read all four before step 1. Together they own each doc's headings, the four buckets, the ID levels, the acceptance-criterion rule, the status tags, the decision and open-question formats, the glossary's columns and the rules for appending to HISTORY. Follow them exactly and never restate them from memory: if they and this file ever disagree on a doc's shape, they win.
 
 When the user gives a requirement, decide its level by the template's ID rules: if it bundles several behaviours, it's a capability, so break it down; if it's one behaviour, find or create its parent capability.
 
@@ -19,7 +25,11 @@ Every row the template says needs an acceptance criterion gets one. When an answ
 
 ## Recording decisions
 
-Whenever the user picks between real alternatives that shape the build (stack, storage, architecture, a scope trade-off), that's a decision. Note it as the next free D-id as soon as it's made, with the alternatives you offered and the reason the user gave (or your recommendation's reason, if they just accepted it). If the reason isn't clear, ask for it in the next round. Every noted decision ends up as one line in the template's decisions section.
+Whenever the user picks between real alternatives that shape the build (stack, storage, architecture, a scope trade-off), that's a decision. Note it as the next free D-id as soon as it's made, with the alternatives you offered and the reason the user gave (or your recommendation's reason, if they just accepted it). If the reason isn't clear, ask for it in the next round. Every noted decision ends up as one line in the REQUIREMENTS template's decisions section, and its why and rejected alternatives as one line in a HISTORY entry.
+
+## Recording terms
+
+Keep a running list of the domain terms the interview uses: the nouns, roles, states and named parts that mean something specific in this project (the GLOSSARY template says what counts). When the user uses two words for one thing, ask which one to keep and note the other as one to avoid. Every term on the list ends up as a GLOSSARY row, and the REQUIREMENTS rows use the same words.
 
 ## Asking questions
 
@@ -76,4 +86,9 @@ Create `docs/` if it's missing, then write `docs/REQUIREMENTS.md` (unless the us
 
 Show the user a short summary (capability counts per bucket, the decisions, and the open questions) and ask one final round: anything to move, add, or cut? Apply changes.
 
-Done when the user confirms the file; its `##` headings are exactly the template's, in the template's order; every R and N row carries exactly one status tag; and every R and N child has an acceptance criterion.
+Then write the other two docs:
+
+- **GLOSSARY:** write `docs/GLOSSARY.md` from its template's skeleton with every term on your list.
+- **HISTORY:** if `docs/HISTORY.md` doesn't exist, write it from its template's skeleton with one entry for this session. If it exists, append the entry the way its template says, without reading the file. The entry has one line per D-id you recorded (the why and the rejected alternatives), and one line per ID you retired or replaced, with its old text.
+
+Done when the user confirms the files; REQUIREMENTS' `##` headings are exactly its template's, in the template's order; every R and N row carries exactly one status tag; every R and N child has an acceptance criterion; GLOSSARY holds every term on your list; and every D-id you recorded greps to exactly one line in HISTORY.
