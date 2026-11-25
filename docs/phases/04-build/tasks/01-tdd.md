@@ -7,6 +7,7 @@
 **Covers:** R13.1
 
 **Status:** `🔵` built, not verified (branch `p04-t01`)
+
 - [x] On a fixture task, the commit includes a test that fails on the parent commit and passes after
 - [x] Tests go through the phase doc's seam, not internal functions
 - [ ] Runs with only this plugin enabled
