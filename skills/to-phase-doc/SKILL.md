@@ -92,4 +92,4 @@ Done when the file has every template heading in order, the meta line matches th
 
 ### 5. Hand off
 
-For each phase, tell the user the path (or why it was refused), the story count and the D-ids you added. Then offer to run update-jumppoint so JUMPPOINT points to the new phase doc.
+For each phase, tell the user the path (or why it was refused), the story count and the D-ids you added. Then follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Never write `docs/JUMPPOINT.md` yourself.
