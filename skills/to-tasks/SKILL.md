@@ -26,9 +26,14 @@ Read, in this order, and nothing more:
 - `docs/GLOSSARY.md`, so titles and descriptions use its terms.
 - The codebase, enough to know what exists. Look for prefactoring that makes the slices easier: "make the change easy, then make the easy change."
 
-If `docs/phases/NN-slug/tasks/` already holds task files, stop: say that re-running on a phase with tasks isn't supported yet, and write nothing.
+**Re-run.** If `docs/phases/NN-slug/tasks/` already holds task files, this is a re-run. Grep each file's `**Status:**` and `**Covers:**` lines (read a file whole only if you need its scope):
 
-Done when you can list every live R and N child the phase covers.
+- A task whose status is not ready (`🟡`, `🔵`, `✅`) is **locked**: claimed or finished. Never edit, rename, renumber or delete it.
+- A ready task (`⬜`) is kept as it is unless the user asks in step 3 to change it.
+- The gap is every live R and N child, or bracketed part, that no existing task covers. New slices cover the gap, and may be blocked by existing tasks.
+- If the gap is empty and the user asked for nothing new, say so and write nothing.
+
+Done when you can list every live R and N child the phase covers and, on a re-run, which of them existing tasks already cover.
 
 ### 2. Draft vertical slices
 
@@ -51,7 +56,7 @@ Give each slice its **blocking edges**: only the tasks that genuinely gate it. K
 
 ### 3. Quiz the user
 
-Present the breakdown as a numbered list, in dependency order (blockers first). For each slice show:
+Present the breakdown as a numbered list, in dependency order (blockers first). On a re-run, first list the existing tasks by number with their status (locked or ready) and Covers, then number the new slices from the next free number: one above the highest existing task number. For each new slice show:
 
 - **Title**
 - **Blocked by**: slice numbers, or none
@@ -70,9 +75,13 @@ Then ask:
 
 Only after approval:
 
-- Create `docs/phases/NN-slug/tasks/` and write one file per approved slice, `NN-slug.md`, numbered from `01` in the approved order. The slug is a short form of the title (two to four words), lowercase, joined by hyphens.
-- Each file follows the TASK template's skeleton exactly: the title line, the four fixed fields in order, then the checklist. **Blocked by** names task numbers (`01, 03`) or `None (can start immediately)`; every number it names is a task you wrote, and lower than its own.
-- Every status line is `` `⬜` ready ``. You write it once; after that only update-status edits it. Every checklist item is unticked.
+- Create `docs/phases/NN-slug/tasks/` and write one file per approved slice, `NN-slug.md`, numbered from `01` in the approved order. On a re-run, number from the next free number instead, and leave every existing file byte-identical unless the user asked to change a ready one; a locked task is never written. The slug is a short form of the title (two to four words), lowercase, joined by hyphens.
+- Each file follows the TASK template's skeleton exactly: the title line, the four fixed fields in order, then the checklist. **Blocked by** names task numbers (`01, 03`) or `None (can start immediately)`; every number it names is an existing task or one you wrote, and lower than its own.
+- Every new status line is `` `⬜` ready ``. You write it once; after that only update-status edits it. Every checklist item is unticked.
 - Avoid file paths and code in the task text: they go stale. Exception: a snippet a prototype produced that states a decision more precisely than prose; trim it to the decision and say it came from a prototype.
 
-Done when every approved slice has a file; the union of Covers includes every live R and N child of the phase; every Blocked by number exists and comes first; and every status is ready. Report the files written and the frontier: the tasks with no blockers, which can start now.
+Done when every approved slice has a file; the union of Covers includes every live R and N child of the phase; every Blocked by number exists and comes first; and every new status is ready. Report the files written and the frontier: the ready tasks whose blockers are all done (or that have none), which can start now.
+
+### 5. Offer to update JUMPPOINT
+
+Follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent, so JUMPPOINT links the new tasks. Never write `docs/JUMPPOINT.md` yourself.

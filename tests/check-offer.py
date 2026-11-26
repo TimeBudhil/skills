@@ -5,7 +5,7 @@ Test seam D20: run a writing skill on a fixture, then check only what it leaves.
 
 Usage:
   python3 tests/check-offer.py static <plugin-root>
-      CONVENTIONS has § Offer protocol; grill-requirements and to-plan end by pointing to it.
+      CONVENTIONS has § Offer protocol; grill-requirements, to-plan and to-tasks end by pointing to it.
   python3 tests/check-offer.py no <jumppoint-before> <jumppoint-after>
       After a "no": JUMPPOINT is byte-identical (or still absent: pass a missing path for both).
   python3 tests/check-offer.py yes <stream-json-transcript> <jumppoint-after>
@@ -48,7 +48,7 @@ def static(root):
     check(re.search(r"one[- ]line", body) is not None, "protocol says the subagent returns one line")
     check(re.search(r"\bno\b.*(unchanged|don't touch|never)", body, flags=re.I | re.S) is not None,
           "protocol says a no leaves JUMPPOINT unchanged")
-    for skill in ("grill-requirements", "to-plan"):
+    for skill in ("grill-requirements", "to-plan", "to-tasks"):
         step = last_step(root / f"skills/{skill}/SKILL.md")
         check("§ Offer protocol" in step, f"{skill}'s last step points to CONVENTIONS § Offer protocol")
 
