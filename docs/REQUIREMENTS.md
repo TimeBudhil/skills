@@ -65,11 +65,11 @@ _Last updated: 2026-11-25_
 | R5.2 | Reads only the phase's R rows and the D-ids they touch, not all of REQUIREMENTS | Transcript shows grep/section reads only | `⬜` |
 | R5.3 | When a needed decision is missing, asks the user inline and records the answer as a new D-id (+ why in HISTORY) | No phase.md names a decision that isn't a D-id | `⬜` |
 
-### R6: to-tasks `⬜`
+### R6: to-tasks `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R6.1 | Breaks one phase into task files: what to build, blocked-by, R-ids, acceptance checklist, status (adapted from Pocock's to-tickets) | Every phase R-id is covered by at least one task | `⬜` |
+| R6.1 | Breaks one phase into task files: what to build, blocked-by, R-ids, acceptance checklist, status (adapted from Pocock's to-tickets) | Every phase R-id is covered by at least one task | `✅` |
 | R6.2 | Tasks are vertical slices sized for one context window; tasks with no shared blockers can run in parallel | Each task is demoable or verifiable on its own | `⬜` |
 | R6.3 | User approves the breakdown (granularity, blockers) before files are written | Files appear only after approval | `⬜` |
 
@@ -92,12 +92,12 @@ _Last updated: 2026-11-25_
 | R8.3 | Sets phase status in PLAN; done when all its tasks are ✅ | Phase flips only when every task is ✅ | `⬜` |
 | R8.4 | Never edits JUMPPOINT | JUMPPOINT unchanged by update-status | `⬜` |
 
-### R9: update-jumppoint `⬜`
+### R9: update-jumppoint `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R9.1 | Creates or rewrites JUMPPOINT.md: read/update rules, doc index, next phase + links to its phase.md and R-ids, open questions blocking it | All four sections present; every link resolves | `⬜` |
-| R9.2 | Each writing skill offers it as its last step; on yes it runs in a subagent | The user is asked; the main context doesn't load the update | `⬜` |
+| R9.2 | Each writing skill offers it as its last step; on yes it runs in a subagent | The user is asked; the main context doesn't load the update | `🔵` |
 | R9.3 | Can be run by hand | `/update-jumppoint` works on its own | `⬜` |
 
 ### R10: gather-jumppoint `⬜`
