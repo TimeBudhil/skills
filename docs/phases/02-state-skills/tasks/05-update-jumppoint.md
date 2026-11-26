@@ -12,4 +12,4 @@
 - [x] The file is within 100 lines
 - [x] `/update-jumppoint` works on its own
 
-_Checked by `python3 tests/check-jumppoint.py <docs>` after a headless `/skills:update-jumppoint` run on a scratch copy of this repo's docs/ (JUMPPOINT removed first): 52 lines; headings, links, Next phase and rules pass; only JUMPPOINT.md changed. Running it in a subagent (N1.4) is task 06._
+_Checked by `python3 tests/check-jumppoint.py <docs>` after a headless `/budhilthijm-skills:update-jumppoint` run on a scratch copy of this repo's docs/ (JUMPPOINT removed first): 52 lines; headings, links, Next phase and rules pass; only JUMPPOINT.md changed. Running it in a subagent (N1.4) is task 06._

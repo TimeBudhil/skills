@@ -183,7 +183,7 @@ _Queued ideas: not investigated yet, to be grilled later._
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N3.1 | No personal names, paths or emails in the pack; the only exception is the GitHub owner `TimeBudhil` in the repo address | `grep` for the author's name, home path and emails finds nothing except `TimeBudhil/skills` and the marketplace owner | `✅` |
+| N3.1 | No personal names, paths or emails in the pack; the only exceptions are the plugin name `budhilthijm-skills` (D1) and the GitHub owner `TimeBudhil` in the repo address | `grep` for the author's name, home path and emails finds nothing except the plugin name, `TimeBudhil/skills` and the marketplace owner | `✅` |
 | N3.2 | No dependency on skills outside the pack | Every skill runs with only this plugin installed | `🔵` |
 
 ### N4: Resumability `✅`
@@ -209,7 +209,7 @@ _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security 
 
 ## Decisions
 
-- **D1:** Package as a Claude Code plugin named `skills`, in the GitHub repo `TimeBudhil/skills`.
+- **D1:** Package as a Claude Code plugin named `budhilthijm-skills`, in the GitHub repo `TimeBudhil/skills`.
 - **D2:** Vendor and adapt Pocock's to-spec / to-tickets / implement-spec under MIT, renamed to-phase-doc / to-tasks / implement-phase.
 - **D3:** Local files only, in `docs/`, UPPERCASE names.
 - **D4:** Decisions live in REQUIREMENTS.md as one-line D-ids; the why goes to HISTORY.md.

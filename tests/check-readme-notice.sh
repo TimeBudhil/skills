@@ -55,8 +55,8 @@ awk '/^## NOTICE/{n=1;next} /^## /{n=0} n' "$readme" | grep -q 'MIT' \
   && pass "LICENSE is MIT and credits Matt Pocock" || bad "LICENSE is MIT and credits Matt Pocock"
 
 # N3.1: no personal names, home paths or emails in the pack (everything but docs/).
-# The GitHub owner in the repo address (N3.1's one exception, D1) is reported, not failed.
-d1='time''budhil'
+# N3.1's two exceptions (D1): the plugin name and the GitHub owner. Reported, not failed.
+d1='budh''ilthi''jm-skills|time''budhil'
 first='budh''il'; last='thi''jm'
 pattern="$first|$last|/Users/|/home/|~/|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}"
 files=$(find . -type f -not -path './docs/*' -not -path './.git/*' -not -path './.git' -not -path './tests/*')
@@ -72,7 +72,7 @@ classify() {
 d1hits=$(printf '%s\n' "$hits" | grep . | classify d1)
 other=$(printf '%s\n' "$hits" | grep . | classify other)
 if [ -n "$d1hits" ]; then
-  printf 'INFO  GitHub owner hits (allowed by N3.1, D1):\n'
+  printf 'INFO  plugin name / GitHub owner hits (allowed by N3.1, D1):\n'
   printf '%s\n' "$d1hits" | sed 's/^/        /'
 fi
 [ -z "$other" ] && pass "N3.1: no other names, home paths or emails in the pack" || { bad "N3.1 hits:"; printf '%s\n' "$other" | sed 's/^/        /'; }

@@ -49,7 +49,7 @@ Reply in chat, short, in this order:
 - **In flight / not verified:** each with its branch, if any.
 - **Blocked:** each with its R-ids and what it waits for.
 - **Open questions:** the blocking O-ids, or "none blocking".
-- **Next command:** one exact command to run now, from JUMPPOINT's next action. Usually `/skills:implement-phase <NN>` when there are frontier tasks; the skill JUMPPOINT names when the phase has no phase doc or tasks yet.
+- **Next command:** one exact command to run now, from JUMPPOINT's next action. Usually `/budhilthijm-skills:implement-phase <NN>` when there are frontier tasks; the skill JUMPPOINT names when the phase has no phase doc or tasks yet.
 
 If JUMPPOINT looks stale (a task status it mentions no longer matches the grep), say so in one line and suggest `update-jumppoint`. Don't fix it yourself.
 

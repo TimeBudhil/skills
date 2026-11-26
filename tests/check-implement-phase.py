@@ -224,7 +224,7 @@ def archived(root, logs):
     check("## 01:" not in plan and [l for l in plan.splitlines() if "Calc" in l]
           == ["| 01 | Calc | R1 | | none | `✅` |"], "PLAN shows the phase on one line")
     text = "".join(open(l, encoding="utf-8", errors="replace").read() for l in logs)
-    i_review = text.find('"skill":"skills:review-phase"')
+    i_review = text.find('"skill":"budhilthijm-skills:review-phase"')
     i_archive = text.find("archive --phase")
     check(0 <= i_review < i_archive, "review-phase ran (Skill tool) before the archive")
     results = [json.loads(l).get("result", "") for l in text.splitlines() if '"type":"result"' in l]

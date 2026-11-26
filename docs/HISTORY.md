@@ -85,3 +85,10 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 - **D1 old text:** "Package as a Claude Code plugin in the `budhil-thijm-skills` repo."
 - **N3.1:** now allows one exception, the GitHub owner `TimeBudhil` in the repo address and marketplace owner, since a GitHub install address can't avoid it. `tests/check-readme-notice.sh` reports those hits and fails on any other.
 - **N3.1 old text:** "No personal names, paths or emails in the pack | `grep` for the author's name and home path finds nothing"
+
+## 2026-11-26: Plugin renamed to `budhilthijm-skills` (D1, N3.1)
+
+- **D1:** the plugin is now named `budhilthijm-skills` (skills invoked as `/budhilthijm-skills:<name>`); the marketplace stays `skills` and the repo `TimeBudhil/skills`. The user asked for this name. Rejected: keeping `skills`.
+- **D1 old text:** "Package as a Claude Code plugin named `skills`, in the GitHub repo `TimeBudhil/skills`."
+- **N3.1:** the plugin name is a second allowed exception next to the GitHub owner; `tests/check-readme-notice.sh` reports both and fails on anything else.
+- **N3.1 old text:** "No personal names, paths or emails in the pack; the only exception is the GitHub owner `TimeBudhil` in the repo address"

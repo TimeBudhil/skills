@@ -11,7 +11,7 @@ A Claude Code plugin of skills that turn a developer's requirements and decision
 /plugin install skills@skills
 ```
 
-Skills are namespaced under the plugin, for example `/skills:grill-requirements`.
+Skills are namespaced under the plugin, for example `/budhilthijm-skills:grill-requirements`.
 
 ## Main flow
 

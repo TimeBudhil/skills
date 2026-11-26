@@ -24,22 +24,22 @@ commit() { (cd "$F" && git add -A && git -c user.name=pilot -c user.email=pilot@
 case "$STEP" in
   restructure)
     rm -rf "$F.before"; cp -R "$F" "$F.before"
-    run "/skills:restructure
+    run "/budhilthijm-skills:restructure
 
 $ANSWERS The user's answers: approve the mapping you propose as is. When asked which mode to run grill-requirements in, the answer is gap-fill, but don't start grill-requirements in this run (the user runs it next, in its own window). When asked whether to update JUMPPOINT now, the answer is no."
     commit; rm -rf "$F.restructured"; cp -R "$F" "$F.restructured" ;;
   grill)
-    run "/skills:grill-requirements
+    run "/budhilthijm-skills:grill-requirements
 
 Run in gap-fill mode: the docs were just migrated by restructure. $ANSWERS For every interview question, the user's answer is the option you mark recommended. When asked whether to update JUMPPOINT now, the answer is yes."
     commit ;;
   to-tasks)
-    run "/skills:to-tasks $4
+    run "/budhilthijm-skills:to-tasks $4
 
 $ANSWERS Approve the breakdown you propose as is. When asked whether to update JUMPPOINT now, the answer is yes."
     commit ;;
   gather)
-    run "/skills:gather-jumppoint
+    run "/budhilthijm-skills:gather-jumppoint
 
 Name the next phase, its open tasks and the R-ids each covers."
     python3 "$W/tests/check-gather-jumppoint.py" "$F" "$LOG" ;;

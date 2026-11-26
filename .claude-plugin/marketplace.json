@@ -7,7 +7,7 @@
   "description": "The skills pack as an installable Claude Code plugin.",
   "plugins": [
     {
-      "name": "skills",
+      "name": "budhilthijm-skills",
       "source": "./",
       "description": "Requirements, planning and build skills that share one set of doc templates.",
       "category": "productivity",
