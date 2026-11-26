@@ -6,7 +6,7 @@
 
 **Covers:** R12.2, R12.4
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/05-change-and-migration-t04`)
 
 - [ ] A fixture decisions table becomes D-ids, with the reasoning in HISTORY
 - [ ] The CLAUDE.md line appears exactly once after two runs
