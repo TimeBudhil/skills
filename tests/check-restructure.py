@@ -192,7 +192,7 @@ def check_one(key, kind, target, i, body, lines, after):
     """One mapping line: a placed target exists; an archived section's text is quoted under it."""
     if kind == "Placed":
         for t in target.split("; "):
-            doc = re.sub(r"^docs/", "", t.split(" § ")[0].strip())
+            doc = re.sub(r"^docs/", "", re.sub(r"(\.md)\b.*", r"\1", t.split(" § ")[0].strip()))
             if not os.path.exists(os.path.join(after, "docs", doc)):
                 fail(f"{key} placed in {doc}, which doesn't exist")
     else:
@@ -265,6 +265,7 @@ def check_decisions(before, after, sources, entry):
     if any(l.strip().startswith("|") for l in dec):
         fail("REQUIREMENTS § Decisions holds a table, not one-line D-ids")
     kept = {m.group(1) for l in dec for m in [re.match(r"^- \*\*(D\d+):\*\* \S", l)] if m}
+    opens = {m.group(1) for l in doc_section(req, "Open Questions") for m in [re.match(r"^- \*\*(O\d+):\*\* \S", l)] if m}
     hist = lines_of(os.path.join(after, "docs", "HISTORY.md"))
     idmap = dict(m.groups() for l in entry.splitlines()
                  for m in [re.match(r"^- \*\*ID map:\*\* `([^`]+)` → ([A-Z]\d+(?:\.\d+)?)", l)] if m)
@@ -275,37 +276,47 @@ def check_decisions(before, after, sources, entry):
                 continue
             for row in table_rows(body):
                 n += 1
-                old = col(row, r"^(id|#)$", "")
+                cell = col(row, r"^(id|#)$", "")
                 text = col(row, r"decision", list(row.values())[1] if len(row) > 1 else "")
-                if re.fullmatch(r"D\d+", old):
-                    did = old
-                    if did not in kept or did in idmap:
-                        fail(f"{did} fits the scheme but isn't kept as {did} in REQUIREMENTS § Decisions")
-                        continue
-                elif old:
-                    did = idmap.get(old)
-                    if not did:
-                        fail(f"{old} doesn't fit the scheme and has no `ID map` line in the entry")
-                        continue
-                    if did not in kept:
-                        fail(f"{old} maps to {did}, which isn't in REQUIREMENTS § Decisions")
-                        continue
-                else:
-                    match = [d for d in kept if any(l.startswith(f"- **{d}:**") and text.rstrip(".").lower() in l.lower()
-                                                    for l in dec)]
-                    if not match:
-                        fail(f"decision {text!r} from {s} § {head} is not a D-id in REQUIREMENTS")
-                        continue
-                    did = match[0]
-                why_lines = [l for l in hist if re.match(rf"^- \*\*{did}[:* ]", l)]
-                if not why_lines:
-                    fail(f"{did} has no line in HISTORY")
-                    continue
                 why = (col(row, r"why|reason|rationale") or "").strip().rstrip(".")
-                if why and why.lower() not in why_lines[-1].lower():
-                    fail(f"{did}'s why {why!r} isn't in its HISTORY line")
+                for old in [c.strip() for c in cell.split(",")] if cell else [""]:
+                    check_decision(old, text, why, kept, dec, opens, idmap, hist, s, head)
     if n and len(FAILS) == n0:
         ok(f"{n} decision rows are one-line D-ids with their why in HISTORY")
+
+
+def check_decision(old, text, why, kept, dec, opens, idmap, hist, s, head):
+    """One ID from a decisions-table row (a cell may hold several, `D4, D6`)."""
+    if re.fullmatch(r"O\d+", old):
+        # An open decision keeps its O-id as an Open Question (pilot: an "Open decisions" table).
+        if old not in opens and old not in idmap:
+            fail(f"open decision {old} is not kept in REQUIREMENTS § Open Questions")
+        return
+    if re.fullmatch(r"D\d+", old):
+        did = old
+        if did not in kept or did in idmap:
+            fail(f"{did} fits the scheme but isn't kept as {did} in REQUIREMENTS § Decisions")
+            return
+    elif old:
+        did = idmap.get(old)
+        if not did:
+            fail(f"{old} doesn't fit the scheme and has no `ID map` line in the entry")
+            return
+        if did not in kept:
+            fail(f"{old} maps to {did}, which isn't in REQUIREMENTS § Decisions")
+            return
+    else:
+        match = [d for d in kept if any(l.startswith(f"- **{d}:**") and text.rstrip(".").lower() in l.lower()
+                                        for l in dec)]
+        if not match:
+            fail(f"decision {text!r} from {s} § {head} is not a D-id in REQUIREMENTS")
+            return
+        did = match[0]
+    why_lines = [l for l in hist if re.match(rf"^- \*\*{did}[:* ]", l)]
+    if not why_lines:
+        fail(f"{did} has no line in HISTORY")
+    elif why and why.lower() not in why_lines[-1].lower():
+        fail(f"{did}'s why {why!r} isn't in its HISTORY line")
 
 
 def check_glossary(before, after, sources):

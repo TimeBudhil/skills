@@ -722,6 +722,47 @@ class MigrateCheckTest(unittest.TestCase):
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    # Pilot (phase 05 task 05) shapes from japanese-dictionary-services' PLAN.md.
+    def _before_plan(self, old, new):
+        edit(os.path.join(self.before, "PLAN.md"), old, new)
+
+    def test_a_cell_with_two_ids_that_fit_keeps_both(self):
+        self._before_plan("| D3 | CSV", "| D5, D6 | Node 20 and ESM everywhere | Same as the CLI | none |\n| D3 | CSV")
+        self.req("- **D4:** Sort", "- **D5:** Node 20 everywhere.\n- **D6:** ESM everywhere.\n- **D4:** Sort")
+        self.hist("- **D4:** Sort", "- **D5:** Node 20 everywhere. Same as the CLI. Rejected: none.\n"
+                  "- **D6:** ESM everywhere. Same as the CLI. Rejected: none.\n- **D4:** Sort")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_fails_when_one_of_two_ids_in_a_cell_is_dropped(self):
+        self._before_plan("| D3 | CSV", "| D5, D6 | Node 20 and ESM everywhere | Same as the CLI | none |\n| D3 | CSV")
+        self.req("- **D4:** Sort", "- **D5:** Node 20 and ESM everywhere.\n- **D4:** Sort")
+        self.hist("- **D4:** Sort", "- **D5:** Node 20 and ESM everywhere. Same as the CLI. Rejected: none.\n- **D4:** Sort")
+        self.assertFails("D6")
+
+    def _open_decisions(self):
+        with open(os.path.join(self.before, "PLAN.md"), "a", encoding="utf-8") as f:
+            f.write("\n## Open decisions\n\n| # | Question | Advice |\n|---|---|---|\n| O1 | Which review schedule? | SM-2 |\n")
+        self.hist("- **Placed:** `PLAN.md` § Decisions → REQUIREMENTS.md § Decisions; HISTORY.md § this entry\n",
+                  "- **Placed:** `PLAN.md` § Decisions → REQUIREMENTS.md § Decisions; HISTORY.md § this entry\n"
+                  "- **Placed:** `PLAN.md` § Open decisions → REQUIREMENTS.md § Open Questions\n")
+
+    def test_open_decisions_with_o_ids_stay_open_questions(self):
+        self._open_decisions()
+        self.req("## Open Questions\n\n_None open._", "## Open Questions\n\n- **O1:** Which review schedule? Advice: SM-2")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_fails_when_an_open_decision_is_dropped(self):
+        self._open_decisions()
+        self.assertFails("O1")
+
+    def test_a_target_with_a_trailing_note_counts(self):
+        self.hist("→ phases/01-search-by-reading/phase.md § Problem Statement",
+                  "→ phases/01-search-by-reading/phase.md (meta line)")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
     def test_fails_when_the_active_spec_phase_is_not_in_plan(self):
         edit(os.path.join(self.proj, "docs", "PLAN.md"), "| 01 | Search by reading |", "| 02 | Search by reading |")
         self.assertFails("phase 01")
