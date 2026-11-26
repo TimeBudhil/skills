@@ -29,6 +29,13 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "..", "update-status", "scripts"))
+from update_status import read, write  # noqa: E402  (same helpers as update-status)
+
+# Looser than update_status.STATUS_RE on purpose: that one must match the whole line,
+# so a hand-annotated line ("... (branch `x`): one check unverified") would read as
+# unstarted here. Only the tag matters for started-or-not.
 STATUS_RE = re.compile(r"^\*\*Status:\*\* `(?P<tag>.)`", re.M)
 META_RE = re.compile(r"^_Written .*status `(?P<tag>.)`_$", re.M)
 PLAN_ROW_RE = re.compile(r"^\| (?P<nn>\d\d) \| (?P<name>[^|]*) \| (?P<rids>[^|]*) \|.*\| `(?P<tag>.)` \|$", re.M)
@@ -36,16 +43,6 @@ PLAN_ROW_RE = re.compile(r"^\| (?P<nn>\d\d) \| (?P<name>[^|]*) \| (?P<rids>[^|]*
 
 class Refused(Exception):
     pass
-
-
-def read(path):
-    with open(path, encoding="utf-8") as f:
-        return f.read()
-
-
-def write(path, text):
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
 
 
 class Ref:

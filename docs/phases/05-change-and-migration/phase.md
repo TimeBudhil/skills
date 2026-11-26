@@ -1,6 +1,6 @@
 # Phase 05: Change and migration
 
-_Written 2026-11-25 · closes R11, R12 · checks N1.2, N2.3, N4.1, N5.1 · decisions D4, D15, D19 · blocked by: 04 · status `✅`_
+_Written 2026-11-25 · closes R11, R12 · checks N1.2, N2.1, N4.1, N5.1 · decisions D4, D15, D19 · blocked by: 04 · status `✅`_
 
 ## Problem Statement
 
@@ -36,7 +36,7 @@ Requirements and decisions change while a project is under way. Today a change m
 22. As the author, I want restructure to work on a copy during the pilot and never touch the real japanese-dictionary-services repo, so that my real project is safe (R12.3).
 23. As the author, I want the pilot to finish with the fresh-window test, so that resumability is proven on a real project (N4.1).
 24. As the author, I want the pilot to show that grepping an R-id finds its row, its phase, its tasks and its status, so that traceability is proven (N5.1).
-25. As the author, I want two grill-requirements runs on the same input to produce the same structure, so that run consistency is proven (N2.3).
+25. As the author, I want two grill-requirements runs on the same input to produce the same structure, so that run consistency is proven (N2.1).
 
 ## Implementation Decisions
 
@@ -59,7 +59,7 @@ Requirements and decisions change while a project is under way. Today a change m
 - **Checks:**
   - **amend:** the changed row keeps its ID; one HISTORY entry exists with the old text; the unstarted phase is updated; the started phase carries a stale flag; no In-Scope R-id is in zero or two phases.
   - **restructure:** every source section appears in the mapping as placed or archived; the decisions table becomes D-ids; CONTEXT.md's glossary becomes GLOSSARY.md; the CLAUDE.md line appears exactly once after two runs; the real repo is unchanged (its git status is clean).
-  - **End-to-end:** N4.1, N5.1 and N2.3 on the pilot copy.
+  - **End-to-end:** N4.1, N5.1 and N2.1 on the pilot copy.
 - **Prior art:** the example repo's own history of a docs restructure (its D78 and D102 moves), which is the manual version of what restructure automates.
 
 ## Out of Scope

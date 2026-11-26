@@ -7,7 +7,7 @@ Usage: check-pilot.py trace <root> [R-id]
 trace    - N5.1: `grep -rnw <R-id> docs/` finds its REQUIREMENTS row with a status tag,
            a phase (a PLAN.md or phase.md line) and at least one task file's Covers line.
            Without an R-id, picks the first one a task file covers.
-compare  - N2.1 (run consistency; the phase doc calls it N2.3): two runs on the same input
+compare  - N2.1 (run consistency): two runs on the same input
            leave the same docs/ files, the same `#` and `##` headings in each (HISTORY's
            dated entry titles compared by shape only), and the same ID scheme in
            REQUIREMENTS (each prefix with the same shape, `R1.2` vs `R12`). Different

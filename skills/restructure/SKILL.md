@@ -5,7 +5,7 @@ description: Move a project's existing docs (notes, specs, roadmaps, reports, a 
 
 # Restructure
 
-Move a project's existing docs into the standard set: `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md`, `docs/HISTORY.md` and, when the sources hold a roadmap or an active spec, `docs/PLAN.md` and its phase folders. You inventory the sources, propose where each section goes, the user approves, then you write the docs, archive every section that fits nowhere to HISTORY and remove the moved files. Every run ends the same way: the JUMPPOINT line in CLAUDE.md, the grill-requirements follow-up, the JUMPPOINT offer.
+Move a project's existing docs into the standard set: `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md`, `docs/HISTORY.md` and, when the sources hold a roadmap or an active spec, `docs/PLAN.md` and its phase folders. You inventory the sources, propose where each section goes, the user approves, then you write the docs, archive every section that fits nowhere to HISTORY and remove the moved files. Every run ends the same way: the JUMPPOINT line in CLAUDE.md (only offered on a re-run), the grill-requirements follow-up, the JUMPPOINT offer.
 
 It moves docs only. It never changes code and never edits a README; its one change to CLAUDE.md is the JUMPPOINT line (step 7). It moves content without rewriting it beyond fitting the templates; grill-requirements makes it consistent afterwards.
 
@@ -30,7 +30,7 @@ It prints one line per section, `<path>:<line> § <heading>`. That list is what 
 
 ### 1. Check what exists
 
-- **Re-run:** run `python3 "${CLAUDE_PLUGIN_ROOT}/skills/restructure/scripts/inventory.py" --layout .` from the project root. If it prints `standard`, the project is already in the standard set: say so, write nothing in `docs/`, and go straight to step 7 (the CLAUDE.md line, then the follow-up and the offer). Otherwise it names what's missing or outside the set; carry on.
+- **Re-run:** run `python3 "${CLAUDE_PLUGIN_ROOT}/skills/restructure/scripts/inventory.py" --layout .` from the project root. If it prints `standard`, the project is already in the standard set: say so, write nothing in `docs/`, and go straight to step 7 (offer the CLAUDE.md line, then the follow-up and the offer). Otherwise it names what's missing or outside the set; carry on.
 - **`docs/JUMPPOINT.md`**, if it exists: read it first and follow its read rules.
 - **Inventory:** run the script above from the project root. Read each source it lists whole; they're your input.
 - **Existing standard docs:** a source at a standard path (say a `docs/PLAN.md` not in the template's shape) is rewritten in place. If `docs/HISTORY.md` already exists, never open it: grep it for the highest number used with each prefix (`grep -oE '\*\*[RNSXDO][0-9]+' docs/HISTORY.md`), so new IDs don't reuse one.
@@ -49,8 +49,8 @@ For every section in the list, pick one target:
 
 Some sources have a known shape:
 
-- **A decisions table** (a section whose heading says decisions, holding a table): each row becomes one D-id line in REQUIREMENTS § Decisions, and its reasoning (why, alternatives, date) goes to HISTORY (D4). Target: REQUIREMENTS.md § Decisions; HISTORY.md § this entry.
-- **A glossary** (in a CONTEXT-style doc or anywhere else): every term becomes a GLOSSARY row. The rest of that doc is placed or archived section by section like any other source; no CONTEXT doc survives (X5).
+- **A decisions table** (a section whose heading says decisions, holding a table): each row becomes one D-id line in REQUIREMENTS § Decisions, and its reasoning (why, alternatives, date) goes to HISTORY, never REQUIREMENTS. Target: REQUIREMENTS.md § Decisions; HISTORY.md § this entry.
+- **A glossary** (in a CONTEXT-style doc or anywhere else): every term becomes a GLOSSARY row. The rest of that doc is placed or archived section by section like any other source; no CONTEXT doc survives: GLOSSARY holds its terms.
 - **Specs** (one file per feature or change): an **active spec** (in progress or not started) becomes a phase: its sections go to `phases/NN-slug/phase.md`, with its behaviours as R rows and a PLAN row for the phase. A **done spec** (its status says done, shipped or complete, or every checkbox is ticked) is archived whole. When a spec's status isn't clear, ask.
 - **Existing IDs:** an ID that fits the conventions' scheme (right prefix for what it is, a plain number, not already used for something else) keeps its number. Any other (`D2b`, `ADR-3`, `REQ-07`, a bare `3`) gets the next free ID with its prefix, recorded in step 4's ID map so old commits stay traceable.
 
@@ -123,15 +123,15 @@ Show the user the counts (sections placed, sections archived, IDs made, IDs renu
 
 ### 7. Add the CLAUDE.md line
 
-Run from the project root:
+On a re-run (step 1 found the standard set), offer the line instead of adding it: if `grep -c 'docs/JUMPPOINT.md' CLAUDE.md` already prints 1, say it's already there and go on; otherwise ask the user whether to add it, and run the script below only on a yes. On a first run, just run it, from the project root:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/restructure/scripts/jumppoint_line.py" .
 ```
 
-It adds one line telling sessions to read `docs/JUMPPOINT.md` first, right under CLAUDE.md's title, and creates CLAUDE.md if there is none (D15). If a line already mentions `docs/JUMPPOINT.md` it changes nothing, so a re-run never duplicates it. Tell the user what it printed (`added`, `created` or `already there`). Never edit CLAUDE.md any other way.
+It adds one line telling sessions to read `docs/JUMPPOINT.md` first, right under CLAUDE.md's title, and creates CLAUDE.md if there is none. If a line already mentions `docs/JUMPPOINT.md` it changes nothing, so a re-run never duplicates it. Tell the user what it printed (`added`, `created` or `already there`). Never edit CLAUDE.md any other way.
 
-Done when `grep -c 'docs/JUMPPOINT.md' CLAUDE.md` prints 1.
+Done when `grep -c 'docs/JUMPPOINT.md' CLAUDE.md` prints 1, or on a re-run the user declined the line.
 
 ### 8. Follow up with grill-requirements
 
@@ -147,3 +147,5 @@ Done when the question was asked and the chosen mode was started (or declined).
 ### 9. Offer JUMPPOINT
 
 If grill-requirements ran in step 8, it ended with this offer itself; don't ask twice. Otherwise follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Never write `docs/JUMPPOINT.md` yourself.
+
+Done when the offer was made (here or by grill-requirements in step 8) and, on a yes, update-jumppoint has run.

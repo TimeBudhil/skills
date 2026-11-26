@@ -902,6 +902,18 @@ class SkillFinishTest(unittest.TestCase):
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/skills/restructure/scripts/jumppoint_line.py", self.body("CLAUDE.md"))
         self.assertNotRegex(self.text, r"never edits README or CLAUDE\.md")
 
+    def test_every_step_has_a_done_when_check(self):
+        for n, title in self.steps:
+            self.assertIn("Done when", self.body(title), f"step {n} ({title})")
+
+    def test_a_rerun_only_offers_the_claude_md_line(self):
+        body = self.body("CLAUDE.md")
+        self.assertRegex(body, r"(?i)on a re-run.*offer the line.*only on a yes")
+        self.assertRegex(body, r"(?i)declined")
+
+    def test_cites_no_pack_ids_the_target_project_lacks(self):
+        self.assertNotRegex(self.text, r"\((D4|X5|D15)\)")
+
     def test_asks_the_mode_after_the_line_and_before_the_offer(self):
         line, follow, offer = self.step("CLAUDE.md"), self.step("grill-requirements"), self.step("Offer")
         self.assertEqual((follow, offer), (line + 1, line + 2))
