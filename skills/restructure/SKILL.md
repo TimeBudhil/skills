@@ -60,7 +60,7 @@ Create `docs/` if it's missing. Write `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md`
 - **Content:** only what the placed sections say, in their own words, cut to fit the template's rows and lines. Don't invent requirements, criteria, phases or terms. A template section nothing was placed in says what its template says for empty.
 - **IDs:** numbered from the next free ID with each prefix (from 1 on a new project), per the conventions.
 - **Status tags:** every R and N row gets one: the state the source gives (done and checked `✅`, done `🔵`, partly done `🟡`), else `` `⬜` ``. grill-requirements checks them against the code afterwards.
-- **Acceptance criteria:** the source's own, if it gives one; else `_None stated._`, which grill-requirements' untestable-items round picks up.
+- **Acceptance criteria:** the source's own, if it gives one (a number or limit it states, like "under 200 ms", is one: put it in the criterion column, not only in the requirement); else `_None stated._`, which grill-requirements' untestable-items round picks up.
 - **PLAN:** one phase per placed milestone, in the source's order, with the template's fields. Don't add phases to cover R-ids no milestone mentions; to-plan does that later.
 - **JUMPPOINT:** never written here (step 7).
 
