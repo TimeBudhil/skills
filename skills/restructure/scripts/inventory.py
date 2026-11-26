@@ -2,6 +2,7 @@
 """List a project's source docs and their sections, for restructure's mapping.
 
 Usage: inventory.py <project-root>
+       inventory.py --layout <project-root>
 
 A source doc is any Markdown file in the project except README, CLAUDE.md,
 AGENTS.md, LICENSE, CHANGELOG and CONTRIBUTING files, and files under dot
@@ -11,6 +12,12 @@ first `##`, other than its `#` title, is the section `(intro)`.
 
 Prints one line per section, files sorted by path, sections in file order:
     <path>:<line> § <heading>
+
+With --layout, says whether the project is already in the standard set (a
+re-run): prints `standard` when docs/REQUIREMENTS.md, docs/GLOSSARY.md and
+docs/HISTORY.md exist and every source doc is a standard doc or under
+docs/phases/; else `not standard`, then one `missing: <path>` or
+`outside: <path>` line per reason.
 """
 import os
 import re
@@ -44,6 +51,18 @@ def sections(text):
     return out
 
 
+STANDARD = ("REQUIREMENTS.md", "GLOSSARY.md", "HISTORY.md", "PLAN.md", "JUMPPOINT.md")
+REQUIRED = ("REQUIREMENTS.md", "GLOSSARY.md", "HISTORY.md")
+PHASE_FILE = re.compile(r"^docs/phases/\d\d-[a-z0-9]+(-[a-z0-9]+)*/(phase\.md|tasks/\d\d-[a-z0-9]+(-[a-z0-9]+)*\.md)$")
+
+
+def layout(root):
+    reasons = [f"missing: docs/{d}" for d in REQUIRED if not os.path.isfile(os.path.join(root, "docs", d))]
+    reasons += [f"outside: {p}" for p in sorted(source_docs(root))
+                if p not in {f"docs/{d}" for d in STANDARD} and not PHASE_FILE.match(p)]
+    print("\n".join(["not standard"] + reasons) if reasons else "standard")
+
+
 def main(root):
     for path in sorted(source_docs(root)):
         with open(os.path.join(root, path), encoding="utf-8") as f:
@@ -52,6 +71,9 @@ def main(root):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) == 3 and sys.argv[1] == "--layout":
+        layout(sys.argv[2])
+    elif len(sys.argv) == 2:
+        main(sys.argv[1])
+    else:
         sys.exit(__doc__)
-    main(sys.argv[1])
