@@ -6,9 +6,9 @@
 
 **Covers:** R7.3 (review), R7.5, N3.2, N6.1
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `p04-t06`)
 
-- [ ] After a fixture phase finishes, HISTORY has its summary and the folder is gone
-- [ ] A simulated failure before the HISTORY write leaves the folder in place
-- [ ] PLAN shows the phase on one line
-- [ ] The whole run succeeds with only this plugin enabled
+- [x] After a fixture phase finishes, HISTORY has its summary and the folder is gone
+- [x] A simulated failure before the HISTORY write leaves the folder in place
+- [x] PLAN shows the phase on one line
+- [x] The whole run succeeds with only this plugin enabled

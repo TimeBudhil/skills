@@ -224,9 +224,13 @@ def archived(root, logs):
     check("## 01:" not in plan and [l for l in plan.splitlines() if "Calc" in l]
           == ["| 01 | Calc | R1 | | none | `✅` |"], "PLAN shows the phase on one line")
     text = "".join(open(l, encoding="utf-8", errors="replace").read() for l in logs)
-    i_review, i_archive = text.find("review-phase"), text.find("archive --phase")
-    check(0 <= i_review < i_archive, "review-phase ran before the archive")
-    check(bool(re.search(r"update JUMPPOINT", text, re.I)), "the run ends with the update-jumppoint offer")
+    i_review = text.find('"skill":"budhil-thijm-skills:review-phase"')
+    i_archive = text.find("archive --phase")
+    check(0 <= i_review < i_archive, "review-phase ran (Skill tool) before the archive")
+    results = [json.loads(l).get("result", "") for l in text.splitlines() if '"type":"result"' in l]
+    last = results[-1] if results else ""
+    check(bool(re.search(r"update-jumppoint|update JUMPPOINT", last, re.I)) and "?" in last,
+          "the run ends with the update-jumppoint offer (a question in its last message)")
     return BRANCH + "^1"
 
 
