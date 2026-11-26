@@ -14,7 +14,7 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 | 02 | State skills | R4, R8, R9, R10 | N1.1, N1.4, N1.5, N6.2 | 01 | `⬜` |
 | 03 | Phase and task docs | R5, R6 | N1.3 | 01 | `✅` |
 | 04 | Build | R7, R13, R14 | N3.2, N6.1 | 02, 03 | `🔵` |
-| 05 | Change and migration | R11, R12 | N1.2, N4.1, N5.1, N2.3 | 04 | `✅` |
+| 05 | Change and migration | R11, R12 | N1.2, N4.1, N5.1, N2.1 | 04 | `✅` |
 
 **Parallel:** 02 and 03 can run at the same time once 01 is done.
 
@@ -50,7 +50,7 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 
 - **Closes:** R11 amend, R12 restructure (including the pilot on a copy of japanese-dictionary-services).
 - **Why here:** amend edits phases and tasks (P3, P4 formats); the pilot is the end-to-end check of the whole pack.
-- **Done when:** the pilot copy ends in the standard layout, the fresh-window test (N4.1) passes on it, and two grill-requirements runs on the same input match in structure (N2.3).
+- **Done when:** the pilot copy ends in the standard layout, the fresh-window test (N4.1) passes on it, and two grill-requirements runs on the same input match in structure (N2.1).
 - **Phase doc:** [phases/05-change-and-migration/phase.md](phases/05-change-and-migration/phase.md) · [5 tasks](phases/05-change-and-migration/tasks/), built by implement-phase
 
 ## Not planned

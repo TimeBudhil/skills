@@ -4,6 +4,7 @@ folder and check only the docs it leaves.
 Run: python3 -m unittest tests/test_amend.py
 """
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -505,6 +506,12 @@ class PropagateList(unittest.TestCase):
                       self.fx.propagate("--ids", "D6").stdout.splitlines())
         self.assertNotIn("update phase 02", self.fx.propagate("--ids", "D4").stdout)
 
+    def test_a_hand_annotated_status_line_still_counts_as_claimed(self):
+        self.fx.write("phases/02-beta/tasks/01-export.md", task_doc(
+            "01", "Export", "R2.1", "`🔵` built, not verified (branch `b`): one check unverified"))
+        out = self.fx.propagate("--ids", "R2.1").stdout.splitlines()
+        self.assertIn("stale task 02/01 (claimed): phases/02-beta/tasks/01-export.md", out)
+
     def test_writes_nothing_without_flag(self):
         self.fx.propagate("--ids", "R1.1")
         for rel, text in PHASE_FILES.items():
@@ -644,6 +651,16 @@ class MoveThenPropagate(unittest.TestCase):
         # phase 01 is started, so it is frozen: flagged, not edited, and not a coverage problem
         self.assertIn("stale phase 01 (started): phases/01-alpha/phase.md", out)
         self.assertIn("coverage: ok", out)
+
+class SkillStepsTest(unittest.TestCase):
+    """N2.2: every step of amend's SKILL.md ends with a done-when check."""
+
+    def test_every_step_has_a_done_when_check(self):
+        with open(os.path.join(ROOT, "skills", "amend", "SKILL.md"), encoding="utf-8") as f:
+            steps = f.read().split("## Steps\n", 1)[1].split("\n## ", 1)[0]
+        for chunk in re.split(r"\n(?=\d+\. \*\*)", steps.strip()):
+            self.assertIn("Done when", chunk, chunk[:40])
+
 
 if __name__ == "__main__":
     unittest.main()
