@@ -14,7 +14,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/amend/scripts/amend.py" --docs docs \
   --why "<the user's reason>" [--rejected "<alternatives the user turned down>"] [--dry-run]
 ```
 
-- **What `<new text>` replaces:** for an R or N child row, the Requirement cell (`--criterion` replaces its Acceptance criterion cell; the Status cell is kept). For an S, X, D or O line, everything after the bold ID and name. A table cell can't hold a `|`.
+- **What `<new text>` replaces:** for an R or N child row, the Requirement cell (`--criterion` replaces its Acceptance criterion cell; a Status cell, when the table has one, is kept). For an S, X, D or O line, everything after the bold ID and name. A table cell can't hold a `|`.
 - **What the script writes:** first one HISTORY entry, appended without reading the file, in the shape `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § HISTORY entries sets (one `**<ID>:**` line with the new text and the why, one `**<ID> old text:**` line per ID); then the rows in REQUIREMENTS and its `_Last updated:_` date. Its last output line is `history: <entry heading>`.
 - **Exit 2** is a refusal (unknown ID, no why, no HISTORY, a `|` in a cell) and writes nothing. Show it to the user.
 

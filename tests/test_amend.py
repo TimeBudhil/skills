@@ -27,6 +27,14 @@ _Last updated: 2026-01-01_
 | R1.2 | Users reset their password | Reset link arrives | `⬜` |
 | R1.10 | Users sign out | Session ends | `⬜` |
 
+## Non-functional
+
+### N1: Speed
+
+| ID | Requirement | Acceptance criterion |
+|----|-------------|----------------------|
+| N1.1 | Pages load fast | Under 2 s |
+
 ## Stretch
 
 - **S1: Dark mode**: a dark theme. _Why stretch:_ cosmetic
@@ -102,6 +110,12 @@ class AmendRequirementRow(unittest.TestCase):
     def test_last_updated_moves_to_the_amend_date(self):
         self.fx.run("--change", "R1.2", "x", "--why", "y")
         self.assertIn("_Last updated: 2026-02-02_", self.fx.read("REQUIREMENTS.md"))
+
+    def test_row_without_a_status_column_changes_too(self):
+        r = self.fx.run("--change", "N1.1", "Pages load within budget", "--criterion", "N1.1", "Under 1 s",
+                        "--why", "Faster target")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("\n| N1.1 | Pages load within budget | Under 1 s |\n", self.fx.read("REQUIREMENTS.md"))
 
     def test_r1_1_does_not_match_r1_10(self):
         self.fx.run("--change", "R1.1", "changed", "--why", "y")

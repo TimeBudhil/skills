@@ -7,7 +7,7 @@ one HISTORY entry with the old text, the new text and the why.
            [--rejected "alternatives"] [--date YYYY-MM-DD] [--dry-run]
 
 An R or N child row's "new text" is its Requirement cell; --criterion changes its
-Acceptance criterion cell; its Status cell is kept. An S, X, D or O line's "new
+Acceptance criterion cell; a Status cell, when the table has one, is kept. An S, X, D or O line's "new
 text" is what follows its bold ID (and name). HISTORY is opened for append only,
 never read. Exit 0 on success, 2 on a refusal (nothing written).
 
@@ -25,7 +25,7 @@ class Refused(Exception):
     pass
 
 
-ROW = r"^\| {id} \| (?P<req>[^|]*?) \| (?P<crit>[^|]*?) \| (?P<status>[^|]*?) \|$"
+ROW = r"^\| {id} \| (?P<req>[^|]*?) \| (?P<crit>[^|]*?) \|(?P<rest>(?: [^|]*? \|)?)$"
 BULLET = r"^- \*\*{id}(?P<name>:\*\*|: [^*]+\*\*:) (?P<text>.*)$"
 
 
@@ -43,7 +43,7 @@ class Item:
 
     def render(self, text, crit):
         if self.kind == "row":
-            return f"| {self.rid} | {text} | {crit} | {self.m.group('status')} |"
+            return f"| {self.rid} | {text} | {crit} |{self.m.group('rest')}"
         return f"- **{self.rid}{self.m.group('name')} {text}"
 
 
