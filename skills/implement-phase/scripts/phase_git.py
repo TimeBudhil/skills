@@ -10,10 +10,14 @@ the integration branch and without two of them taking the same task.
   claim   --phase NN --task NN                          claim a frontier task, open its worktree
   land    --phase NN --task NN                          merge its branch, set 🔵/✅, remove worktree
   cleanup --phase NN --tasks 01,02                      remove this run's leftover worktrees
+  fix     --phase NN                                    open the review-fixes worktree
+  land    --phase NN --fixes                            merge the review fixes, remove worktree
+  archive --phase NN [--choices TEXT ...]               HISTORY entry, then delete the folder (one commit)
 
 Exit codes: 0 done; 1 error; 2 claim refused; 3 land refused (fix and retry).
 """
 import argparse
+import datetime
 import os
 import re
 import shutil
@@ -81,11 +85,17 @@ class Phase:
 
     def find_integration(self):
         refs = out("for-each-ref", "--format=%(refname:short)", f"refs/heads/phase/{self.num}-*").split()
-        refs = [r for r in refs if not re.search(r"-t\d\d$", r)]
+        refs = [r for r in refs if not re.search(r"-(t\d\d|fixes)$", r)]
         return refs[0] if len(refs) == 1 else None
 
     def task_branch(self, task):
         return f"{self.integration}-t{task}"
+
+    def fixes_branch(self):
+        return f"{self.integration}-fixes"
+
+    def fixes_worktree(self):
+        return os.path.join(toplevel(), WORKTREES, f"{self.slug}-fixes")
 
     def worktree(self, task):
         return os.path.join(toplevel(), WORKTREES, f"{self.slug}-t{task}")
@@ -237,7 +247,85 @@ def cmd_claim(phase, a):
     print(f"claimed {task} branch {branch} worktree {wt}")
 
 
+def cmd_fix(phase, a):
+    """A branch for the review fixes: the integration branch is never committed to by hand."""
+    ensure_integration(phase)
+    branch = phase.fixes_branch()
+    if git("update-ref", f"refs/heads/{branch}", phase.tip(), "", check=False).returncode:
+        raise Refused(3, f"refused: {branch} already exists; land it or delete it first")
+    exclude_worktrees()
+    wt = phase.fixes_worktree()
+    git("worktree", "add", "-q", wt, branch)
+    print(f"fixes branch {branch} worktree {wt}")
+
+
+def land_fixes(phase):
+    branch = phase.fixes_branch()
+    wt_fix = phase.fixes_worktree()
+    if not rev(f"refs/heads/{branch}"):
+        raise Refused(3, f"refused: branch {branch} does not exist (run fix first)")
+    if os.path.isdir(wt_fix) and out("status", "--porcelain", cwd=wt_fix):
+        raise Refused(3, f"refused: {wt_fix} has uncommitted changes; commit them first")
+
+    def make(wt, _tasks):
+        r = git("merge", "--no-ff", "-q", "-m", f"merge: phase {phase.num} review fixes", branch,
+                cwd=wt, check=False)
+        if r.returncode:
+            git("merge", "--abort", cwd=wt, check=False)
+            raise Refused(3, f"refused: {branch} conflicts with the tip; merge {phase.integration} "
+                             f"into it in {wt_fix}, resolve, commit, then land again")
+        return []
+
+    on_integration(phase, make)
+    if os.path.isdir(wt_fix):
+        git("worktree", "remove", "--force", wt_fix, check=False)
+    git("branch", "-D", branch, check=False)
+    print(f"landed review fixes on {phase.integration}")
+
+
+def cmd_archive(phase, a):
+    """CONVENTIONS § Archiving a phase: append the HISTORY entry, confirm it, then delete
+    the folder and collapse PLAN in the same commit. Any failure publishes nothing."""
+    def make(wt, tasks):
+        open_ = [f"{t} `{v[0]}`" for t, v in sorted(tasks.items()) if v[0] != "✅"]
+        if open_ or not tasks:
+            raise Refused(3, f"refused: phase {phase.num} is not ready to archive: {', '.join(open_) or 'no tasks'}")
+        doc = open(os.path.join(wt, phase.folder, "phase.md"), encoding="utf-8").read()
+        name = re.search(r"^# Phase \d+: (.+)$", doc, re.M).group(1).strip()
+        meta = lambda k: (re.search(rf"\b{k} ([^·_]+)", doc) or [None, "none"])[1].strip()
+        closes = meta("closes")
+        heading = f"## {datetime.date.today().isoformat()}: Phase {phase.num} {name} archived ({closes})"
+        entry = (f"\n{heading}\n\n- **R-ids closed:** {closes}\n- **Decisions:** {meta('decisions')}\n"
+                 f"- **Notable choices:** {'; '.join(a.choices) if a.choices else 'none'}\n"
+                 f"- **Branch:** {phase.integration}\n")
+        history = os.path.join(wt, "docs", "HISTORY.md")
+        try:
+            with open(history, "a", encoding="utf-8") as f:
+                f.write(entry)
+            written = heading in open(history, encoding="utf-8").read().splitlines()
+        except OSError as e:
+            raise Refused(3, f"refused: HISTORY write failed ({e}); the folder stays")
+        if not written:
+            raise Refused(3, "refused: HISTORY entry not found after writing; the folder stays")
+        git("rm", "-rq", phase.folder, cwd=wt)
+        plan = os.path.join(wt, "docs", "PLAN.md")
+        if os.path.exists(plan):
+            text = open(plan, encoding="utf-8").read()
+            text = re.sub(rf"(?ms)^## {phase.num}:.*?(?=^## |\Z)", "", text).rstrip("\n") + "\n"
+            with open(plan, "w", encoding="utf-8") as f:
+                f.write(text)
+        git("add", "-A", "docs", cwd=wt)
+        git("commit", "-qm", f"archive: phase {phase.num} {name}", cwd=wt)
+        return [heading, f"deleted {phase.folder}/"]
+
+    lines = on_integration(phase, make)
+    print("\n".join(lines))
+    print(f"archived phase {phase.num} on {phase.integration}")
+
+
 def cmd_land(phase, a):
+    if a.fixes:
+        return land_fixes(phase)
     task = a.task.zfill(2)
     branch = phase.task_branch(task)
     wt_task = phase.worktree(task)
@@ -315,19 +403,22 @@ def cmd_cleanup(phase, a):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["status", "claim", "land", "cleanup"])
+    p.add_argument("command", choices=["status", "claim", "land", "cleanup", "fix", "archive"])
     p.add_argument("--phase", required=True)
     p.add_argument("--task")
     p.add_argument("--tasks", help="comma list of task numbers: the targets (status) or the tasks this run claimed (cleanup)")
+    p.add_argument("--fixes", action="store_true", help="land: merge the review-fixes branch")
+    p.add_argument("--choices", nargs="*", help="archive: notable choices that aren't D-ids, for HISTORY")
     p.add_argument("--idle-hours", type=float, default=24,
                    help="a claim whose branch has no commit for this long is stale (default 24)")
     a = p.parse_args(argv)
-    if a.command in ("claim", "land") and not a.task:
+    if a.command in ("claim", "land") and not a.task and not a.fixes:
         p.error(f"{a.command} needs --task")
     os.chdir(toplevel())
     try:
         phase = Phase(a.phase)
-        {"status": cmd_status, "claim": cmd_claim, "land": cmd_land, "cleanup": cmd_cleanup}[a.command](phase, a)
+        {"status": cmd_status, "claim": cmd_claim, "land": cmd_land, "cleanup": cmd_cleanup,
+         "fix": cmd_fix, "archive": cmd_archive}[a.command](phase, a)
     except Refused as e:
         print(e)
         return e.code

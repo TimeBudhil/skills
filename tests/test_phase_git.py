@@ -221,5 +221,90 @@ class Cleanup(Base):
         self.assertNotEqual(run(self.repo, "cleanup", "--phase", "01").returncode, 0)
 
 
+class Archive(Base):
+    """Phase 04 task 06 (R7.5, N6.1): the CONVENTIONS archive rule, run by the script."""
+
+    def finish_phase(self):
+        for group in (("01", "02"), ("03",)):
+            for t in group:
+                self.build(self.claim(t), t, t)
+            for t in group:
+                r = run(self.repo, "land", "--phase", "01", "--task", t)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("phase 01 ready to archive", r.stdout)
+
+    def archive(self):
+        return run(self.repo, "archive", "--phase", "01", "--choices", "add and mul share one parser")
+
+    def test_archive_writes_history_then_deletes_the_folder_in_one_commit(self):
+        self.finish_phase()
+        r = self.archive()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        history = git(self.repo, "show", f"{INT}:docs/HISTORY.md")
+        self.assertRegex(history, r"(?m)^## \d{4}-\d\d-\d\d: Phase 01 Calc archived \(R1\)$")
+        self.assertIn("- **R-ids closed:** R1", history)
+        self.assertIn("- **Decisions:** none", history)
+        self.assertIn("- **Notable choices:** add and mul share one parser", history)
+        self.assertIn(f"- **Branch:** {INT}", history)
+        self.assertEqual(git(self.repo, "ls-tree", "--name-only", INT, "docs/phases/"), "")
+        files = git(self.repo, "diff-tree", "--no-commit-id", "--name-only", "-r", INT).split()
+        self.assertIn("docs/HISTORY.md", files)
+        self.assertIn("docs/phases/01-calc/phase.md", files, "the folder goes in the HISTORY commit")
+        plan = git(self.repo, "show", f"{INT}:docs/PLAN.md")
+        self.assertNotIn("## 01:", plan)
+        self.assertEqual([l for l in plan.splitlines() if "Calc" in l],
+                         ["| 01 | Calc | R1 | | none | `✅` |"], "PLAN shows the phase on one line")
+        self.assertEqual(git(self.repo, "rev-parse", "main"), git(self.repo, "rev-parse", "fixture-base^{commit}"))
+
+    def test_archive_is_refused_until_every_task_is_verified(self):
+        self.build(self.claim("01"), "01", "01")
+        run(self.repo, "land", "--phase", "01", "--task", "01")
+        r = self.archive()
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("not ready", r.stdout)
+        self.assertNotEqual(git(self.repo, "ls-tree", "--name-only", INT, "docs/phases/"), "")
+
+    def test_a_failed_history_write_leaves_the_folder(self):
+        self.finish_phase()
+        # Simulated failure: HISTORY.md can't be appended to (it's a directory on the tip).
+        wt = os.path.join(self.tmp.name, "break")
+        git(self.repo, "worktree", "add", "-q", "--detach", wt, INT)
+        git(wt, "rm", "-q", "docs/HISTORY.md")
+        os.makedirs(os.path.join(wt, "docs", "HISTORY.md"))
+        open(os.path.join(wt, "docs", "HISTORY.md", "x"), "w").close()
+        git(wt, "add", "-A")
+        git(wt, "commit", "-qm", "break HISTORY")
+        git(self.repo, "update-ref", f"refs/heads/{INT}", git(wt, "rev-parse", "HEAD"))
+        git(self.repo, "worktree", "remove", "--force", wt)
+        before = git(self.repo, "rev-parse", INT)
+        r = self.archive()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("folder stays", r.stdout + r.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", INT), before, "nothing is published")
+        self.assertIn("01-calc", git(self.repo, "ls-tree", "--name-only", INT, "docs/phases/"))
+
+
+class Fixes(Base):
+    """Phase 04 task 06 (R7.3 review): review fixes go through their own branch, not by hand."""
+
+    def test_fix_branch_opens_and_lands_without_moving_status(self):
+        r = run(self.repo, "fix", "--phase", "01")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        wt = re.search(r"worktree (\S+)", r.stdout).group(1)
+        self.assertIn(f"branch {INT}-fixes", r.stdout)
+        self.assertEqual(git(wt, "branch", "--show-current"), f"{INT}-fixes")
+        with open(os.path.join(wt, "fix.txt"), "w") as f:
+            f.write("fixed")
+        git(wt, "add", "-A")
+        git(wt, "commit", "-qm", "fix: review finding")
+        self.assertRegex(run(self.repo, "status", "--phase", "01").stdout, r"01 frontier")
+        r = run(self.repo, "land", "--phase", "01", "--fixes")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(git(self.repo, "show", f"{INT}:fix.txt"), "fixed")
+        self.assertTrue(status_at(self.repo, INT, "01").startswith("`⬜`"))
+        self.assertFalse(os.path.exists(wt))
+        self.assertEqual(git(self.repo, "branch", "--list", f"{INT}-fixes"), "")
+
+
 if __name__ == "__main__":
     unittest.main()

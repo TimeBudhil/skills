@@ -22,6 +22,10 @@ Usage:
         is built; 01 is untouched; 03 keeps its stale claim, and the log reports it.
       mode `two-window` (two `/implement-phase 01` runs at once): as `whole`, without
         the concurrency checks.
+      mode `archive` (task 06; `/implement-phase 01` run to the end): as `whole` up to the
+        commit before the archive; then the archive commit appends the HISTORY entry and
+        deletes docs/phases/01-calc/ together, PLAN shows phase 01 on one line, and the log
+        ran review-phase before archiving and ended with the update-jumppoint offer.
 Exits non-zero if any check fails.
 """
 import json
@@ -57,7 +61,7 @@ def static():
     refs = set(re.findall(r'Skill tool with `?"?(?:budhil-thijm-skills:)?([a-z-]+)', text))
     refs |= set(re.findall(r"`/([a-z-]+)`", text))
     refs |= set(re.findall(r"the `([a-z-]+)` skill", text))
-    check(refs - pack == set() and {"update-status", "tdd"} <= refs,
+    check(refs - pack == set() and {"update-status", "tdd", "review-phase"} <= refs,
           f"calls update-status and tdd, and only pack skills (N3.2): {sorted(refs)}")
     body = "\n".join(l for l in text.splitlines() if "Adapted from Matt Pocock" not in l)
     check(not re.search(r"mattpocock|implement-spec|code-review|to-tickets|issue tracker", body, re.I),
@@ -65,6 +69,9 @@ def static():
     check("update_status.py" in text or "update-status" in text, "claims and moves status through update-status")
     check(os.path.isfile(os.path.join(ROOT, "skills", "implement-phase", "scripts", "phase_git.py"))
           and "phase_git.py" in text, "claims, lands and cleans up through scripts/phase_git.py")
+    check("archive --phase" in text and "§ Archiving a phase" in text,
+          "archives through the script, following CONVENTIONS § Archiving a phase (R7.5)")
+    check("§ Offer protocol" in text, "ends with CONVENTIONS § Offer protocol")
     plugin = json.load(open(os.path.join(ROOT, ".claude-plugin", "plugin.json"), encoding="utf-8"))
     check("skills" not in plugin or any("implement-phase" in s for s in plugin["skills"]),
           "plugin.json lists the skill if it lists skills")
@@ -130,7 +137,12 @@ def fixture(root, mode, logs):
     check(len(wts) == 1 and not (os.path.isdir(left) and os.listdir(left)),
           f"no worktrees remain after the run: {wts}")
 
-    commits = git(root, "rev-list", "--reverse", "--first-parent", f"fixture-base..{BRANCH}").split()
+    ref = BRANCH
+    if mode == "archive":
+        ref = archived(root, logs)
+        if not ref:
+            return
+    commits = git(root, "rev-list", "--reverse", "--first-parent", f"fixture-base..{ref}").split()
     prev = start = tags_at(root, "fixture-base")
     first_move, claim_at, merged_at = {}, {}, {}
     claims = {n: [] for n in TASKS}
@@ -157,17 +169,17 @@ def fixture(root, mode, logs):
         check(t["01"][0] == "✅" and t["02"][0] == "✅",
               f"task 03 starts only after 01 and 02 are ✅ (at its claim: 01 {t['01'][0]}, 02 {t['02'][0]})")
     tests_pass(root)
-    end = tags_at(root, BRANCH)
+    end = tags_at(root, ref)
 
-    if mode in ("whole", "two-window"):
+    if mode in ("whole", "two-window", "archive"):
         for n, slug in TASKS.items():
             check(end[n] == ("✅", BRANCH), f"task {n} ends ✅ with branch {BRANCH}: got {end[n]}")
-            body = git(root, "show", f"{BRANCH}:docs/phases/01-calc/tasks/{slug}.md")
+            body = git(root, "show", f"{ref}:docs/phases/01-calc/tasks/{slug}.md")
             check("- [x]" in body and "- [ ]" not in body, f"task {n} checklist ticked")
             check(n in merged_at, f"task {n} came back through a merge of its own branch")
-        plan = git(root, "show", f"{BRANCH}:docs/PLAN.md")
+        plan = git(root, "show", f"{ref}:docs/PLAN.md")
         check("| 01 | Calc | R1 | | none | `✅` |" in plan, "PLAN row for phase 01 is ✅ (status current)")
-    if mode == "whole" and all(n in merged_at and claims[n] for n in ("01", "02")):
+    if mode in ("whole", "archive") and all(n in merged_at and claims[n] for n in ("01", "02")):
         first_merge = min(merged_at["01"][0], merged_at["02"][0])
         check(claims["01"][0][0] < first_merge and claims["02"][0][0] < first_merge,
               "01 and 02 were both claimed before either merged back (run concurrently)")
@@ -194,6 +206,28 @@ def fixture(root, mode, logs):
         text = "".join(open(l, encoding="utf-8", errors="replace").read() for l in logs)
         check(bool(re.search(r"stale", text, re.I)) and BRANCH + "-t03" in text,
               "the run reports 03's stale claim and its branch to the user")
+
+
+def archived(root, logs):
+    """Archive checks (task 06: R7.5, N6.1). Returns the commit before the archive."""
+    subj = git(root, "log", "-1", "--format=%s", BRANCH)
+    if not check(subj == "archive: phase 01 Calc", f"the integration tip is the archive commit: {subj!r}"):
+        return None
+    files = git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", BRANCH).split()
+    check("docs/HISTORY.md" in files and "docs/phases/01-calc/phase.md" in files,
+          "HISTORY entry and folder deletion are one commit")
+    history = git(root, "show", f"{BRANCH}:docs/HISTORY.md")
+    check(re.search(r"(?m)^## \d{4}-\d\d-\d\d: Phase 01 Calc archived \(R1\)$", history)
+          and f"- **Branch:** {BRANCH}" in history, "HISTORY has the phase's summary")
+    check(git(root, "ls-tree", "--name-only", BRANCH, "docs/phases/") == "", "the phase folder is gone")
+    plan = git(root, "show", f"{BRANCH}:docs/PLAN.md")
+    check("## 01:" not in plan and [l for l in plan.splitlines() if "Calc" in l]
+          == ["| 01 | Calc | R1 | | none | `✅` |"], "PLAN shows the phase on one line")
+    text = "".join(open(l, encoding="utf-8", errors="replace").read() for l in logs)
+    i_review, i_archive = text.find("review-phase"), text.find("archive --phase")
+    check(0 <= i_review < i_archive, "review-phase ran before the archive")
+    check(bool(re.search(r"update JUMPPOINT", text, re.I)), "the run ends with the update-jumppoint offer")
+    return BRANCH + "^1"
 
 
 static()

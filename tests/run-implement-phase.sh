@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs implement-phase headless on a fresh fixture, only this plugin loaded.
-# Then check with tests/check-implement-phase.py <fixture> <mode> <log...> (phase 04 tasks 02-04).
+# Then check with tests/check-implement-phase.py <fixture> <mode> <log...> (phase 04 tasks 02-04, 06).
 # Usage: bash tests/run-implement-phase.sh <plugin-root> <fixture-dir> "<args after /implement-phase>" [fixture options...]
 # With RUN_ONLY=1 the fixture is reused (for a second, concurrent window).
 W=$1; F=$2; ARGS=$3; shift 3

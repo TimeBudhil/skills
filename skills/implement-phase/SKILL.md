@@ -1,11 +1,11 @@
 ---
 name: implement-phase
-description: Build a phase's tasks, or a chosen subset, on the phase's integration branch, frontier first (tasks whose blockers are all ✅). Each task is claimed through update-status so parallel windows never collide, built test-first with tdd by an implementer subagent in its own worktree, merged back, and marked 🔵 or ✅ honestly, until no frontier task is left. Use when the user runs /implement-phase with a phase number (and optionally task numbers), or asks to build, implement or work through a phase or its tasks.
+description: Build a phase's tasks, or a chosen subset, on the phase's integration branch, frontier first (tasks whose blockers are all ✅). Each task is claimed through update-status so parallel windows never collide, built test-first with tdd by an implementer subagent in its own worktree, merged back, and marked 🔵 or ✅ honestly, until no frontier task is left. When the whole phase is ✅ it reviews the branch with review-phase, fixes the findings, writes the HISTORY summary and archives the phase folder. Use when the user runs /implement-phase with a phase number (and optionally task numbers), or asks to build, implement or work through a phase or its tasks.
 ---
 
 # Implement Phase
 
-_Adapted from Matt Pocock's `implement-spec` skill (MIT, see NOTICE). Kept: the task graph and its frontier, the integration branch, context pointers instead of copied text, background implementer subagents in their own worktrees, a merger step, and worktree cleanup. Replaced: the tracker (the input is the phase folder) and the outside tdd skill (the pack's own). Added: claims through update-status, a task-subset argument, and the 🔵/✅ distinction._
+_Adapted from Matt Pocock's `implement-spec` skill (MIT, see NOTICE). Kept: the task graph and its frontier, the integration branch, context pointers instead of copied text, background implementer subagents in their own worktrees, a merger step, and worktree cleanup. Replaced: the tracker (the input is the phase folder) and the outside tdd and review skills (the pack's own tdd and review-phase). Added: claims through update-status, a task-subset argument, the 🔵/✅ distinction, and archiving._
 
 The goal is a phase (or the tasks you were given) built on one **integration branch**, every task's status current. The tasks are a **task graph**, not a list: the **frontier** is every `⬜` task whose blockers are all `✅`. This window is the orchestrator: it claims frontier tasks, hands each to an **implementer subagent** in its own worktree, merges each one back, and recomputes the frontier until it's empty. Other windows may be doing the same on the same phase; the claims keep you apart.
 
@@ -25,6 +25,9 @@ python3 "$P" status  --phase NN [--tasks 02,04]   # each target: frontier, waiti
 python3 "$P" claim   --phase NN --task NN         # claim a frontier task; prints `claimed NN branch … worktree …`
 python3 "$P" land    --phase NN --task NN         # merge its branch, set 🔵/✅ from its checklist, remove its worktree
 python3 "$P" cleanup --phase NN --tasks 01,02     # remove your tasks' leftover worktrees
+python3 "$P" fix     --phase NN                   # open the review-fixes worktree; prints `fixes branch … worktree …`
+python3 "$P" land    --phase NN --fixes           # merge the review fixes back, remove that worktree
+python3 "$P" archive --phase NN --choices "…" "…" # HISTORY entry, confirm it, delete the folder, collapse PLAN: one commit
 ```
 
 - The integration branch is `phase/NN-slug`, made from the default branch on the first claim. The script commits to it from throwaway checkouts and publishes with a compare-and-swap, so it never needs the branch checked out and **never commits on the default branch**. Don't check the integration branch out yourself, and don't commit to it by hand.
@@ -62,12 +65,24 @@ Repeat until no target is frontier and no implementer is running:
    - **The implementer reported a question:** ask the user (as in 2.2), send the answer back, and land when it reports again.
 6. A landed task, yours or another window's, can open the frontier: go back to 1 and start the newly ready targets while others are still running.
 
-### 3. Finish
+### 3. Finish the tasks
 
 When no target is frontier and none of your implementers is running (targets another window holds don't keep you waiting):
 
 - **Clean up:** `cleanup --phase NN --tasks <your tasks>`. It removes your tasks' worktrees whose work is merged and releases your claims that never got work; it leaves other windows' worktrees alone. It keeps, and names, a worktree with unmerged commits: tell the user. Done when it prints `no worktrees left`, or you've reported what it kept.
 - **Report:** the integration branch; each target's final tag; tasks skipped for another branch's claim, live or stale, with the branch; tasks still waiting, and the `🔵` blocker or unverified item they wait on; decisions the user gave in 2.2, to record as D-ids.
-- **If land printed `phase NN ready to archive`:** tell the user the phase is ready for review and archive. (Review and archive are not run here yet.)
+- **If land printed `phase NN ready to archive`** (in this run or an earlier one: every task is `✅` in `status`), go on to step 4. Otherwise skip to step 5.
+
+### 4. Review, fix and archive
+
+Only when every task of the phase is `✅`, never for a subset that leaves others open.
+
+1. **Review.** Call the Skill tool with `budhil-thijm-skills:review-phase` for phase NN on branch `phase/NN-slug`. Keep its findings.
+2. **Fix in one pass.** If there are findings: `fix --phase NN`, then brief one implementer subagent (foreground) with the worktree and branch it printed and the findings list as is: "Fix every hard finding, and each judgement finding you agree with, test-first with `budhil-thijm-skills:tdd`; commit on `<branch>` only. Leave the Status lines alone. Report one line per finding: fixed, or why not." Then `land --phase NN --fixes`.
+3. **Re-review** once with review-phase. Findings still open after the second review go to the user in the report; don't loop again. No findings in 1: skip 2 and 3.
+4. **Archive.** Follow `CONVENTIONS.md` § Archiving a phase, through the script: `archive --phase NN --choices "<choice>" …`, one quoted string per notable choice that isn't a D-id (from the implementers' reports, the review and the decisions in 2.2; none is fine). It writes the HISTORY entry, confirms it's there, deletes the folder and collapses PLAN in one commit on the integration branch, or publishes nothing. **Exit 3** means the phase isn't ready or the HISTORY write failed: the folder stays; show the user the message and stop.
+
+### 5. Hand over
+
 - The user merges the integration branch into the default branch; don't.
-- Offer to run the `update-jumppoint` skill so the next window starts from the right place.
+- End with `CONVENTIONS.md` § Offer protocol (the update-jumppoint offer).
