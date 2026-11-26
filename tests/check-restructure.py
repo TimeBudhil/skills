@@ -63,20 +63,27 @@ def read(path):
         return f.read()
 
 
-def sections(text):
-    """{heading: [body lines]}; the text before the first `##` (minus the title) is '(intro)'."""
-    out, cur, fence = {}, "(intro)", False
-    out[cur] = []
+def section_list(text):
+    """[(heading, [body lines])] in file order, a repeated heading once per occurrence; the
+    text before the first `##` (minus the title) is '(intro)'."""
+    out, fence = [("(intro)", [])], False
     for line in text.splitlines():
         if re.match(r"^\s*(```|~~~)", line):
             fence = not fence
         if not fence and line.startswith("## "):
-            cur = line[3:].strip()
-            out[cur] = []
-        elif not (cur == "(intro)" and line.startswith("# ")):
-            out[cur].append(line)
-    if not any(l.strip() for l in out["(intro)"]):
-        del out["(intro)"]
+            out.append((line[3:].strip(), []))
+        elif not (out[-1][0] == "(intro)" and line.startswith("# ")):
+            out[-1][1].append(line)
+    if not any(l.strip() for l in out[0][1]):
+        out.pop(0)
+    return out
+
+
+def sections(text):
+    """{heading: [body lines]}; a repeated heading keeps its bodies joined."""
+    out = {}
+    for head, body in section_list(text):
+        out.setdefault(head, []).extend(body)
     return out
 
 
@@ -161,36 +168,42 @@ def check_mapping(before, after, sources):
         seen.setdefault(key, []).append((kind, target, i))
     want = {}
     for s in sources:
-        for head, body in sections(read(os.path.join(before, s))).items():
-            want[f"{s} § {head}"] = body
-    for key, body in want.items():
+        for head, body in section_list(read(os.path.join(before, s))):
+            want.setdefault(f"{s} § {head}", []).append(body)
+    n_sections = sum(len(v) for v in want.values())
+    for key, bodies in want.items():
         got = seen.get(key, [])
         if not got:
             fail(f"{key} is not in the mapping")
             continue
-        if len(got) > 1:
-            fail(f"{key} mapped {len(got)} times")
-        kind, target, i = got[0]
-        if kind == "Placed":
-            for t in target.split("; "):
-                doc = re.sub(r"^docs/", "", t.split(" § ")[0].strip())
-                if not os.path.exists(os.path.join(after, "docs", doc)):
-                    fail(f"{key} placed in {doc}, which doesn't exist")
-        else:
-            quoted = []
-            for l in lines[i + 1:]:
-                if not re.match(r"^\s*>", l):
-                    break
-                quoted.append(re.sub(r"^\s*> ?", "", l))
-            for b in body:
-                if b.strip() and b.rstrip() not in [q.rstrip() for q in quoted]:
-                    fail(f"{key} archived without its line: {b.strip()}")
+        if len(got) != len(bodies):
+            fail(f"{key} mapped {len(got)} times" + (f", want {len(bodies)}" if len(bodies) > 1 else ""))
+        for (kind, target, i), body in zip(got, bodies):
+            check_one(key, kind, target, i, body, lines, after)
     for key in seen:
         if key not in want:
             fail(f"mapping names {key}, which isn't a source section")
     if not FAILS:
-        ok(f"all {len(want)} source sections placed or archived exactly once")
+        ok(f"all {n_sections} source sections placed or archived exactly once")
     return seen, entries[-1]
+
+
+def check_one(key, kind, target, i, body, lines, after):
+    """One mapping line: a placed target exists; an archived section's text is quoted under it."""
+    if kind == "Placed":
+        for t in target.split("; "):
+            doc = re.sub(r"^docs/", "", t.split(" § ")[0].strip())
+            if not os.path.exists(os.path.join(after, "docs", doc)):
+                fail(f"{key} placed in {doc}, which doesn't exist")
+    else:
+        quoted = []
+        for l in lines[i + 1:]:
+            if not re.match(r"^\s*>", l):
+                break
+            quoted.append(re.sub(r"^\s*> ?", "", l))
+        for b in body:
+            if b.strip() and b.rstrip() not in [q.rstrip() for q in quoted]:
+                fail(f"{key} archived without its line: {b.strip()}")
 
 
 def check_docs_only(before, after, sources):

@@ -250,6 +250,26 @@ class CheckTest(unittest.TestCase):
              "- **Placed:** `notes/requirements.md` § Goals → GLOSSARY.md § Terms\n")
         self.assertFails("mapped 2 times")
 
+    def _duplicate_heading(self):
+        # Pilot: a source can hold the same `##` heading twice (jds HISTORY has "Phase 3 — names" twice).
+        with open(os.path.join(self.before, "docs", "meeting-notes.md"), "a", encoding="utf-8") as f:
+            f.write("\n## Hosting costs\n\nStill none in March.\n")
+        edit(os.path.join(self.proj, "docs", "HISTORY.md"),
+             "  > None, it runs locally. Wrote this down because someone asked twice.\n",
+             "  > None, it runs locally. Wrote this down because someone asked twice.\n"
+             "- **Archived:** `docs/meeting-notes.md` § Hosting costs → HISTORY.md, text below\n"
+             "  > Still none in March.\n")
+
+    def test_a_heading_that_occurs_twice_is_mapped_once_per_occurrence(self):
+        self._duplicate_heading()
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_fails_when_the_second_occurrence_of_a_heading_loses_its_text(self):
+        self._duplicate_heading()
+        edit(os.path.join(self.proj, "docs", "HISTORY.md"), "  > Still none in March.\n", "")
+        self.assertFails("Still none in March")
+
     def test_fails_when_archived_text_is_dropped(self):
         edit(os.path.join(self.proj, "docs", "HISTORY.md"),
              "  > Agreed to look again if the list ever passes 10,000 items.\n", "")
@@ -325,6 +345,14 @@ class SkillTest(unittest.TestCase):
     def test_never_changes_code_and_never_reads_history_whole(self):
         self.assertRegex(self.text, r"(?i)never (change|touch|edit)s? (code|a code file)")
         self.assertNotRegex(self.text, r"(?i)read (docs/)?`?HISTORY(\.md)?`? whole")
+
+    def test_safety_check_catches_ignored_and_untracked_sources(self):
+        # Pilot (phase 05 task 05): japanese-dictionary-services gitignores its specs/, so a plain
+        # `git status --porcelain` shows nothing and step 5 would delete them with no git copy.
+        safety = re.search(r"- \*\*Safety:\*\*(.*)", self.text).group(1)
+        self.assertIn("git status --porcelain --ignored", safety)
+        self.assertRegex(safety, r"(?i)ignored")
+        self.assertRegex(safety, r"(?i)untracked")
 
     def test_ends_with_the_offer_protocol(self):
         last = self.text.rstrip().split("\n### ")[-1]
