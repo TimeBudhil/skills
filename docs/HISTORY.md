@@ -53,3 +53,10 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 - 29 tasks in all (7, 7, 4, 6, 5), each a vertical slice with blockers, the R/N-ids it covers, an acceptance checklist and status ready. Every R child of each phase is covered by at least one task.
 - The user asked for 04 and 05 too, rather than leaving them for to-tasks to generate (PLAN's earlier plan). The hand-written 04 tasks become the comparison fixture for to-tasks.
 - Phase 01 tasks 02–04 are chained because all three edit grill-requirements; task 05 (templates) can run in parallel with 03–04.
+
+## 2026-11-26: Phase 05 Change and migration archived (R11, R12)
+
+- **R-ids closed:** R11, R12
+- **Decisions:** D4, D15, D19
+- **Notable choices:** Pilot added one to-tasks run so the fresh-window test had tasks to name; restructure leaves tasks to to-tasks; Restructure's safety check uses git status --ignored and the mapping marks removed files git can't recover, after the pilot lost gitignored specs on the copy; The run-consistency check is N2.1, not N2.3 as first cited; Restructure keeps a project's existing O-ids and starts new X-ids after the highest one in use; propagate.py keeps a looser Status pattern than update-status so annotated claimed lines still count as claimed; Pack skills cite no pack IDs in text meant for target projects (applied to restructure; amend still cites N1.2)
+- **Branch:** phase/05-change-and-migration

@@ -46,13 +46,6 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 - **Done when:** implement-phase builds P5's tasks in at least two parallel windows without a collision, and the phase is archived per R2.7.
 - **Phase doc:** [phases/04-build/phase.md](phases/04-build/phase.md) · [6 tasks](phases/04-build/tasks/)
 
-## 05: Change and migration
-
-- **Closes:** R11 amend, R12 restructure (including the pilot on a copy of japanese-dictionary-services).
-- **Why here:** amend edits phases and tasks (P3, P4 formats); the pilot is the end-to-end check of the whole pack.
-- **Done when:** the pilot copy ends in the standard layout, the fresh-window test (N4.1) passes on it, and two grill-requirements runs on the same input match in structure (N2.1).
-- **Phase doc:** [phases/05-change-and-migration/phase.md](phases/05-change-and-migration/phase.md) · [5 tasks](phases/05-change-and-migration/tasks/), built by implement-phase
-
 ## Not planned
 
 Stretch S1–S11 get a phase only after P5, when they are moved to In-Scope.
