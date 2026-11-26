@@ -6,7 +6,7 @@
 
 **Covers:** R12.3, N2.3, N4.1, N5.1
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/05-change-and-migration-t05`)
 
 - [ ] The real repo's git status is clean before and after
 - [ ] The copy ends in the standard layout
