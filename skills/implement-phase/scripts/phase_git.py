@@ -9,7 +9,7 @@ the integration branch and without two of them taking the same task.
   status  --phase NN [--tasks 02,04] [--idle-hours H]   the graph at the integration tip
   claim   --phase NN --task NN                          claim a frontier task, open its worktree
   land    --phase NN --task NN                          merge its branch, set 🔵/✅, remove worktree
-  cleanup --phase NN                                    remove this phase's leftover worktrees
+  cleanup --phase NN --tasks 01,02                      remove this run's leftover worktrees
 
 Exit codes: 0 done; 1 error; 2 claim refused; 3 land refused (fix and retry).
 """
@@ -278,10 +278,18 @@ def remove(phase, task):
 
 
 def cmd_cleanup(phase, a):
+    """Only the tasks this run claimed: another window's fresh claim has no commits
+    yet either, and must not be mistaken for an abandoned one."""
+    if not a.tasks:
+        raise RuntimeError("cleanup needs --tasks: the tasks this run claimed")
     tip = phase.tip()
     kept = []
+    mine = {t.strip().zfill(2) for t in a.tasks.split(",") if t.strip()}
     for b in out("for-each-ref", "--format=%(refname:short)", f"refs/heads/{phase.integration}-t*").split():
         task = b.rsplit("-t", 1)[1]
+        if task not in mine:
+            print(f"left {b}: not claimed by this run")
+            continue
         if tip and git("merge-base", "--is-ancestor", b, tip, check=False).returncode == 0:
             tag, held, _, _ = phase.tasks(tip).get(task, ("?", None, [], None))
             if tag == "🟡" and held == b:
@@ -302,7 +310,7 @@ def cmd_cleanup(phase, a):
     if os.path.isdir(left) and not os.listdir(left):
         os.rmdir(left)
     if not kept:
-        print(f"no worktrees left for phase {phase.num}")
+        print(f"no worktrees left for this run's tasks ({', '.join(sorted(mine))})")
 
 
 def main(argv=None):
@@ -310,7 +318,7 @@ def main(argv=None):
     p.add_argument("command", choices=["status", "claim", "land", "cleanup"])
     p.add_argument("--phase", required=True)
     p.add_argument("--task")
-    p.add_argument("--tasks", help="comma list of task numbers (status only)")
+    p.add_argument("--tasks", help="comma list of task numbers: the targets (status) or the tasks this run claimed (cleanup)")
     p.add_argument("--idle-hours", type=float, default=24,
                    help="a claim whose branch has no commit for this long is stale (default 24)")
     a = p.parse_args(argv)

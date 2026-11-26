@@ -20,15 +20,16 @@ The goal is a phase (or the tasks you were given) built on one **integration bra
 Every branch, claim and worktree move goes through one script, run from the project root:
 
 ```bash
-G="python3 ${CLAUDE_PLUGIN_ROOT}/skills/implement-phase/scripts/phase_git.py"
-$G status  --phase NN [--tasks 02,04]   # each target: frontier, waiting on…, claimed by <branch> (live | stale: …), done
-$G claim   --phase NN --task NN         # claim a frontier task; prints its branch and worktree
-$G land    --phase NN --task NN         # merge its branch, set 🔵/✅ from its checklist, remove its worktree
-$G cleanup --phase NN                   # remove this phase's leftover worktrees
+P="${CLAUDE_PLUGIN_ROOT}/skills/implement-phase/scripts/phase_git.py"
+python3 "$P" status  --phase NN [--tasks 02,04]   # each target: frontier, waiting on…, claimed by <branch> (live | stale: …), done
+python3 "$P" claim   --phase NN --task NN         # claim a frontier task; prints `claimed NN branch … worktree …`
+python3 "$P" land    --phase NN --task NN         # merge its branch, set 🔵/✅ from its checklist, remove its worktree
+python3 "$P" cleanup --phase NN --tasks 01,02     # remove your tasks' leftover worktrees
 ```
 
 - The integration branch is `phase/NN-slug`, made from the default branch on the first claim. The script commits to it from throwaway checkouts and publishes with a compare-and-swap, so it never needs the branch checked out and **never commits on the default branch**. Don't check the integration branch out yourself, and don't commit to it by hand.
 - A claim moves the task to `🟡` with its task branch `phase/NN-slug-tNN` through the `update-status` skill's script, commits that on the integration branch before any work, and opens the worktree `.worktrees/NN-slug-tNN` on the task branch. Exactly one window wins a claim; the others get exit 2.
+- **Your tasks** are the ones whose `claim` printed `claimed NN …` in this run, and only those. Every other `🟡` task belongs to another window, even when its worktree sits next to yours: never brief an implementer for it, land it, or clean it up.
 - Exit 2 (claim refused) or 3 (land refused) prints why. Exit 1 is an error: stop and show it to the user.
 
 ## Arguments
@@ -39,33 +40,33 @@ $G cleanup --phase NN                   # remove this phase's leftover worktrees
 
 ### 1. Read the graph
 
-If the working tree has uncommitted changes, stop and ask the user what to do with them. Run `$G status --phase NN [--tasks …]` and read the docs above. Done when you can list the frontier targets.
+If the working tree has uncommitted changes, stop and ask the user what to do with them. Run `status --phase NN [--tasks …]` and read the docs above. Done when you can list the frontier targets.
 
 ### 2. Work the frontier
 
 Repeat until no target is frontier and no implementer is running:
 
-1. **Recompute** with `$G status`. For each target:
-   - **claimed by another branch, live:** another window holds it. Skip it and tell the user which branch.
+1. **Recompute** with `status`. For each target that isn't one of your tasks:
+   - **claimed, live:** another window holds it. Skip it and tell the user which branch. It may open the frontier later; keep recomputing.
    - **claimed, stale** (its branch is gone, or has had no commit for a day): report it to the user with its branch and why it looks stale. **Never take it over** and never release it yourself: the user decides whether it's dead (they release it with the `update-status` skill, see its Claims section).
    - **waiting on:** not startable yet. **done:** nothing to do.
 2. **Check each frontier target for an unrecorded decision.** If building it needs a choice that neither the phase doc, the task, nor a D-id records, ask the user with AskUserQuestion, giving your recommended option. Don't guess. Put the answer in the implementer's brief and list it in the final report as a decision to record.
-3. **Claim** every frontier target not yet running: `$G claim --phase NN --task NN`. A refusal means another window got there first: skip the task and tell the user the script's message.
-4. **Brief one implementer subagent per claimed task**, all in one message, in the background (Agent tool, `run_in_background: true`), so independent tasks build at once. Brief with pointers, not copied text:
+3. **Claim** every frontier target: `claim --phase NN --task NN`. A refusal (exit 2) means another window got there first: it is not your task. Skip it and tell the user the script's message.
+4. **Brief one implementer subagent per task you just claimed** (use the worktree and branch its `claimed` line printed), all in one message, in the background (Agent tool, `run_in_background: true`), so independent tasks build at once. Brief with pointers, not copied text:
 
    > Build phase NN task NN of this project. Work only in the worktree `<worktree>` (branch `<branch>`); `cd` there first and confirm `git branch --show-current` prints `<branch>`. Read `docs/phases/NN-slug/phase.md` and `docs/phases/NN-slug/tasks/<file>` there, whole, and `${CLAUDE_PLUGIN_ROOT}/templates/TASK.md` for the checklist rules. Call the Skill tool with `budhil-thijm-skills:tdd` to build the task; commit on `<branch>` only. Then run each checklist item's check: tick (`- [x]`) only an item whose check ran and passed; for each item left unticked add an `_Unverified:_` line under the checklist saying why it couldn't run. A check that ran and failed means the build isn't done: fix it. Don't change the Status line. Before reporting, `git merge phase/NN-slug` into your branch, rerun the tests and commit. If you need a decision nobody recorded, stop and report the question instead of guessing. Report in three lines: what you built, which items are ticked, and anything unverified. <decisions from 2.2, if any>
 
-5. **Merge each one back as it reports** (the merger step): `$G land --phase NN --task NN`. Pass on its output lines, including any `phase NN ready to archive`.
+5. **Merge each of your tasks back as its implementer reports** (the merger step): `land --phase NN --task NN`. Pass on its output lines, including any `phase NN ready to archive`.
    - **Exit 3, conflicts with the tip:** another task landed first. In the task's worktree, `git merge phase/NN-slug`, resolve the conflicts keeping both tasks' behaviour, rerun the tests, commit, and land again. Use a merger subagent for this if the conflict is more than a few lines.
    - **Exit 3, uncommitted changes:** the implementer left work uncommitted. Send it back to commit (SendMessage), then land again.
    - **The implementer reported a question:** ask the user (as in 2.2), send the answer back, and land when it reports again.
-6. A landed task can open the frontier: go back to 1 and start the newly ready targets while others are still running.
+6. A landed task, yours or another window's, can open the frontier: go back to 1 and start the newly ready targets while others are still running.
 
 ### 3. Finish
 
-When no target is frontier and nothing is running:
+When no target is frontier and none of your implementers is running (targets another window holds don't keep you waiting):
 
-- **Clean up:** `$G cleanup --phase NN`. It removes this phase's worktrees whose work is merged and releases any claim that never got work. It keeps, and names, a worktree with unmerged commits: tell the user. Done when it prints `no worktrees left`, or you've reported what it kept.
+- **Clean up:** `cleanup --phase NN --tasks <your tasks>`. It removes your tasks' worktrees whose work is merged and releases your claims that never got work; it leaves other windows' worktrees alone. It keeps, and names, a worktree with unmerged commits: tell the user. Done when it prints `no worktrees left`, or you've reported what it kept.
 - **Report:** the integration branch; each target's final tag; tasks skipped for another branch's claim, live or stale, with the branch; tasks still waiting, and the `🔵` blocker or unverified item they wait on; decisions the user gave in 2.2, to record as D-ids.
 - **If land printed `phase NN ready to archive`:** tell the user the phase is ready for review and archive. (Review and archive are not run here yet.)
 - The user merges the integration branch into the default branch; don't.

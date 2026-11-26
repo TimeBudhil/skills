@@ -92,6 +92,29 @@ def tests_pass(root):
     check(r.returncode == 0, f"the tests pass at the integration tip ({last})")
 
 
+def window_actions(log):
+    """From a `claude -p --output-format stream-json --verbose` log: the tasks this window's
+    own claim calls won, and the tasks whose worktree its implementer briefs name."""
+    claimed, briefed = set(), set()
+    for line in open(log, encoding="utf-8", errors="replace"):
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get("parent_tool_use_id"):
+            continue  # a subagent's own traffic
+        for c in (e.get("message") or {}).get("content") or []:
+            if not isinstance(c, dict):
+                continue
+            if e.get("type") == "assistant" and c.get("type") == "tool_use" and c.get("name") == "Agent":
+                briefed |= set(re.findall(r"\.worktrees/01-calc-t(\d\d)", c["input"].get("prompt", "")))
+            if e.get("type") == "user" and c.get("type") == "tool_result":
+                t = c["content"] if isinstance(c["content"], str) else \
+                    " ".join(x.get("text", "") for x in c["content"] if isinstance(x, dict))
+                claimed |= set(re.findall(r"^claimed (\d\d) branch", t, re.M))
+    return claimed, briefed
+
+
 def fixture(root, mode, logs):
     check(git(root, "rev-parse", "main") == git(root, "rev-parse", "fixture-base^{commit}"),
           "main is untouched (no commit on the default branch)")
@@ -157,6 +180,12 @@ def fixture(root, mode, logs):
             spans[n] = (min(times), max(times)) if times else (0, -1)
         a, b = spans["01"], spans["02"]
         check(a[0] <= b[1] and b[0] <= a[1], f"01's and 02's commits overlap in time: {spans}")
+    if mode == "two-window":
+        for log in logs:
+            claimed, briefed = window_actions(log)
+            check(briefed <= claimed,
+                  f"{os.path.basename(log)}: briefs implementers only for tasks it claimed itself "
+                  f"(claimed {sorted(claimed)}, briefed {sorted(briefed)})")
     if mode == "subset":
         check(end["02"] == ("✅", BRANCH), f"listed frontier task 02 is built: {end['02']}")
         check(end["01"] == start["01"] and "01" not in first_move, f"unlisted task 01 is untouched: {end['01']}")

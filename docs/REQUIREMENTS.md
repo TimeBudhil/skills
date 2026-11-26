@@ -76,8 +76,8 @@ _Last updated: 2026-11-25_
 ### R7: implement-phase `🟡`
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R7.1 | Takes a whole phase, or a subset of its tasks, as argument | `/implement-phase 03` and `/implement-phase 03 02,04` both work | `⬜` |
-| R7.2 | Works only frontier tasks (all blockers ✅, status ready) and claims each via update-status before starting | Two windows on the same phase never build the same task | `⬜` |
+| R7.1 | Takes a whole phase, or a subset of its tasks, as argument | `/implement-phase 03` and `/implement-phase 03 02,04` both work | `✅` |
+| R7.2 | Works only frontier tasks (all blockers ✅, status ready) and claims each via update-status before starting | Two windows on the same phase never build the same task | `✅` |
 | R7.3 | Carries its own branch/worktree flow and calls the pack's `tdd` per task and `review-phase` at the end via the Skill tool, as Pocock's implement-spec calls tdd and code-review; no outside skills | Runs with only this pack installed | `⬜` |
 | R7.4 | Runs update-status as each task finishes | Task, R and phase tags are current at the end of the run | `✅` |
 | R7.5 | When the phase is done, archives it (R2.7) | See R2.7 | `⬜` |

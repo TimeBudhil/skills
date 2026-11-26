@@ -199,13 +199,26 @@ class Cleanup(Base):
     def test_cleanup_removes_landed_and_keeps_unmerged_work(self):
         w1, w2 = self.claim("01"), self.claim("02")
         self.build(w2, "02", "mul")
-        r = run(self.repo, "cleanup", "--phase", "01")
+        r = run(self.repo, "cleanup", "--phase", "01", "--tasks", "01,02")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertFalse(os.path.exists(w1), "a worktree with no work of its own is removed")
         self.assertTrue(os.path.exists(w2), "unmerged work is kept")
         self.assertIn("kept", r.stdout)
         self.assertIn("phase/01-calc-t02", r.stdout)
         self.assertTrue(status_at(self.repo, INT, "01").startswith("`⬜`"), "an unbuilt claim is released")
+
+    def test_cleanup_never_touches_another_windows_claim(self):
+        mine, theirs = self.claim("01"), self.claim("02")  # 02: a fresh claim, no commits yet
+        r = run(self.repo, "cleanup", "--phase", "01", "--tasks", "01")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(os.path.exists(mine))
+        self.assertTrue(os.path.exists(theirs), "another window's worktree is left alone")
+        self.assertEqual(status_at(self.repo, INT, "02"), "`🟡` in progress (branch `phase/01-calc-t02`)")
+        self.assertNotEqual(git(self.repo, "branch", "--list", "phase/01-calc-t02"), "")
+
+    def test_cleanup_needs_the_runs_tasks(self):
+        self.claim("01")
+        self.assertNotEqual(run(self.repo, "cleanup", "--phase", "01").returncode, 0)
 
 
 if __name__ == "__main__":

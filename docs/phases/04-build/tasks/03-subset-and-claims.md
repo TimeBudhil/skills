@@ -6,8 +6,8 @@
 
 **Covers:** R7.1 (subset), R7.2
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `p04-t03-04`)
 
-- [ ] `/implement-phase NN 02,04` builds only those tasks
-- [ ] Two windows started on the same phase never build the same task
-- [ ] A planted stale claim is reported, not taken
+- [x] `/implement-phase NN 02,04` builds only those tasks
+- [x] Two windows started on the same phase never build the same task
+- [x] A planted stale claim is reported, not taken
