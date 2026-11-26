@@ -1,6 +1,6 @@
 # Phase 05: Change and migration
 
-_Written 2026-11-25 · closes R11, R12 · checks N1.2, N2.3, N4.1, N5.1 · decisions D4, D15, D19 · blocked by: 04 · status `⬜`_
+_Written 2026-11-25 · closes R11, R12 · checks N1.2, N2.3, N4.1, N5.1 · decisions D4, D15, D19 · blocked by: 04 · status `🟡`_
 
 ## Problem Statement
 

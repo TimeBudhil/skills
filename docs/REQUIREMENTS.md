@@ -105,12 +105,12 @@ _Last updated: 2026-11-25_
 |----|-------------|----------------------|--------|
 | R10.1 | Reads JUMPPOINT, then only the files and IDs it links for the task; read-only | Passes the fresh-window test (N4.1) | `⬜` |
 
-### R11: amend `⬜`
+### R11: amend `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R11.1 | Edits a requirement or decision in place, IDs kept | Changed row keeps its ID | `⬜` |
-| R11.2 | Appends the old text and the why to HISTORY | HISTORY has one entry per amend | `⬜` |
+| R11.1 | Edits a requirement or decision in place, IDs kept | Changed row keeps its ID | `🟡` |
+| R11.2 | Appends the old text and the why to HISTORY | HISTORY has one entry per amend | `🟡` |
 | R11.3 | Lists affected phases and tasks; updates unstarted ones, flags started ones stale for the user | Each affected item is updated or flagged; none silently left | `⬜` |
 
 ### R12: restructure `⬜`
