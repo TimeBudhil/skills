@@ -5,7 +5,7 @@ description: "Review a phase's integration branch since it split off, on two axe
 
 # Review Phase
 
-_Adapted from Matt Pocock's `code-review` skill (MIT, see NOTICE). Kept: the fixed point and three-dot diff, the two separate axes in parallel sub-agents, the smell baseline, side-by-side aggregation without reranking. Replaced: the issue tracker; the spec is the phase folder and its R rows. Added: every finding cites a file and an R-id or task._
+_Adapted from Matt Pocock's `code-review` skill (MIT; see README § NOTICE and LICENSE). Kept: the fixed point and three-dot diff, the two separate axes in parallel sub-agents, the smell baseline, side-by-side aggregation without reranking. Replaced: the issue tracker; the spec is the phase folder and its R rows. Added: every finding cites a file and an R-id or task._
 
 Two-axis review of a phase's **integration branch** against the point where it split off:
 
@@ -31,6 +31,8 @@ This skill reads and reports. It writes no file, edits no status and commits not
 - Capture the diff command once: `git diff <fixed-point>...<branch>` (three-dot), and the commit list: `git log <fixed-point>..<branch> --oneline`.
 - Confirm the refs resolve (`git rev-parse`) and the diff is non-empty. A bad ref or empty diff fails here, not inside two sub-agents.
 
+Done when the branch and fixed point resolve, and the diff command gives a non-empty diff.
+
 ### 2. Gather the spec
 
 1. Find `docs/phases/NN-slug/` and read `phase.md` and every task file in `tasks/` whole, as they are on the branch.
@@ -38,6 +40,8 @@ This skill reads and reports. It writes no file, edits no status and commits not
 3. Keep each task's checklist: every item is an acceptance check the code must meet.
 
 If the phase folder is missing (already archived, or never written), say so and skip the Spec sub-agent.
+
+Done when you have every R and N row the phase names and every task's checklist, or you've noted the phase folder is missing.
 
 ### 3. Identify the standards sources
 
@@ -63,6 +67,8 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
+Done when you have the list of standards files (with `CODING_STANDARDS.md` or `CONTRIBUTING.md` on it if either exists).
+
 ### 4. Spawn both sub-agents in parallel
 
 Issue both sub-agent calls together, in the foreground, and collect the reports they return. Each finding in both briefs uses one line, and only findings are listed (nothing for items that are met):
@@ -83,11 +89,15 @@ Issue both sub-agent calls together, in the foreground, and collect the reports 
 
 If the spec is missing, skip the Spec sub-agent and say so in the final report.
 
+Done when both sub-agents (or the Standards one alone, when the spec is missing) have returned their reports.
+
 ### 5. Aggregate
 
 Present the two reports under `## Spec` and `## Standards` headings, verbatim or lightly cleaned. Keep each finding on its one line, starting with its file. List only findings: an item that is met, or a smell check that found nothing, is not a list item. Do **not** merge or rerank findings across axes (see _Why two axes_). An axis with no findings says `_No findings._`.
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes.
+
+Done when the report has both headings, one line per finding, and the summary line.
 
 ## Why two axes
 

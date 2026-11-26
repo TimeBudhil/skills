@@ -5,7 +5,7 @@ description: Build a phase's tasks, or a chosen subset, on the phase's integrati
 
 # Implement Phase
 
-_Adapted from Matt Pocock's `implement-spec` skill (MIT, see NOTICE). Kept: the task graph and its frontier, the integration branch, context pointers instead of copied text, background implementer subagents in their own worktrees, a merger step, and worktree cleanup. Replaced: the tracker (the input is the phase folder) and the outside tdd and review skills (the pack's own tdd and review-phase). Added: claims through update-status, a task-subset argument, the 🔵/✅ distinction, and archiving._
+_Adapted from Matt Pocock's `implement-spec` skill (MIT; see README § NOTICE and LICENSE). Kept: the task graph and its frontier, the integration branch, context pointers instead of copied text, background implementer subagents in their own worktrees, a merger step, and worktree cleanup. Replaced: the tracker (the input is the phase folder) and the outside tdd and review skills (the pack's own tdd and review-phase). Added: claims through update-status, a task-subset argument, the 🔵/✅ distinction, and archiving._
 
 The goal is a phase (or the tasks you were given) built on one **integration branch**, every task's status current. The tasks are a **task graph**, not a list: the **frontier** is every `⬜` task whose blockers are all `✅`. This window is the orchestrator: it claims frontier tasks, hands each to an **implementer subagent** in its own worktree, merges each one back, and recomputes the frontier until it's empty. Other windows may be doing the same on the same phase; the claims keep you apart.
 
@@ -14,6 +14,7 @@ The goal is a phase (or the tasks you were given) built on one **integration bra
 - **Formats:** `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` owns status tags and the archive rule; `${CLAUDE_PLUGIN_ROOT}/templates/TASK.md` owns the task shape (Blocked by, Status line, checklist).
 - **The phase:** `docs/phases/NN-slug/phase.md` and the task files in its `tasks/` folder, whole. Read them as they are on the integration branch (`git show phase/NN-slug:<path>`), which is where claims live; the checkout you're in may be behind.
 - **Decisions:** grep `docs/REQUIREMENTS.md` for the D-ids the phase doc's meta line names (never read REQUIREMENTS whole).
+- **If `${CLAUDE_PLUGIN_ROOT}` is empty** (the pack runs from a checkout, not an installed plugin): the plugin root is the folder that holds this skill's `skills/` folder, two levels above this SKILL.md. Set `CLAUDE_PLUGIN_ROOT` to that absolute path before running the script, and use it for every `templates/` and `skills/` path here and in the briefs.
 
 ## The script
 
@@ -43,7 +44,11 @@ python3 "$P" archive --phase NN --choices "…" "…" # HISTORY entry, confirm i
 
 ### 1. Read the graph
 
-If the working tree has uncommitted changes, stop and ask the user what to do with them. Run `status --phase NN [--tasks …]` and read the docs above. Done when you can list the frontier targets.
+If the working tree has uncommitted changes, stop and ask the user what to do with them. Run `status --phase NN [--tasks …]` and read the docs above.
+
+**Stale flags** (CONVENTIONS § Stale flags): grep the phase doc and the targets' task files for `**Stale:**`. For each flag, grep HISTORY for the entry it names, show the user the entry and the doc it flags, and reconcile that doc with it (edit only what the entry changed), with the user's yes. Then delete the flag line and commit the doc on your current branch. A flag the user wants kept stays, and its task isn't started this run.
+
+Done when you can list the frontier targets, and every stale flag in them is cleared or kept by the user's choice.
 
 ### 2. Work the frontier
 
@@ -57,13 +62,17 @@ Repeat until no target is frontier and no implementer is running:
 3. **Claim** every frontier target: `claim --phase NN --task NN`. A refusal (exit 2) means another window got there first: it is not your task. Skip it and tell the user the script's message.
 4. **Brief one implementer subagent per task you just claimed** (use the worktree and branch its `claimed` line printed), all in one message, in the background (Agent tool, `run_in_background: true`), so independent tasks build at once. Brief with pointers, not copied text:
 
-   > Build phase NN task NN of this project. Work only in the worktree `<worktree>` (branch `<branch>`); `cd` there first and confirm `git branch --show-current` prints `<branch>`. Read `docs/phases/NN-slug/phase.md` and `docs/phases/NN-slug/tasks/<file>` there, whole, and `${CLAUDE_PLUGIN_ROOT}/templates/TASK.md` for the checklist rules. Call the Skill tool with `budhil-thijm-skills:tdd` to build the task; commit on `<branch>` only. Then run each checklist item's check: tick (`- [x]`) only an item whose check ran and passed; for each item left unticked add an `_Unverified:_` line under the checklist saying why it couldn't run. A check that ran and failed means the build isn't done: fix it. Don't change the Status line. Before reporting, `git merge phase/NN-slug` into your branch, rerun the tests and commit. If you need a decision nobody recorded, stop and report the question instead of guessing. Report in three lines: what you built, which items are ticked, and anything unverified. <decisions from 2.2, if any>
+   > Build phase NN task NN of this project. Work only in the worktree `<worktree>` (branch `<branch>`); `cd` there first and confirm `git branch --show-current` prints `<branch>`. Read `docs/phases/NN-slug/phase.md` and `docs/phases/NN-slug/tasks/<file>` there, whole, and `${CLAUDE_PLUGIN_ROOT}/templates/TASK.md` for the checklist rules. Call the Skill tool with `budhil-thijm-skills:tdd` to build the task (if that skill isn't installed, read `${CLAUDE_PLUGIN_ROOT}/skills/tdd/SKILL.md` and follow it); commit on `<branch>` only. Fixtures: <fixtures>. Headless runs: at most <headless-run budget>, only for checklist items that need one. Then run each checklist item's check: tick (`- [x]`) only an item whose check ran and passed; for each item left unticked add an `_Unverified:_` line under the checklist saying why it couldn't run. A check that ran and failed means the build isn't done: fix it. Don't change the Status line. Before reporting, `git merge phase/NN-slug` into your branch, rerun the tests and commit. If you need a decision nobody recorded, stop and report the question instead of guessing. Report in three lines: what you built, which items are ticked, and anything unverified. <decisions from 2.2, if any>
+
+   Fill `<fixtures>` with where the phase doc's Fixtures bullet says the test projects live (outside the repo for throwaway ones), and `<headless-run budget>` with a number (one or two per task is usual; `0` when nothing needs one).
 
 5. **Merge each of your tasks back as its implementer reports** (the merger step): `land --phase NN --task NN`. Pass on its output lines, including any `phase NN ready to archive`.
    - **Exit 3, conflicts with the tip:** another task landed first. In the task's worktree, `git merge phase/NN-slug`, resolve the conflicts keeping both tasks' behaviour, rerun the tests, commit, and land again. Use a merger subagent for this if the conflict is more than a few lines.
    - **Exit 3, uncommitted changes:** the implementer left work uncommitted. Send it back to commit (SendMessage), then land again.
    - **The implementer reported a question:** ask the user (as in 2.2), send the answer back, and land when it reports again.
 6. A landed task, yours or another window's, can open the frontier: go back to 1 and start the newly ready targets while others are still running.
+
+Done when `status` shows no frontier target, none of your implementers is running, and each of your tasks has landed.
 
 ### 3. Finish the tasks
 
@@ -78,11 +87,15 @@ When no target is frontier and none of your implementers is running (targets ano
 Only when every task of the phase is `✅`, never for a subset that leaves others open.
 
 1. **Review.** Call the Skill tool with `budhil-thijm-skills:review-phase` for phase NN on branch `phase/NN-slug`. Keep its findings.
-2. **Fix in one pass.** If there are findings: `fix --phase NN`, then brief one implementer subagent (foreground) with the worktree and branch it printed and the findings list as is: "Fix every hard finding, and each judgement finding you agree with, test-first with `budhil-thijm-skills:tdd`; commit on `<branch>` only. Leave the Status lines alone. Report one line per finding: fixed, or why not." Then `land --phase NN --fixes`.
+2. **Fix in one pass.** If there are findings: `fix --phase NN`, then brief one implementer subagent (foreground) with the worktree and branch it printed and the findings list as is: "Fix every hard finding, and each judgement finding you agree with, test-first with `budhil-thijm-skills:tdd` (or `${CLAUDE_PLUGIN_ROOT}/skills/tdd/SKILL.md` if it isn't installed); commit on `<branch>` only. Leave the Status lines alone. Report one line per finding: fixed, or why not." Then `land --phase NN --fixes`.
 3. **Re-review** once with review-phase. Findings still open after the second review go to the user in the report; don't loop again. No findings in 1: skip 2 and 3.
 4. **Archive.** Follow `CONVENTIONS.md` § Archiving a phase, through the script: `archive --phase NN --choices "<choice>" …`, one quoted string per notable choice that isn't a D-id (from the implementers' reports, the review and the decisions in 2.2; none is fine). It writes the HISTORY entry, confirms it's there, deletes the folder and collapses PLAN in one commit on the integration branch, or publishes nothing. **Exit 3** means the phase isn't ready or the HISTORY write failed: the folder stays; show the user the message and stop.
+
+Done when the script printed the archive commit, or you stopped on exit 3 and showed the user why.
 
 ### 5. Hand over
 
 - The user merges the integration branch into the default branch; don't.
 - End with `CONVENTIONS.md` § Offer protocol (the update-jumppoint offer).
+
+Done when the user has the step 3 report and has answered the offer (on a yes, update-jumppoint has run).

@@ -15,6 +15,8 @@ Read `docs/JUMPPOINT.md` whole. If it's missing, stop and say so: suggest `updat
 
 From its **Next** section take the phase number and name, its tag, the R-ids it closes, the phase doc link and the next action. From **Open questions** take the O-ids listed.
 
+Done when you have the phase, its tag, its R-ids, the phase doc link (or the skill Next names instead) and the open O-ids, or you've stopped because the file is missing.
+
 ### 2. Read only what it links
 
 - **Phase doc:** read the `phase.md` that Next links, if it exists. If Next names a skill to run instead (no phase doc yet), skip to step 3.
@@ -36,6 +38,8 @@ Done when you know, for every task in the phase, its status, its blockers and th
 - **Blocked:** `⬜` tasks waiting on a task that isn't `✅`; name what each waits for.
 - **Done:** `✅` tasks, as a count only.
 
+Done when every task of the phase is in exactly one of these groups.
+
 ### 4. Brief the user
 
 Reply in chat, short, in this order:
@@ -48,3 +52,5 @@ Reply in chat, short, in this order:
 - **Next command:** one exact command to run now, from JUMPPOINT's next action. Usually `/budhil-thijm-skills:implement-phase <NN>` when there are frontier tasks; the skill JUMPPOINT names when the phase has no phase doc or tasks yet.
 
 If JUMPPOINT looks stale (a task status it mentions no longer matches the grep), say so in one line and suggest `update-jumppoint`. Don't fix it yourself.
+
+Done when the brief has all six items, in this order, and you've written no file.

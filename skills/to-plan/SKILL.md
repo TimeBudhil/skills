@@ -25,8 +25,8 @@ grep -nE '^#{2,3} ' docs/REQUIREMENTS.md
 grep -oE '^\| [RN][0-9]+\.[0-9]+ \| [^|]*' docs/REQUIREMENTS.md
 # Stretch items (one line each)
 grep -E '^- \*\*S[0-9]+' docs/REQUIREMENTS.md
-# Decisions and Open Questions sections (the file's last two)
-sed -n '/^## Decisions/,$p' docs/REQUIREMENTS.md
+# Decisions and Open Questions sections, and nothing after them
+awk '/^## (Decisions|Open Questions)$/{p=1;print;next} /^## /{p=0} p' docs/REQUIREMENTS.md
 ```
 
 If one specific child's meaning is unclear for ordering, grep that one ID (`grep -n 'R4.3' docs/REQUIREMENTS.md`). An R heading or row whose text is `_Retired …_` isn't planned.
@@ -80,7 +80,7 @@ Done when all three checks pass and the user has seen the final table.
 
 ### 4. Offer JUMPPOINT
 
-Follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Never write `docs/JUMPPOINT.md` yourself.
+Follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Never write `docs/JUMPPOINT.md` yourself. Done when the user answered and, on a yes, update-jumppoint has run.
 
 ## Re-planning
 

@@ -5,7 +5,7 @@ description: Build one task test-first (red, green, refactor) at the seam its ph
 
 # TDD
 
-_Recreated from Matt Pocock's `tdd` skill (MIT, see NOTICE). Kept: what a good test is, the anti-patterns, vertical slices, red before green, [tests.md](tests.md) and [mocking.md](mocking.md) as they are. Replaced: seams confirmed with the user (the phase doc names them) and the outside design and review skills. Added: one task per invocation, a refactor step after green, the commit._
+_Adapted from Matt Pocock's `tdd` skill (MIT; see README § NOTICE and LICENSE). Kept: what a good test is, the anti-patterns, vertical slices, red before green, [tests.md](tests.md) and [mocking.md](mocking.md) as they are. Replaced: seams confirmed with the user (the phase doc names them) and the outside design and review skills. Added: one task per invocation, a refactor step after green, the commit._
 
 Build **one task** red → green → refactor. The tests go through the seam the task's phase doc names and check behaviour, so they survive refactors.
 
@@ -37,10 +37,10 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for when to m
 1. **Plan the slices.** List the behaviours the task's What to build and checklist ask for, in the order you'll build them, each tied to the seam it's tested at. Done when every checklist item maps to a slice or is marked as a check that isn't a test (for example, a portability run).
 2. **Red.** Write one test for the next slice, through the seam. Run it and see it fail for the expected reason (the behaviour is missing, not a typo or import error). Done when it fails that way.
 3. **Green.** Write only enough code to pass it. Don't anticipate later tests or add speculative features. Run the whole suite. Done when everything passes.
-4. **Repeat** 2–3 for each slice.
+4. **Repeat** 2–3 for each slice. Done when every slice from step 1 has a passing test.
 5. **Refactor.** With the suite green, remove duplication and tidy names and structure inside the code you touched, without changing behaviour or the seam. Run the suite after each change. Done when it's still green and nothing in the task is left half-built. A test you had to change here was coupled to internals: rewrite it to go through the seam.
 6. **Commit** on the current branch, never the project's default branch: the tests and the code together, so the commit's tests fail on its parent and pass on it. Done when the commit exists.
-7. **Report** to the caller: the commit, the tests added, which checklist items ran and passed, and any item whose check couldn't run here and why. Don't tick the checklist or move the status yourself unless the caller asked: implement-phase and the implementer own those, through update-status.
+7. **Report** to the caller: the commit, the tests added, which checklist items ran and passed, and any item whose check couldn't run here and why. Don't tick the checklist or move the status yourself unless the caller asked: implement-phase and the implementer own those, through update-status. Done when the caller has all four.
 
 ## Rules of the loop
 

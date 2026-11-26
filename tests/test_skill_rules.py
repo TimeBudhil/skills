@@ -1,0 +1,167 @@
+"""Static checks on the pack's SKILL.md files: the rules a reviewer would otherwise
+check by eye (N2.2 done-when lines, CONVENTIONS pointers, attribution, read bounds).
+
+Run: python3 -m unittest tests/test_skill_rules.py
+"""
+import glob
+import os
+import re
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKILLS = sorted(glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md")))
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def skill(name):
+    return read(os.path.join(ROOT, "skills", name, "SKILL.md"))
+
+
+def section(text, heading):
+    """The body of the `## <heading>` section, up to the next `## `.
+    Fenced code is dropped first, so a `## ` inside an example doesn't end the section."""
+    text = re.sub(r"^```.*?^```[ \t]*$", "", text, flags=re.M | re.S)
+    m = re.search(rf"^## {heading}\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return m.group(1) if m else None
+
+
+def steps(text):
+    """The numbered steps of a skill's Process or Steps section, as (number, body).
+
+    A skill writes its steps one of two ways: `### N. Title` headings, or a top-level
+    `N. **Title.**` list. Headings win when both appear (the list is then sub-steps).
+    """
+    body = section(text, "Process") or section(text, "Steps")
+    if body is None:
+        return []
+    heads = list(re.finditer(r"^### (\d+)\. ", body, re.M))
+    marks = heads or list(re.finditer(r"^(\d+)\. \*\*", body, re.M))
+    out = []
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(body)
+        out.append((m.group(1), body[m.start():end]))
+    return out
+
+
+class EveryStepHasDoneWhen(unittest.TestCase):
+    """N2.2: every skill step ends with a done-when check."""
+
+    def test_every_skill_has_steps(self):
+        for path in SKILLS:
+            with self.subTest(skill=os.path.basename(os.path.dirname(path))):
+                self.assertTrue(steps(read(path)), "no numbered steps under Process or Steps")
+
+    def test_every_step_has_done_when(self):
+        for path in SKILLS:
+            name = os.path.basename(os.path.dirname(path))
+            for num, body in steps(read(path)):
+                with self.subTest(skill=name, step=num):
+                    self.assertIn("Done when", body)
+
+
+class PointersNotRestatements(unittest.TestCase):
+    """CONVENTIONS preamble: skills point to its rules and never restate them."""
+
+    def test_to_phase_doc_points_to_next_free_id(self):
+        text = skill("to-phase-doc")
+        self.assertNotIn("one above the highest D", text)
+        self.assertIn("§ IDs", text)
+
+    def test_restructure_points_to_entry_shape(self):
+        text = skill("restructure")
+        self.assertNotIn("- **<D-id>:** <decision>. <why>. Rejected: <alternatives>.", text)
+        self.assertIn("§ HISTORY entries", text)
+
+    def test_amend_glossary_step_points_to_template(self):
+        body = dict(steps(skill("amend")))["9"]
+        self.assertNotIn("sorted, one line", body)
+        self.assertIn("templates/GLOSSARY.md", body)
+
+
+ADAPTED = {"to-phase-doc": "to-spec", "to-tasks": "to-tickets",
+           "implement-phase": "implement-spec", "tdd": "tdd", "review-phase": "code-review"}
+
+
+class Attribution(unittest.TestCase):
+    """R1.3: the five adapted skills name their source in one wording."""
+
+    def test_one_wording(self):
+        for name, source in ADAPTED.items():
+            with self.subTest(skill=name):
+                self.assertRegex(skill(name), rf"(?m)^_Adapted from Matt Pocock's `{re.escape(source)}` "
+                                              r"skill \(MIT; see README § NOTICE and LICENSE\)\. ")
+
+    def test_no_dangling_notice_file(self):
+        for path in SKILLS:
+            with self.subTest(skill=os.path.basename(os.path.dirname(path))):
+                self.assertNotIn("see NOTICE)", read(path))
+
+
+class ToPlanReadIsBounded(unittest.TestCase):
+    """N1.3: to-plan reads only the Decisions and Open Questions sections, not to EOF."""
+
+    def test_no_read_to_end_of_file(self):
+        text = skill("to-plan")
+        self.assertNotIn(",$p'", text)
+        self.assertIn("^## (Decisions|Open Questions)", text)
+
+
+class ImplementPhase(unittest.TestCase):
+    """Fix-list items 1, 2, 3 and 9."""
+
+    def setUp(self):
+        self.text = skill("implement-phase")
+
+    def test_plugin_root_fallback(self):
+        self.assertRegex(self.text, r"`\$\{CLAUDE_PLUGIN_ROOT\}` is empty")
+
+    def test_tdd_fallback_when_not_installed(self):
+        self.assertIn("skills/tdd/SKILL.md", section(self.text, "Steps"))
+
+    def test_clears_stale_flags(self):
+        body = dict(steps(self.text))["1"]
+        self.assertIn("**Stale:**", body)
+
+    def test_brief_has_fixture_and_budget_slots(self):
+        body = dict(steps(self.text))["2"]
+        self.assertIn("<fixtures>", body)
+        self.assertIn("<headless-run budget>", body)
+
+
+class ToTasksCoversGuard(unittest.TestCase):
+    """Fix-list item 7: a task covers only IDs of its own phase."""
+
+    def test_covers_only_phase_ids(self):
+        body = dict(steps(skill("to-tasks")))["4"]
+        self.assertIn("names no ID outside the phase's meta line", body)
+
+
+class PhaseDocsMatchTemplate(unittest.TestCase):
+    """Fix-list item 6: live phase docs use the PHASE template's Testing Decisions labels."""
+
+    LABELS = ["Seam:", "Fixtures:", "Checks:", "Acceptance for the phase:", "Prior art:"]
+
+    def test_testing_labels(self):
+        for path in sorted(glob.glob(os.path.join(ROOT, "docs", "phases", "*", "phase.md"))):
+            body = section(read(path), "Testing Decisions") or ""
+            labels = re.findall(r"^- \*\*([^*]+)\*\*", body, re.M)
+            with self.subTest(phase=os.path.basename(os.path.dirname(path))):
+                self.assertEqual(labels, self.LABELS)
+
+
+class ReadmeSkillStatus(unittest.TestCase):
+    """P2: the README skills table shows every skill as built, none as planned (`⬜`)."""
+
+    def test_no_planned_skills(self):
+        readme = read(os.path.join(ROOT, "README.md"))
+        rows = [l for l in readme.splitlines() if re.match(r"^\| `[a-z-]+` \|", l)]
+        self.assertEqual(len(rows), len(SKILLS))
+        self.assertFalse([l for l in rows if l.rstrip().endswith("`⬜` |")])
+
+
+if __name__ == "__main__":
+    unittest.main()

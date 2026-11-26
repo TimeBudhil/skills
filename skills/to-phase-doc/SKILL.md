@@ -5,7 +5,7 @@ description: Write a phase's buildable spec, docs/phases/NN-slug/phase.md, from 
 
 # To Phase Doc
 
-_Adapted from Matt Pocock's to-spec (MIT, mattpocock-skills). Kept: its section structure, synthesis without an interview for what's already decided, the seam check, and the no-paths-or-code rule. Replaced: tracker publishing (the output is the phase doc file) and conversation-only input (the input is the docs and the code). Added: inline questions for missing decisions, recorded as D-ids (D14)._
+_Adapted from Matt Pocock's `to-spec` skill (MIT; see README § NOTICE and LICENSE). Kept: its section structure, synthesis without an interview for what's already decided, the seam check, and the no-paths-or-code rule. Replaced: tracker publishing (the output is the phase doc file) and conversation-only input (the input is the docs and the code). Added: inline questions for missing decisions, recorded as D-ids (D14)._
 
 Turn one phase of `docs/PLAN.md` into `docs/phases/NN-slug/phase.md`. Don't interview the user about what's already decided: synthesize it from the docs. Ask only to check the test seams and to settle decisions nobody has made yet.
 
@@ -68,9 +68,9 @@ Multiple-choice questions go through `AskUserQuestion`, up to 4 per call, the re
 
 Then record every answered decision **before writing any phase doc**, by the rules in CONVENTIONS.md:
 
-1. **Next free D-id:** one above the highest D in REQUIREMENTS *and* HISTORY (`grep -ohE '\*\*D[0-9]+' docs/REQUIREMENTS.md docs/HISTORY.md`).
+1. **Next free D-id:** by CONVENTIONS.md § IDs (next free ID).
 2. **REQUIREMENTS:** append one line per decision to the decisions section, in the REQUIREMENTS template's format. Find the section by grep and edit there; don't read the whole file.
-3. **HISTORY:** append one entry, without reading the file, headed `## YYYY-MM-DD: Decisions for phase NN (<D-ids>)`, with one line per D-id: what was decided, why, and the rejected alternatives.
+3. **HISTORY:** append one entry, without reading the file, headed `## YYYY-MM-DD: Decisions for phase NN (<D-ids>)`, with one line per D-id in CONVENTIONS.md § HISTORY entries shape.
 
 A decision the user declines to make becomes an open question (next free O-id in REQUIREMENTS), and the doc names the O-id where the choice is needed.
 
@@ -92,4 +92,4 @@ Done when the file has every template heading in order, the meta line matches th
 
 ### 5. Hand off
 
-For each phase, tell the user the path (or why it was refused), the story count and the D-ids you added. Then follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Never write `docs/JUMPPOINT.md` yourself.
+For each phase, tell the user the path (or why it was refused), the story count and the D-ids you added. Then follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Never write `docs/JUMPPOINT.md` yourself. Done when the user has every phase's path, story count and new D-ids, and has answered the offer (on a yes, update-jumppoint has run).

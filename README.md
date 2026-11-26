@@ -32,17 +32,17 @@ Status: `✅` built in this version, `⬜` planned.
 | Skill | Purpose | Reads | Writes | Status |
 |---|---|---|---|---|
 | `grill-requirements` | Interview the user until the project's scope is pinned down; update mode keeps existing IDs | JUMPPOINT, REQUIREMENTS, GLOSSARY and code when they exist; greps HISTORY | REQUIREMENTS, GLOSSARY, HISTORY | `✅` |
-| `to-plan` | Group R-ids into ordered phases with dependencies; a re-run keeps started phases | REQUIREMENTS (by ID), PLAN | PLAN, HISTORY | `⬜` |
-| `to-phase-doc` | Write one phase's `phase.md` from its PLAN section, R rows and decisions; asks for missing decisions | PLAN section, the phase's R rows and D-ids (grep), GLOSSARY, code | `phase.md`, new D-ids in REQUIREMENTS, HISTORY | `⬜` |
-| `to-tasks` | Break one phase into vertical-slice task files after the user approves the breakdown | `phase.md`, GLOSSARY | `tasks/NN-slug.md` | `⬜` |
-| `implement-phase` | Build a phase's frontier tasks (or a subset), claiming each, calling tdd per task and review-phase at the end, then archive the phase | JUMPPOINT, `phase.md`, task files | Code, task checklists; HISTORY on archive | `⬜` |
-| `update-status` | Set task, requirement and phase status tags; a claim records the branch | Task Status lines, REQUIREMENTS tags, PLAN | Task Status lines, REQUIREMENTS tags, PLAN status, `phase.md` meta line | `⬜` |
-| `update-jumppoint` | Rewrite JUMPPOINT: rules, doc index, next phase, blocking open questions; offered by every writing skill | CONVENTIONS, PLAN, REQUIREMENTS (by ID), `phase.md` meta lines | JUMPPOINT | `⬜` |
-| `gather-jumppoint` | Load just enough context for the next task in a fresh window; read-only | JUMPPOINT, then only the files and IDs it links | Nothing | `⬜` |
-| `amend` | Change a requirement or decision in place, keep its ID, and update or flag affected phases and tasks | REQUIREMENTS (by ID), PLAN, phase docs, task files | REQUIREMENTS, HISTORY, unstarted phase and task docs | `⬜` |
-| `restructure` | Map a project's existing docs into the standard set, then offer grill-requirements | The project's existing docs | The doc set, HISTORY, one line in CLAUDE.md | `⬜` |
-| `tdd` | Build one task test-first (red, green, refactor) | The task file, GLOSSARY, code | Tests and code | `⬜` |
-| `review-phase` | Review a phase's branch against its phase doc, tasks, R rows and code standards | The branch diff, `phase.md`, task files, R rows | A findings report (no docs) | `⬜` |
+| `to-plan` | Group R-ids into ordered phases with dependencies; a re-run keeps started phases | REQUIREMENTS (by ID), PLAN | PLAN, HISTORY | `✅` |
+| `to-phase-doc` | Write one phase's `phase.md` from its PLAN section, R rows and decisions; asks for missing decisions | PLAN section, the phase's R rows and D-ids (grep), GLOSSARY, code | `phase.md`, new D-ids in REQUIREMENTS, HISTORY | `✅` |
+| `to-tasks` | Break one phase into vertical-slice task files after the user approves the breakdown | `phase.md`, GLOSSARY | `tasks/NN-slug.md` | `✅` |
+| `implement-phase` | Build a phase's frontier tasks (or a subset), claiming each, calling tdd per task and review-phase at the end, then archive the phase | JUMPPOINT, `phase.md`, task files | Code, task checklists; HISTORY on archive | `✅` |
+| `update-status` | Set task, requirement and phase status tags; a claim records the branch | Task Status lines, REQUIREMENTS tags, PLAN | Task Status lines, REQUIREMENTS tags, PLAN status, `phase.md` meta line | `✅` |
+| `update-jumppoint` | Rewrite JUMPPOINT: rules, doc index, next phase, blocking open questions; offered by every writing skill | CONVENTIONS, PLAN, REQUIREMENTS (by ID), `phase.md` meta lines | JUMPPOINT | `✅` |
+| `gather-jumppoint` | Load just enough context for the next task in a fresh window; read-only | JUMPPOINT, then only the files and IDs it links | Nothing | `✅` |
+| `amend` | Change a requirement or decision in place, keep its ID, and update or flag affected phases and tasks | REQUIREMENTS (by ID), PLAN, phase docs, task files | REQUIREMENTS, HISTORY, unstarted phase and task docs | `✅` |
+| `restructure` | Map a project's existing docs into the standard set, then offer grill-requirements | The project's existing docs | The doc set, HISTORY, one line in CLAUDE.md | `✅` |
+| `tdd` | Build one task test-first (red, green, refactor) | The task file, GLOSSARY, code | Tests and code | `✅` |
+| `review-phase` | Review a phase's branch against its phase doc, tasks, R rows and code standards | The branch diff, `phase.md`, task files, R rows | A findings report (no docs) | `✅` |
 
 ## Docs
 

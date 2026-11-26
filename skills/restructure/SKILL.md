@@ -95,14 +95,13 @@ Under it, one line per section, in the script's order, in exactly one of these t
 
 A section with two targets lists both after the arrow, separated by `; `. A target is its path under `docs/`, without the `docs/` prefix (`REQUIREMENTS.md § In-Scope`, `phases/01-search/phase.md § Solution`).
 
-After the mapping lines, in the same entry: one line per D-id made from a decisions table, in the conventions' entry shape, the source's own why and alternatives (its words, not a rewrite), then one line per renumbered ID:
+After the mapping lines, in the same entry: one line per D-id made from a decisions table, in the D-id line shape of `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § HISTORY entries, with the source's own why and alternatives (its words, not a rewrite; `Rejected: none stated.` when it gives none), then one line per renumbered ID:
 
 ```markdown
-- **<D-id>:** <decision>. <why>. Rejected: <alternatives>.
 - **ID map:** `<old ID>` → <new ID>
 ```
 
-A row with no stated alternative ends `Rejected: none stated.` IDs kept as they are get no ID map line. If `docs/HISTORY.md` doesn't exist, write it from its template's skeleton with this as its first entry. If it exists, append the entry with a shell append, without reading the file.
+IDs kept as they are get no ID map line. If `docs/HISTORY.md` doesn't exist, write it from its template's skeleton with this as its first entry. If it exists, append the entry with a shell append, without reading the file.
 
 Done when `grep -c '^- \*\*\(Placed\|Archived\):\*\*' docs/HISTORY.md` counts at least one line per section (more if the file had earlier restructure entries) and every archived section's text is quoted under its line.
 

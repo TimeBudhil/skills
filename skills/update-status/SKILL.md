@@ -16,9 +16,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" \
 
 ## Steps
 
-1. **Pick the arguments.** From the caller or the user: the phase number, the task number, the new status and, for a claim, the branch name (`git branch --show-current` when it's the current branch). When the user names a task by title, find its file under `docs/phases/NN-slug/tasks/` and use its number.
+1. **Pick the arguments.** From the caller or the user: the phase number, the task number, the new status and, for a claim, the branch name (`git branch --show-current` when it's the current branch). When the user names a task by title, find its file under `docs/phases/NN-slug/tasks/` and use its number. Done when you have the phase, the task, the status and, for a claim, the branch.
 2. **Run the script once.** Done when it exits.
-3. **Relay the result.** Exit 0: pass the script's output lines back verbatim, including any `phase NN ready to archive` line, which the caller acts on. Non-zero: the move was refused or failed and nothing was written; pass the refusal back as it is, naming the branch that holds the claim.
+3. **Relay the result.** Exit 0: pass the script's output lines back verbatim, including any `phase NN ready to archive` line, which the caller acts on. Non-zero: the move was refused or failed and nothing was written; pass the refusal back as it is, naming the branch that holds the claim. Done when the caller has the script's output, or its refusal, unchanged.
 
 ## Claims
 

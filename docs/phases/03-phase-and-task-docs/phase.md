@@ -60,13 +60,14 @@ Two adapted skills write a phase's working docs into its folder.
 
 ## Testing Decisions
 
-- **Same seam:** run the skill on a fixture, check the docs it leaves.
+- **Seam:** run the skill on a fixture, check the docs it leaves.
 - **Fixtures:** a scratch copy of this repo's docs, with phases 04 and 05's hand-written phase docs moved aside for comparison.
 - **Checks:**
   - **to-phase-doc on phase 04:** the output has every template heading; it names R7, R13, R14 and the right N/D-ids; the transcript shows grep or section reads of REQUIREMENTS only (N1.3).
   - **Missing-decision path:** remove one D-id from the fixture and confirm to-phase-doc asks, then writes the D-id and a HISTORY entry.
   - **to-tasks:** every phase R-id is covered by at least one task; no task blocks on a task that doesn't exist; no files appear before approval; every status is ready.
   - **Comparison:** the generated phase docs are compared with the hand-written ones. Differences in structure point to a fix in the template or the skill.
+- **Acceptance for the phase:** to-phase-doc and to-tasks produce `phases/04-build/` for this repo (PLAN "done when").
 - **Prior art:** this repo's hand-written phase docs; the example repo's spec and issues folder (a working instance of the same shapes).
 
 ## Out of Scope

@@ -72,13 +72,14 @@ Four small skills take over the project's state, each with one job:
 
 ## Testing Decisions
 
-- **Same seam as every phase:** run the skill on a fixture, check the docs it leaves.
+- **Seam:** run the skill on a fixture, check the docs it leaves.
 - **Fixtures:** this repo's own docs (copied to a scratch folder), and a small fixture project after a grill-requirements run.
 - **Checks:**
   - **to-plan:** every In-Scope R-id appears in exactly one phase; started phases survive a re-run with a changed requirement unchanged; the line count stays within budget.
   - **update-status:** claim one task, then a second claim on it is refused; finishing every task covering an R row sets the row's tag; the phase flips only on the last ✅; JUMPPOINT is byte-identical before and after.
   - **update-jumppoint:** four sections present; every link resolves; within 100 lines; run in a subagent (the main transcript holds only the result line).
   - **gather-jumppoint:** the fresh-window test (N4.1) on the scratch copy: it names the next phase, its open tasks and their R-ids, and the transcript shows only linked files read.
+- **Acceptance for the phase:** to-plan regenerates this PLAN.md from REQUIREMENTS.md, update-jumppoint writes a JUMPPOINT.md for this repo, and gather-jumppoint resumes from it (PLAN "done when").
 - **Prior art:** this repo's hand-written PLAN.md and JUMPPOINT.md.
 
 ## Out of Scope

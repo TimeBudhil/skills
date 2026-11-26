@@ -59,14 +59,15 @@ The repo becomes an installable Claude Code plugin with a marketplace manifest. 
 
 ## Testing Decisions
 
-- **One seam: run the skill, check the docs it leaves.** A good test runs a skill on a throwaway fixture project and checks only the resulting `docs/`: headings match the template, IDs are valid and unique, links resolve, budgets hold. It never checks how the skill phrased its questions.
-- **Fixtures for this phase:** an empty folder (R3.1), and a small existing project with an existing REQUIREMENTS.md for update mode (R3.2).
+- **Seam:** run the skill, check the docs it leaves. A good test runs a skill on a throwaway fixture project and checks only the resulting `docs/`: headings match the template, IDs are valid and unique, links resolve, budgets hold. It never checks how the skill phrased its questions.
+- **Fixtures:** an empty folder (R3.1), and a small existing project with an existing REQUIREMENTS.md for update mode (R3.2).
 - **Checks:**
   - The plugin installs from a local marketplace and lists every skill (R1.1).
   - Editing one template heading in a scratch copy changes grill-requirements' output (R2.1).
   - Searching every SKILL.md for a template's headings finds nothing (R2.1).
   - Searching the pack for the author's name and home path finds nothing (N3.1).
   - A re-run of grill-requirements keeps all existing IDs (N2.2).
+- **Acceptance for the phase:** the plugin installs, all templates exist, and a grill-requirements run in an empty folder produces the three docs from them (PLAN "done when").
 - **Prior art:** none in this repo. The checks are a manual checklist for now; S4 (linter) and S2 (evals) automate them later.
 
 ## Out of Scope

@@ -57,7 +57,7 @@ Once a phase has task files, nothing in the pack builds them. Today I use Matt P
 
 ## Testing Decisions
 
-- **Same seam:** run the skill on a fixture, check the docs (and here also the branches) it leaves.
+- **Seam:** run the skill on a fixture, check the docs (and here also the branches) it leaves.
 - **Fixtures:** a small fixture project with a two-lane phase (two independent tasks and one task blocked by both); and this repo's phase 05, produced by phase 03's skills.
 - **Checks:**
   - **Parallel claims:** two windows started on the same phase never build the same task.

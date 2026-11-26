@@ -41,6 +41,8 @@ Done when you have the Phases table rows, the open O-ids, the folder list, and t
 - **After that:** the phases that the next phase unblocks, and which can run in parallel (from the `**Parallel:**` line and the Blocked by column).
 - **Open questions:** only the O-ids that block the next phase: those the phase's PLAN section or Phases row names, or whose text names one of its R-ids. When none do, one line: `None blocking.`
 
+Done when you have one next phase (or know every phase is `✅`), one next action, the phases it unblocks and the blocking O-ids.
+
 ### 3. Write the file
 
 Write `docs/JUMPPOINT.md` from the skeleton, replacing the whole file:
@@ -53,10 +55,12 @@ Write `docs/JUMPPOINT.md` from the skeleton, replacing the whole file:
 
 Links are relative to `docs/`. Link only to files that exist.
 
+Done when `docs/JUMPPOINT.md` is rewritten whole from the skeleton, with today's date.
+
 ### 4. Check and report
 
 - `wc -l docs/JUMPPOINT.md` is at most 100. If not, shorten Next and The docs; never drop a heading or a rule.
 - Every link target exists (for each `](path)`, test the path under `docs/`; for a `#anchor`, grep the target's headings).
 - The `##` headings are the skeleton's, in order.
 
-Fix any failure before you finish. Then reply with one line: `JUMPPOINT updated: next is phase NN <Name>, <next action in a few words>.` When run in a subagent for a writing skill, that line is the whole result.
+Fix any failure before you finish. Then reply with one line: `JUMPPOINT updated: next is phase NN <Name>, <next action in a few words>.` When run in a subagent for a writing skill, that line is the whole result. Done when all three checks pass and the one line is sent.
