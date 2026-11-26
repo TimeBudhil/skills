@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""List a project's source docs and their sections, for restructure's mapping.
+
+Usage: inventory.py <project-root>
+
+A source doc is any Markdown file in the project except README, CLAUDE.md,
+AGENTS.md, LICENSE, CHANGELOG and CONTRIBUTING files, and files under dot
+folders or dependency and build folders. A section is one `##` heading and
+everything under it (its `###` and deeper go with it); text before a file's
+first `##`, other than its `#` title, is the section `(intro)`.
+
+Prints one line per section, files sorted by path, sections in file order:
+    <path>:<line> § <heading>
+"""
+import os
+import re
+import sys
+
+SKIP_DIRS = {"node_modules", "vendor", "venv", "dist", "build", "target", "__pycache__"}
+SKIP_FILES = re.compile(r"^(README|CLAUDE|AGENTS|LICENSE|CHANGELOG|CONTRIBUTING)(\.[A-Za-z]+)?$", re.I)
+FENCE = re.compile(r"^\s*(```|~~~)")
+
+
+def source_docs(root):
+    for d, dirs, files in os.walk(root):
+        dirs[:] = sorted(x for x in dirs if not x.startswith(".") and x not in SKIP_DIRS)
+        for f in files:
+            if f.lower().endswith(".md") and not SKIP_FILES.match(f):
+                yield os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/")
+
+
+def sections(text):
+    """(line, heading) pairs; line is 1-based."""
+    out, fence, intro = [], False, None
+    for i, line in enumerate(text.splitlines(), 1):
+        if FENCE.match(line):
+            fence = not fence
+        if not fence and line.startswith("## "):
+            out.append((i, line[3:].strip()))
+        elif not out and intro is None and line.strip() and not line.startswith("# "):
+            intro = i
+    if intro is not None:
+        out.insert(0, (intro, "(intro)"))
+    return out
+
+
+def main(root):
+    for path in sorted(source_docs(root)):
+        with open(os.path.join(root, path), encoding="utf-8") as f:
+            for line, heading in sections(f.read()):
+                print(f"{path}:{line} § {heading}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    main(sys.argv[1])
