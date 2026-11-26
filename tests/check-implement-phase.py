@@ -1,17 +1,27 @@
 #!/usr/bin/env python3
-"""Checks for phase 04 task 02 (R7.1, R7.2, R7.4, N3.2): the implement-phase tracer.
+"""Checks for implement-phase: phase 04 task 02 (R7.1, R7.2, R7.4, N3.2), task 03
+(subset, claims, stale claims) and task 04 (concurrent implementers in worktrees).
 
 Test seam D20: run the skill on a fixture, then check only what it leaves (docs and branches).
 
 Usage:
-  python3 tests/check-implement-phase.py            # static checks on skills/implement-phase
-  python3 tests/check-implement-phase.py <fixture>  # also check a fixture made by
-      tests/make-implement-phase-fixture.sh after `/implement-phase 01` ran in it:
-      - every task is claimed (a docs-only commit moving it to 🟡) before any later work,
+  python3 tests/check-implement-phase.py                      # static checks on skills/implement-phase
+  python3 tests/check-implement-phase.py <fixture> [mode] [log...]
+      Also check a fixture made by tests/make-implement-phase-fixture.sh after a run.
+      Every mode:
+      - every task that moved was first claimed (a docs-only commit to 🟡) before its work,
+        and claimed exactly once (no two windows build one task),
       - task 03 is claimed only once 01 and 02 are ✅ in that commit's tree,
-      - every task ends ✅ with the integration branch on its Status line, and its
-        checklist ticked,
-      - main is still at `fixture-base`, and no other branch carries commits.
+      - main is still at `fixture-base`, no other branch carries commits, no worktree
+        or task branch is left, and the tests pass at the integration tip.
+      mode `whole` (default; `/implement-phase 01`): every task ends ✅ with the integration
+        branch on its Status line, its checklist ticked, merged from its own branch; 01 and
+        02 were both claimed, on their own task branches, before either merged back, and
+        their commits overlap in time.
+      mode `subset` (fixture made with `--stale 03`; `/implement-phase 01 02,03`): only 02
+        is built; 01 is untouched; 03 keeps its stale claim, and the log reports it.
+      mode `two-window` (two `/implement-phase 01` runs at once): as `whole`, without
+        the concurrency checks.
 Exits non-zero if any check fails.
 """
 import json
@@ -19,6 +29,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(ROOT, "skills", "implement-phase", "SKILL.md")
@@ -52,6 +63,8 @@ def static():
     check(not re.search(r"mattpocock|implement-spec|code-review|to-tickets|issue tracker", body, re.I),
           "no outside plugin, skill or tracker named (N3.2)")
     check("update_status.py" in text or "update-status" in text, "claims and moves status through update-status")
+    check(os.path.isfile(os.path.join(ROOT, "skills", "implement-phase", "scripts", "phase_git.py"))
+          and "phase_git.py" in text, "claims, lands and cleans up through scripts/phase_git.py")
     plugin = json.load(open(os.path.join(ROOT, ".claude-plugin", "plugin.json"), encoding="utf-8"))
     check("skills" not in plugin or any("implement-phase" in s for s in plugin["skills"]),
           "plugin.json lists the skill if it lists skills")
@@ -69,46 +82,92 @@ def tags_at(root, rev):
     return out
 
 
-def fixture(root):
+def tests_pass(root):
+    with tempfile.TemporaryDirectory() as tmp:
+        wt = os.path.join(tmp, "tip")
+        git(root, "worktree", "add", "-q", "--detach", wt, BRANCH)
+        r = subprocess.run([sys.executable, "-m", "unittest"], cwd=wt, capture_output=True, text=True)
+        git(root, "worktree", "remove", "--force", wt)
+    last = (r.stderr.strip().splitlines() or [""])[-1]
+    check(r.returncode == 0, f"the tests pass at the integration tip ({last})")
+
+
+def fixture(root, mode, logs):
     check(git(root, "rev-parse", "main") == git(root, "rev-parse", "fixture-base^{commit}"),
           "main is untouched (no commit on the default branch)")
     if not check(git(root, "rev-parse", "--verify", "-q", BRANCH) != "", f"integration branch {BRANCH} exists"):
         return
-    others = [b for b in git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads").split()
-              if b not in ("main", BRANCH) and git(root, "rev-list", "--count", f"{BRANCH}..{b}") != "0"]
+    heads = git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads").split()
+    others = [b for b in heads if b not in ("main", BRANCH)
+              and git(root, "rev-list", "--count", f"{BRANCH}..{b}") != "0"]
     check(not others, f"commits land only on the integration branch (others: {others})")
+    check(not [b for b in heads if b.startswith(BRANCH + "-t")], "no task branch is left")
+    wts = [l for l in git(root, "worktree", "list", "--porcelain").splitlines() if l.startswith("worktree ")]
+    left = os.path.join(root, ".worktrees")
+    check(len(wts) == 1 and not (os.path.isdir(left) and os.listdir(left)),
+          f"no worktrees remain after the run: {wts}")
 
     commits = git(root, "rev-list", "--reverse", "--first-parent", f"fixture-base..{BRANCH}").split()
-    prev = tags_at(root, "fixture-base")
-    first_move, claim_at = {}, {}
+    prev = start = tags_at(root, "fixture-base")
+    first_move, claim_at, merged_at = {}, {}, {}
+    claims = {n: [] for n in TASKS}
     for i, c in enumerate(commits):
         cur = tags_at(root, c)
         files = git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", c).split()
         for n in TASKS:
             if cur[n][0] != prev[n][0] and n not in first_move:
                 first_move[n] = (i, cur[n][0], files, cur)
+            if cur[n][0] == "🟡" and prev[n][0] != "🟡":
+                claims[n].append((i, cur[n][1]))
+        m = re.match(r"merge: phase 01 task (\d\d)$", git(root, "log", "-1", "--format=%s", c))
+        if m:
+            merged_at[m.group(1)] = (i, c)
         prev = cur
-    for n in TASKS:
-        if not check(n in first_move, f"task {n} changes status on {BRANCH}"):
-            continue
+    for n in sorted(first_move):
         i, tag, files, tree = first_move[n]
         check(tag == "🟡" and all(f.startswith("docs/") for f in files),
               f"task {n} is claimed (docs-only commit to 🟡) before work: got {tag} touching {files}")
         claim_at[n] = tree
+        check(len(claims[n]) == 1, f"task {n} is claimed exactly once: {claims[n]}")
     if "03" in claim_at:
         t = claim_at["03"]
         check(t["01"][0] == "✅" and t["02"][0] == "✅",
               f"task 03 starts only after 01 and 02 are ✅ (at its claim: 01 {t['01'][0]}, 02 {t['02'][0]})")
+    tests_pass(root)
     end = tags_at(root, BRANCH)
-    for n, slug in TASKS.items():
-        check(end[n] == ("✅", BRANCH), f"task {n} ends ✅ with branch {BRANCH}: got {end[n]}")
-        body = git(root, "show", f"{BRANCH}:docs/phases/01-calc/tasks/{slug}.md")
-        check("- [x]" in body and "- [ ]" not in body, f"task {n} checklist ticked")
-    plan = git(root, "show", f"{BRANCH}:docs/PLAN.md")
-    check("| 01 | Calc | R1 | | none | `✅` |" in plan, "PLAN row for phase 01 is ✅ (status current)")
+
+    if mode in ("whole", "two-window"):
+        for n, slug in TASKS.items():
+            check(end[n] == ("✅", BRANCH), f"task {n} ends ✅ with branch {BRANCH}: got {end[n]}")
+            body = git(root, "show", f"{BRANCH}:docs/phases/01-calc/tasks/{slug}.md")
+            check("- [x]" in body and "- [ ]" not in body, f"task {n} checklist ticked")
+            check(n in merged_at, f"task {n} came back through a merge of its own branch")
+        plan = git(root, "show", f"{BRANCH}:docs/PLAN.md")
+        check("| 01 | Calc | R1 | | none | `✅` |" in plan, "PLAN row for phase 01 is ✅ (status current)")
+    if mode == "whole" and all(n in merged_at and claims[n] for n in ("01", "02")):
+        first_merge = min(merged_at["01"][0], merged_at["02"][0])
+        check(claims["01"][0][0] < first_merge and claims["02"][0][0] < first_merge,
+              "01 and 02 were both claimed before either merged back (run concurrently)")
+        check({claims["01"][0][1], claims["02"][0][1]} == {BRANCH + "-t01", BRANCH + "-t02"},
+              f"01 and 02 were built on their own task branches: {claims['01']}, {claims['02']}")
+        spans = {}
+        for n in ("01", "02"):
+            c = merged_at[n][1]
+            times = [int(t) for t in git(root, "log", "--format=%ct", f"{c}^1..{c}^2").split()]
+            spans[n] = (min(times), max(times)) if times else (0, -1)
+        a, b = spans["01"], spans["02"]
+        check(a[0] <= b[1] and b[0] <= a[1], f"01's and 02's commits overlap in time: {spans}")
+    if mode == "subset":
+        check(end["02"] == ("✅", BRANCH), f"listed frontier task 02 is built: {end['02']}")
+        check(end["01"] == start["01"] and "01" not in first_move, f"unlisted task 01 is untouched: {end['01']}")
+        check(end["03"] == start["03"] == ("🟡", BRANCH + "-t03") and "03" not in first_move,
+              f"the stale claim on 03 is kept, not taken: {end['03']}")
+        text = "".join(open(l, encoding="utf-8", errors="replace").read() for l in logs)
+        check(bool(re.search(r"stale", text, re.I)) and BRANCH + "-t03" in text,
+              "the run reports 03's stale claim and its branch to the user")
 
 
 static()
 if len(sys.argv) > 1:
-    fixture(os.path.abspath(sys.argv[1]))
+    fixture(os.path.abspath(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else "whole", sys.argv[3:])
 sys.exit(1 if failed else 0)

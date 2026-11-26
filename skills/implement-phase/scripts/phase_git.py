@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""phase_git: implement-phase's branch, claim and worktree moves. Stdlib only.
+
+Every change to the integration branch (`phase/NN-slug`) is made in a throwaway
+detached worktree and published with a compare-and-swap `git update-ref`, so
+several windows on one repo can claim and land at once without a checkout of
+the integration branch and without two of them taking the same task.
+
+  status  --phase NN [--tasks 02,04] [--idle-hours H]   the graph at the integration tip
+  claim   --phase NN --task NN                          claim a frontier task, open its worktree
+  land    --phase NN --task NN                          merge its branch, set 🔵/✅, remove worktree
+  cleanup --phase NN                                    remove this phase's leftover worktrees
+
+Exit codes: 0 done; 1 error; 2 claim refused; 3 land refused (fix and retry).
+"""
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+UPDATE_STATUS = os.path.join(HERE, "..", "..", "update-status", "scripts", "update_status.py")
+STATUS_RE = re.compile(r"^\*\*Status:\*\* `(?P<tag>.)`[^\n]*?(?: \(branch `(?P<branch>[^`]*)`\))?[ \t]*$", re.M)
+BLOCKED_RE = re.compile(r"^\*\*Blocked by:\*\* (.*)$", re.M)
+TASK_FILE_RE = re.compile(r"^docs/phases/(\d\d)-[^/]+/tasks/(\d\d)-[^/]+\.md$")
+WORKTREES = ".worktrees"
+
+
+class Refused(Exception):
+    def __init__(self, code, msg):
+        super().__init__(msg)
+        self.code = code
+
+
+def git(*args, cwd=None, check=True):
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    if check and r.returncode:
+        raise RuntimeError(f"git {' '.join(args)}: {r.stderr.strip()}")
+    return r
+
+
+def out(*args, cwd=None):
+    return git(*args, cwd=cwd).stdout.strip()
+
+
+def rev(ref, cwd=None):
+    r = git("rev-parse", "--verify", "-q", ref + "^{commit}", cwd=cwd, check=False)
+    return r.stdout.strip() or None
+
+
+def toplevel():
+    """The main checkout's root, even when run from inside a worktree."""
+    common = out("rev-parse", "--path-format=absolute", "--git-common-dir")
+    return os.path.dirname(common)
+
+
+def default_branch():
+    r = git("symbolic-ref", "--short", "refs/remotes/origin/HEAD", check=False)
+    if r.returncode == 0:
+        return r.stdout.strip().split("/", 1)[1]
+    return "main" if rev("refs/heads/main") else "master"
+
+
+# ---- the phase graph, read from a commit ----------------------------------------
+
+class Phase:
+    def __init__(self, num):
+        self.num = num.zfill(2)
+        start = self.find_integration() or default_branch()
+        dirs = [l for l in out("ls-tree", "-d", "--name-only", start, "docs/phases/").splitlines()
+                if os.path.basename(l).startswith(self.num + "-")]
+        if len(dirs) != 1:
+            raise RuntimeError(f"expected one docs/phases/{self.num}-* folder on {start}, found {len(dirs)}")
+        self.folder = dirs[0]
+        self.slug = os.path.basename(self.folder)
+        self.integration = f"phase/{self.slug}"
+
+    def find_integration(self):
+        refs = out("for-each-ref", "--format=%(refname:short)", f"refs/heads/phase/{self.num}-*").split()
+        refs = [r for r in refs if not re.search(r"-t\d\d$", r)]
+        return refs[0] if len(refs) == 1 else None
+
+    def task_branch(self, task):
+        return f"{self.integration}-t{task}"
+
+    def worktree(self, task):
+        return os.path.join(toplevel(), WORKTREES, f"{self.slug}-t{task}")
+
+    def tip(self):
+        return rev(f"refs/heads/{self.integration}")
+
+    def tasks(self, commit):
+        """{task: (tag, claim branch, [blockers], path)} at a commit."""
+        found = {}
+        for path in out("ls-tree", "-r", "--name-only", commit, f"{self.folder}/tasks/").splitlines():
+            m = TASK_FILE_RE.match(path)
+            if not m:
+                continue
+            text = out("show", f"{commit}:{path}")
+            s = STATUS_RE.search(text)
+            b = BLOCKED_RE.search(text)
+            blockers = re.findall(r"\b\d\d\b", b.group(1)) if b else []
+            found[m.group(2)] = (s["tag"] if s else "?", s["branch"] if s else None, blockers, path)
+        return found
+
+
+def claim_state(phase, branch, idle_hours):
+    """'live' or 'stale: <why>' for a claim's branch."""
+    sha = rev(f"refs/heads/{branch}") if branch else None
+    if not sha:
+        return "stale: branch gone"
+    age = (time.time() - int(out("log", "-1", "--format=%ct", sha))) / 3600
+    if age > idle_hours:
+        return f"stale: idle {int(age)}h"
+    return f"live, last commit {int(age * 60)}m ago" if age < 1 else f"live, last commit {int(age)}h ago"
+
+
+def describe(phase, tasks, num, idle_hours):
+    tag, branch, blockers, _ = tasks[num]
+    if tag == "⬜":
+        waiting = [b for b in blockers if b in tasks and tasks[b][0] != "✅"]
+        if not waiting:
+            return "frontier"
+        return "waiting on " + ", ".join(f"{b} `{tasks[b][0]}`" for b in waiting)
+    if tag == "🟡":
+        return f"claimed by {branch} ({claim_state(phase, branch, idle_hours)})"
+    return f"done `{tag}`"
+
+
+def targets(tasks, arg):
+    if not arg:
+        return sorted(tasks)
+    want = [t.strip().zfill(2) for t in arg.split(",") if t.strip()]
+    unknown = [t for t in want if t not in tasks]
+    if unknown:
+        raise RuntimeError(f"no such task in this phase: {', '.join(unknown)}")
+    return sorted(set(want))
+
+
+# ---- publishing to the integration branch ---------------------------------------
+
+def on_integration(phase, make_commits, attempts=20):
+    """Run make_commits(worktree, tasks) on a detached checkout of the integration tip
+    and publish the result with compare-and-swap; retry from the new tip on a race.
+    make_commits returns its output lines; it may raise Refused."""
+    ensure_integration(phase)
+    checked_out = [l.split(" ", 1)[1] for l in out("worktree", "list", "--porcelain").splitlines()
+                   if l == f"branch refs/heads/{phase.integration}"]
+    if checked_out:
+        raise RuntimeError(f"{phase.integration} is checked out (switch it off first)")
+    for _ in range(attempts):
+        tip = phase.tip()
+        tmp = tempfile.mkdtemp(prefix="phase-git-")
+        wt = os.path.join(tmp, "wt")
+        git("worktree", "add", "-q", "--detach", wt, tip)
+        try:
+            lines = make_commits(wt, phase.tasks(tip))
+            new = out("rev-parse", "HEAD", cwd=wt)
+            if git("update-ref", f"refs/heads/{phase.integration}", new, tip, check=False).returncode == 0:
+                return lines
+        finally:
+            git("worktree", "remove", "--force", wt, check=False)
+            shutil.rmtree(tmp, ignore_errors=True)
+        time.sleep(0.05)
+    raise RuntimeError(f"{phase.integration} kept moving; try again")
+
+
+def ensure_integration(phase):
+    if not phase.tip():
+        base = rev(default_branch())
+        git("update-ref", f"refs/heads/{phase.integration}", base, "", check=False)
+
+
+def update_status(wt, phase, task, status, branch):
+    r = subprocess.run([sys.executable, UPDATE_STATUS, "--docs", "docs", "--phase", phase.num,
+                        "--task", task, "--status", status, "--branch", branch],
+                       cwd=wt, capture_output=True, text=True)
+    if r.returncode:
+        raise Refused(2, r.stderr.strip())
+    return r.stdout.strip().splitlines()
+
+
+def exclude_worktrees():
+    path = os.path.join(out("rev-parse", "--path-format=absolute", "--git-common-dir"), "info", "exclude")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    lines = open(path).read().splitlines() if os.path.exists(path) else []
+    if f"/{WORKTREES}/" not in lines:
+        with open(path, "a") as f:
+            f.write(f"\n/{WORKTREES}/\n")
+
+
+# ---- commands --------------------------------------------------------------------
+
+def cmd_status(phase, a):
+    commit = phase.tip() or rev(default_branch())
+    tasks = phase.tasks(commit)
+    print(f"integration branch {phase.integration}" + ("" if phase.tip() else " (not created yet)"))
+    for t in targets(tasks, a.tasks):
+        print(f"{t} {describe(phase, tasks, t, a.idle_hours)}")
+
+
+def cmd_claim(phase, a):
+    task = a.task.zfill(2)
+    branch = phase.task_branch(task)
+    ensure_integration(phase)
+    tasks = phase.tasks(phase.tip())
+    if task not in tasks:
+        raise RuntimeError(f"no task {task} in phase {phase.num}")
+    state = describe(phase, tasks, task, a.idle_hours)
+    if state != "frontier":
+        raise Refused(2, f"refused: task {task} is {state}")
+    # The lock: creating the task branch succeeds for exactly one window.
+    if git("update-ref", f"refs/heads/{branch}", phase.tip(), "", check=False).returncode:
+        raise Refused(2, f"refused: task {task} is claimed by {branch} (its branch already exists)")
+    try:
+        def make(wt, tasks_now):
+            state = describe(phase, tasks_now, task, a.idle_hours)
+            if state != "frontier" and not state.startswith("claimed by " + branch):
+                raise Refused(2, f"refused: task {task} is {state}")
+            lines = update_status(wt, phase, task, "in-progress", branch)
+            git("add", "docs", cwd=wt)
+            git("commit", "-qm", f"claim: phase {phase.num} task {task}", cwd=wt)
+            return lines
+        lines = on_integration(phase, make)
+    except BaseException:
+        git("update-ref", "-d", f"refs/heads/{branch}", check=False)
+        raise
+    git("update-ref", f"refs/heads/{branch}", phase.tip())
+    exclude_worktrees()
+    wt = phase.worktree(task)
+    git("worktree", "add", "-q", wt, branch)
+    print("\n".join(lines))
+    print(f"claimed {task} branch {branch} worktree {wt}")
+
+
+def cmd_land(phase, a):
+    task = a.task.zfill(2)
+    branch = phase.task_branch(task)
+    wt_task = phase.worktree(task)
+    if not rev(f"refs/heads/{branch}"):
+        raise Refused(3, f"refused: branch {branch} does not exist")
+    if os.path.isdir(wt_task) and out("status", "--porcelain", cwd=wt_task):
+        raise Refused(3, f"refused: {wt_task} has uncommitted changes; commit them first")
+    tag, held, _, path = phase.tasks(phase.tip())[task]
+    if tag != "🟡" or held != branch:
+        raise Refused(3, f"refused: task {task} is `{tag}` held by {held}, not claimed by {branch}")
+
+    def make(wt, _tasks):
+        r = git("merge", "--no-ff", "-q", "-m", f"merge: phase {phase.num} task {task}", branch,
+                cwd=wt, check=False)
+        if r.returncode:
+            git("merge", "--abort", cwd=wt, check=False)
+            raise Refused(3, f"refused: {branch} conflicts with the tip; merge {phase.integration} "
+                             f"into {branch} in {wt_task}, resolve, rerun the tests, commit, then land again")
+        body = open(os.path.join(wt, path), encoding="utf-8").read()
+        status = "built" if re.search(r"^- \[ \]", body, re.M) else "verified"
+        lines = update_status(wt, phase, task, status, phase.integration)
+        git("add", "docs", cwd=wt)
+        tag = "✅" if status == "verified" else "🔵"
+        git("commit", "-qm", f"status: phase {phase.num} task {task} {tag}", cwd=wt)
+        return lines
+
+    lines = on_integration(phase, make)
+    remove(phase, task)
+    print("\n".join(lines))
+    print(f"landed {task} on {phase.integration}")
+
+
+def remove(phase, task):
+    wt = phase.worktree(task)
+    if os.path.isdir(wt):
+        git("worktree", "remove", "--force", wt, check=False)
+    git("branch", "-D", phase.task_branch(task), check=False)
+
+
+def cmd_cleanup(phase, a):
+    tip = phase.tip()
+    kept = []
+    for b in out("for-each-ref", "--format=%(refname:short)", f"refs/heads/{phase.integration}-t*").split():
+        task = b.rsplit("-t", 1)[1]
+        if tip and git("merge-base", "--is-ancestor", b, tip, check=False).returncode == 0:
+            tag, held, _, _ = phase.tasks(tip).get(task, ("?", None, [], None))
+            if tag == "🟡" and held == b:
+                def make(wt, _tasks, task=task):
+                    lines = update_status(wt, phase, task, "ready", phase.integration)
+                    git("add", "docs", cwd=wt)
+                    git("commit", "-qm", f"release: phase {phase.num} task {task}", cwd=wt)
+                    return lines
+                on_integration(phase, make)
+                print(f"released {task}: its branch {b} had no work")
+            remove(phase, task)
+            print(f"removed {b}")
+        else:
+            kept.append(b)
+            print(f"kept {b} at {phase.worktree(task)}: it has commits not on {phase.integration}")
+    git("worktree", "prune")
+    left = os.path.join(toplevel(), WORKTREES)
+    if os.path.isdir(left) and not os.listdir(left):
+        os.rmdir(left)
+    if not kept:
+        print(f"no worktrees left for phase {phase.num}")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("command", choices=["status", "claim", "land", "cleanup"])
+    p.add_argument("--phase", required=True)
+    p.add_argument("--task")
+    p.add_argument("--tasks", help="comma list of task numbers (status only)")
+    p.add_argument("--idle-hours", type=float, default=24,
+                   help="a claim whose branch has no commit for this long is stale (default 24)")
+    a = p.parse_args(argv)
+    if a.command in ("claim", "land") and not a.task:
+        p.error(f"{a.command} needs --task")
+    os.chdir(toplevel())
+    try:
+        phase = Phase(a.phase)
+        {"status": cmd_status, "claim": cmd_claim, "land": cmd_land, "cleanup": cmd_cleanup}[a.command](phase, a)
+    except Refused as e:
+        print(e)
+        return e.code
+    except RuntimeError as e:
+        print(f"phase_git: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

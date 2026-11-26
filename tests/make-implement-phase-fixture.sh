@@ -4,9 +4,13 @@
 #   01 add, 02 mul (independent), 03 both (blocked by 01 and 02).
 # The default branch `main` is tagged `fixture-base`, so a check can tell whether
 # anything was committed to it.
-# Usage: bash tests/make-implement-phase-fixture.sh <empty-or-new-dir>
+# With `--stale NN` (phase 04 task 03), task NN is planted as claimed by branch
+# `phase/01-calc-tNN`, a branch that doesn't exist: a stale claim.
+# Usage: bash tests/make-implement-phase-fixture.sh <empty-or-new-dir> [--stale NN]
 set -eu
 root=${1:?fixture dir}
+stale=""; [ "${2:-}" = "--stale" ] && stale=${3:?task number}
+repo=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$root"; cd "$root"
 [ -z "$(ls -A .)" ] || { echo "fixture dir must be empty: $root" >&2; exit 1; }
 
@@ -120,6 +124,10 @@ task 02 mul Mul '`python3 calc.py mul A B` prints A * B.' 'None (can start immed
 task 03 both Both '`python3 calc.py both A B` prints the sum and the product, space-separated, reusing add and mul.' '01, 02' R1.3 \
   '`python3 calc.py both 2 3` prints `5 6`'
 
+if [ -n "$stale" ]; then
+  python3 "$repo/skills/update-status/scripts/update_status.py" --docs docs --phase 01 \
+    --task "$stale" --status in-progress --branch "phase/01-calc-t$stale" >/dev/null
+fi
 git add -A
 git commit -qm "fixture: calc project with phase 01"
 git tag fixture-base
