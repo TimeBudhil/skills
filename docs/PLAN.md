@@ -2,7 +2,7 @@
 
 Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text here; tasks live in `phases/NN-slug/tasks/` (D5). Budget: 150 lines, done phases one line each (D17).
 
-_Last updated: 2026-11-25_
+_Last updated: 2026-11-26_
 
 _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase docs were written by hand on 2026-11-25. Tasks for all five phases were also written by hand. The hand-written 04 phase doc and tasks are comparison fixtures for to-phase-doc and to-tasks (tasks 03/01, 03/04)._
 
@@ -10,8 +10,8 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 
 | # | Phase | R-ids | N-ids checked here | Blocked by | Status |
 |---|---|---|---|---|---|
-| 01 | Foundation | R1, R2, R3 | N2.1, N2.2, N3.1 | none | `⬜` |
-| 02 | State skills | R4, R8, R9, R10 | N1.1, N1.4, N1.5, N6.2 | 01 | `⬜` |
+| 01 | Foundation | R1, R2, R3 | N2.1, N2.2, N3.1 | none | `🔵` |
+| 02 | State skills | R4, R8, R9, R10 | N1.1, N1.4, N1.5, N6.2 | 01 | `🔵` |
 | 03 | Phase and task docs | R5, R6 | N1.3 | 01 | `✅` |
 | 04 | Build | R7, R13, R14 | N3.2, N6.1 | 02, 03 | `🔵` |
 | 05 | Change and migration | R11, R12 | N1.2, N4.1, N5.1, N2.1 | 04 | `✅` |

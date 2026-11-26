@@ -12,4 +12,4 @@
 - [x] Tests go through the phase doc's seam, not internal functions
 - [ ] Runs with only this plugin enabled
 
-_Unverified:_ "Runs with only this plugin enabled": the fixture run (tests/check-tdd.sh) used --plugin-dir with the pack, but other user plugins stayed installed and enabled in that session, so isolation is unproven. The static check confirms the skill names no outside skill.
+_Unverified:_ "Runs with only this plugin enabled": headless run skipped to save tokens (final review). The static check confirms the skill names no outside skill.

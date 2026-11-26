@@ -6,9 +6,11 @@
 
 **Covers:** R7.3 (review), R7.5, N3.2, N6.1
 
-**Status:** `✅` verified (branch `p04-t06`)
+**Status:** `🔵` built, not verified (branch `p04-t06`)
 
 - [x] After a fixture phase finishes, HISTORY has its summary and the folder is gone
 - [x] A simulated failure before the HISTORY write leaves the folder in place
 - [x] PLAN shows the phase on one line
-- [x] The whole run succeeds with only this plugin enabled
+- [ ] The whole run succeeds with only this plugin enabled
+
+_Unverified:_ "only this plugin enabled": headless run skipped to save tokens (final review); its tdd step depends on 04/01's open plugin-only check.

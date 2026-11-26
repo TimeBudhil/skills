@@ -1,6 +1,6 @@
 # Phase 01: Foundation
 
-_Written 2026-11-25 · closes R1, R2, R3 · checks N2.1, N2.2, N3.1 · decisions D1–D4, D7, D9, D12, D13, D19 · blocked by: none · status `⬜`_
+_Written 2026-11-25 · closes R1, R2, R3 · checks N2.1, N2.2, N3.1 · decisions D1–D4, D7, D9, D12, D13, D19 · blocked by: none · status `🔵`_
 
 ## Problem Statement
 
