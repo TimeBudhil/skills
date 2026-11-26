@@ -250,6 +250,26 @@ class CheckTest(unittest.TestCase):
              "- **Placed:** `notes/requirements.md` § Goals → GLOSSARY.md § Terms\n")
         self.assertFails("mapped 2 times")
 
+    def _duplicate_heading(self):
+        # Pilot: a source can hold the same `##` heading twice (jds HISTORY has "Phase 3 — names" twice).
+        with open(os.path.join(self.before, "docs", "meeting-notes.md"), "a", encoding="utf-8") as f:
+            f.write("\n## Hosting costs\n\nStill none in March.\n")
+        edit(os.path.join(self.proj, "docs", "HISTORY.md"),
+             "  > None, it runs locally. Wrote this down because someone asked twice.\n",
+             "  > None, it runs locally. Wrote this down because someone asked twice.\n"
+             "- **Archived:** `docs/meeting-notes.md` § Hosting costs → HISTORY.md, text below\n"
+             "  > Still none in March.\n")
+
+    def test_a_heading_that_occurs_twice_is_mapped_once_per_occurrence(self):
+        self._duplicate_heading()
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_fails_when_the_second_occurrence_of_a_heading_loses_its_text(self):
+        self._duplicate_heading()
+        edit(os.path.join(self.proj, "docs", "HISTORY.md"), "  > Still none in March.\n", "")
+        self.assertFails("Still none in March")
+
     def test_fails_when_archived_text_is_dropped(self):
         edit(os.path.join(self.proj, "docs", "HISTORY.md"),
              "  > Agreed to look again if the list ever passes 10,000 items.\n", "")
@@ -325,6 +345,19 @@ class SkillTest(unittest.TestCase):
     def test_never_changes_code_and_never_reads_history_whole(self):
         self.assertRegex(self.text, r"(?i)never (change|touch|edit)s? (code|a code file)")
         self.assertNotRegex(self.text, r"(?i)read (docs/)?`?HISTORY(\.md)?`? whole")
+
+    def test_safety_check_catches_ignored_and_untracked_sources(self):
+        # Pilot (phase 05 task 05): japanese-dictionary-services gitignores its specs/, so a plain
+        # `git status --porcelain` shows nothing and step 5 would delete them with no git copy.
+        safety = re.search(r"- \*\*Safety:\*\*(.*)", self.text).group(1)
+        self.assertIn("git status --porcelain --ignored", safety)
+        self.assertRegex(safety, r"(?i)ignored")
+        self.assertRegex(safety, r"(?i)untracked")
+
+    def test_mapping_marks_removed_files_git_cannot_recover(self):
+        # Pilot run 1 ran the --ignored check but removed the ignored specs without flagging them.
+        mapping = self.text.split("### 2. Propose the mapping", 1)[1].split("\n### ", 1)[0]
+        self.assertRegex(mapping, r"(?i)which files step 5 will remove, marking each untracked or ignored one")
 
     def test_ends_with_the_offer_protocol(self):
         last = self.text.rstrip().split("\n### ")[-1]
@@ -691,6 +724,47 @@ class MigrateCheckTest(unittest.TestCase):
     def test_a_target_written_with_its_docs_prefix_counts(self):
         self.hist("→ phases/01-search-by-reading/phase.md § Problem Statement",
                   "→ docs/phases/01-search-by-reading/phase.md § Problem Statement")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    # Pilot (phase 05 task 05) shapes from japanese-dictionary-services' PLAN.md.
+    def _before_plan(self, old, new):
+        edit(os.path.join(self.before, "PLAN.md"), old, new)
+
+    def test_a_cell_with_two_ids_that_fit_keeps_both(self):
+        self._before_plan("| D3 | CSV", "| D5, D6 | Node 20 and ESM everywhere | Same as the CLI | none |\n| D3 | CSV")
+        self.req("- **D4:** Sort", "- **D5:** Node 20 everywhere.\n- **D6:** ESM everywhere.\n- **D4:** Sort")
+        self.hist("- **D4:** Sort", "- **D5:** Node 20 everywhere. Same as the CLI. Rejected: none.\n"
+                  "- **D6:** ESM everywhere. Same as the CLI. Rejected: none.\n- **D4:** Sort")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_fails_when_one_of_two_ids_in_a_cell_is_dropped(self):
+        self._before_plan("| D3 | CSV", "| D5, D6 | Node 20 and ESM everywhere | Same as the CLI | none |\n| D3 | CSV")
+        self.req("- **D4:** Sort", "- **D5:** Node 20 and ESM everywhere.\n- **D4:** Sort")
+        self.hist("- **D4:** Sort", "- **D5:** Node 20 and ESM everywhere. Same as the CLI. Rejected: none.\n- **D4:** Sort")
+        self.assertFails("D6")
+
+    def _open_decisions(self):
+        with open(os.path.join(self.before, "PLAN.md"), "a", encoding="utf-8") as f:
+            f.write("\n## Open decisions\n\n| # | Question | Advice |\n|---|---|---|\n| O1 | Which review schedule? | SM-2 |\n")
+        self.hist("- **Placed:** `PLAN.md` § Decisions → REQUIREMENTS.md § Decisions; HISTORY.md § this entry\n",
+                  "- **Placed:** `PLAN.md` § Decisions → REQUIREMENTS.md § Decisions; HISTORY.md § this entry\n"
+                  "- **Placed:** `PLAN.md` § Open decisions → REQUIREMENTS.md § Open Questions\n")
+
+    def test_open_decisions_with_o_ids_stay_open_questions(self):
+        self._open_decisions()
+        self.req("## Open Questions\n\n_None open._", "## Open Questions\n\n- **O1:** Which review schedule? Advice: SM-2")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_fails_when_an_open_decision_is_dropped(self):
+        self._open_decisions()
+        self.assertFails("O1")
+
+    def test_a_target_with_a_trailing_note_counts(self):
+        self.hist("→ phases/01-search-by-reading/phase.md § Problem Statement",
+                  "→ phases/01-search-by-reading/phase.md (meta line)")
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout)
 

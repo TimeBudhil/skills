@@ -34,7 +34,7 @@ It prints one line per section, `<path>:<line> § <heading>`. That list is what 
 - **`docs/JUMPPOINT.md`**, if it exists: read it first and follow its read rules.
 - **Inventory:** run the script above from the project root. Read each source it lists whole; they're your input.
 - **Existing standard docs:** a source at a standard path (say a `docs/PLAN.md` not in the template's shape) is rewritten in place. If `docs/HISTORY.md` already exists, never open it: grep it for the highest number used with each prefix (`grep -oE '\*\*[RNSXDO][0-9]+' docs/HISTORY.md`), so new IDs don't reuse one.
-- **Safety:** run `git status --porcelain`. If the project isn't a git repo, or a source has uncommitted changes, say so and ask before going on: step 5 removes the sources, and git is how they're recovered.
+- **Safety:** run `git status --porcelain --ignored`. If the project isn't a git repo, or a source has uncommitted changes, is untracked (`??`) or is ignored (`!!`, or under an ignored folder), say so, naming those sources, and ask before going on: step 5 removes the sources, and git is how they're recovered, so an untracked or ignored source survives only in HISTORY or its target doc.
 
 Done when you have the section list, have read every source, and know the next free ID for each prefix.
 
@@ -56,7 +56,7 @@ Some sources have a known shape:
 
 A section whose content belongs in two docs names both targets. When unsure, archive: an archived section loses nothing, a forced placement distorts the template.
 
-Show the mapping as a table, one row per section in the script's order: source path, heading, target doc and section (or HISTORY). Under it, list the IDs to be renumbered (old → new), say which files step 5 will remove, and that step 7 adds one line to CLAUDE.md. Ask the user to approve or correct it (use `AskUserQuestion` with "Approve (Recommended)" first if it's available). Apply their changes and show the table again until they approve. Write nothing before approval.
+Show the mapping as a table, one row per section in the script's order: source path, heading, target doc and section (or HISTORY). Under it, list the IDs to be renumbered (old → new), say which files step 5 will remove, marking each untracked or ignored one ("not in git: survives only in HISTORY or its target"), and that step 7 adds one line to CLAUDE.md. Ask the user to approve or correct it (use `AskUserQuestion` with "Approve (Recommended)" first if it's available). Apply their changes and show the table again until they approve. Write nothing before approval.
 
 Done when the user has approved a mapping that covers every section in the list.
 

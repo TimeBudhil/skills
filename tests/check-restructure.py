@@ -63,20 +63,27 @@ def read(path):
         return f.read()
 
 
-def sections(text):
-    """{heading: [body lines]}; the text before the first `##` (minus the title) is '(intro)'."""
-    out, cur, fence = {}, "(intro)", False
-    out[cur] = []
+def section_list(text):
+    """[(heading, [body lines])] in file order, a repeated heading once per occurrence; the
+    text before the first `##` (minus the title) is '(intro)'."""
+    out, fence = [("(intro)", [])], False
     for line in text.splitlines():
         if re.match(r"^\s*(```|~~~)", line):
             fence = not fence
         if not fence and line.startswith("## "):
-            cur = line[3:].strip()
-            out[cur] = []
-        elif not (cur == "(intro)" and line.startswith("# ")):
-            out[cur].append(line)
-    if not any(l.strip() for l in out["(intro)"]):
-        del out["(intro)"]
+            out.append((line[3:].strip(), []))
+        elif not (out[-1][0] == "(intro)" and line.startswith("# ")):
+            out[-1][1].append(line)
+    if not any(l.strip() for l in out[0][1]):
+        out.pop(0)
+    return out
+
+
+def sections(text):
+    """{heading: [body lines]}; a repeated heading keeps its bodies joined."""
+    out = {}
+    for head, body in section_list(text):
+        out.setdefault(head, []).extend(body)
     return out
 
 
@@ -161,36 +168,42 @@ def check_mapping(before, after, sources):
         seen.setdefault(key, []).append((kind, target, i))
     want = {}
     for s in sources:
-        for head, body in sections(read(os.path.join(before, s))).items():
-            want[f"{s} § {head}"] = body
-    for key, body in want.items():
+        for head, body in section_list(read(os.path.join(before, s))):
+            want.setdefault(f"{s} § {head}", []).append(body)
+    n_sections = sum(len(v) for v in want.values())
+    for key, bodies in want.items():
         got = seen.get(key, [])
         if not got:
             fail(f"{key} is not in the mapping")
             continue
-        if len(got) > 1:
-            fail(f"{key} mapped {len(got)} times")
-        kind, target, i = got[0]
-        if kind == "Placed":
-            for t in target.split("; "):
-                doc = re.sub(r"^docs/", "", t.split(" § ")[0].strip())
-                if not os.path.exists(os.path.join(after, "docs", doc)):
-                    fail(f"{key} placed in {doc}, which doesn't exist")
-        else:
-            quoted = []
-            for l in lines[i + 1:]:
-                if not re.match(r"^\s*>", l):
-                    break
-                quoted.append(re.sub(r"^\s*> ?", "", l))
-            for b in body:
-                if b.strip() and b.rstrip() not in [q.rstrip() for q in quoted]:
-                    fail(f"{key} archived without its line: {b.strip()}")
+        if len(got) != len(bodies):
+            fail(f"{key} mapped {len(got)} times" + (f", want {len(bodies)}" if len(bodies) > 1 else ""))
+        for (kind, target, i), body in zip(got, bodies):
+            check_one(key, kind, target, i, body, lines, after)
     for key in seen:
         if key not in want:
             fail(f"mapping names {key}, which isn't a source section")
     if not FAILS:
-        ok(f"all {len(want)} source sections placed or archived exactly once")
+        ok(f"all {n_sections} source sections placed or archived exactly once")
     return seen, entries[-1]
+
+
+def check_one(key, kind, target, i, body, lines, after):
+    """One mapping line: a placed target exists; an archived section's text is quoted under it."""
+    if kind == "Placed":
+        for t in target.split("; "):
+            doc = re.sub(r"^docs/", "", re.sub(r"(\.md)\b.*", r"\1", t.split(" § ")[0].strip()))
+            if not os.path.exists(os.path.join(after, "docs", doc)):
+                fail(f"{key} placed in {doc}, which doesn't exist")
+    else:
+        quoted = []
+        for l in lines[i + 1:]:
+            if not re.match(r"^\s*>", l):
+                break
+            quoted.append(re.sub(r"^\s*> ?", "", l))
+        for b in body:
+            if b.strip() and b.rstrip() not in [q.rstrip() for q in quoted]:
+                fail(f"{key} archived without its line: {b.strip()}")
 
 
 def check_docs_only(before, after, sources):
@@ -252,6 +265,7 @@ def check_decisions(before, after, sources, entry):
     if any(l.strip().startswith("|") for l in dec):
         fail("REQUIREMENTS § Decisions holds a table, not one-line D-ids")
     kept = {m.group(1) for l in dec for m in [re.match(r"^- \*\*(D\d+):\*\* \S", l)] if m}
+    opens = {m.group(1) for l in doc_section(req, "Open Questions") for m in [re.match(r"^- \*\*(O\d+):\*\* \S", l)] if m}
     hist = lines_of(os.path.join(after, "docs", "HISTORY.md"))
     idmap = dict(m.groups() for l in entry.splitlines()
                  for m in [re.match(r"^- \*\*ID map:\*\* `([^`]+)` → ([A-Z]\d+(?:\.\d+)?)", l)] if m)
@@ -262,37 +276,47 @@ def check_decisions(before, after, sources, entry):
                 continue
             for row in table_rows(body):
                 n += 1
-                old = col(row, r"^(id|#)$", "")
+                cell = col(row, r"^(id|#)$", "")
                 text = col(row, r"decision", list(row.values())[1] if len(row) > 1 else "")
-                if re.fullmatch(r"D\d+", old):
-                    did = old
-                    if did not in kept or did in idmap:
-                        fail(f"{did} fits the scheme but isn't kept as {did} in REQUIREMENTS § Decisions")
-                        continue
-                elif old:
-                    did = idmap.get(old)
-                    if not did:
-                        fail(f"{old} doesn't fit the scheme and has no `ID map` line in the entry")
-                        continue
-                    if did not in kept:
-                        fail(f"{old} maps to {did}, which isn't in REQUIREMENTS § Decisions")
-                        continue
-                else:
-                    match = [d for d in kept if any(l.startswith(f"- **{d}:**") and text.rstrip(".").lower() in l.lower()
-                                                    for l in dec)]
-                    if not match:
-                        fail(f"decision {text!r} from {s} § {head} is not a D-id in REQUIREMENTS")
-                        continue
-                    did = match[0]
-                why_lines = [l for l in hist if re.match(rf"^- \*\*{did}[:* ]", l)]
-                if not why_lines:
-                    fail(f"{did} has no line in HISTORY")
-                    continue
                 why = (col(row, r"why|reason|rationale") or "").strip().rstrip(".")
-                if why and why.lower() not in why_lines[-1].lower():
-                    fail(f"{did}'s why {why!r} isn't in its HISTORY line")
+                for old in [c.strip() for c in cell.split(",")] if cell else [""]:
+                    check_decision(old, text, why, kept, dec, opens, idmap, hist, s, head)
     if n and len(FAILS) == n0:
         ok(f"{n} decision rows are one-line D-ids with their why in HISTORY")
+
+
+def check_decision(old, text, why, kept, dec, opens, idmap, hist, s, head):
+    """One ID from a decisions-table row (a cell may hold several, `D4, D6`)."""
+    if re.fullmatch(r"O\d+", old):
+        # An open decision keeps its O-id as an Open Question (pilot: an "Open decisions" table).
+        if old not in opens and old not in idmap:
+            fail(f"open decision {old} is not kept in REQUIREMENTS § Open Questions")
+        return
+    if re.fullmatch(r"D\d+", old):
+        did = old
+        if did not in kept or did in idmap:
+            fail(f"{did} fits the scheme but isn't kept as {did} in REQUIREMENTS § Decisions")
+            return
+    elif old:
+        did = idmap.get(old)
+        if not did:
+            fail(f"{old} doesn't fit the scheme and has no `ID map` line in the entry")
+            return
+        if did not in kept:
+            fail(f"{old} maps to {did}, which isn't in REQUIREMENTS § Decisions")
+            return
+    else:
+        match = [d for d in kept if any(l.startswith(f"- **{d}:**") and text.rstrip(".").lower() in l.lower()
+                                        for l in dec)]
+        if not match:
+            fail(f"decision {text!r} from {s} § {head} is not a D-id in REQUIREMENTS")
+            return
+        did = match[0]
+    why_lines = [l for l in hist if re.match(rf"^- \*\*{did}[:* ]", l)]
+    if not why_lines:
+        fail(f"{did} has no line in HISTORY")
+    elif why and why.lower() not in why_lines[-1].lower():
+        fail(f"{did}'s why {why!r} isn't in its HISTORY line")
 
 
 def check_glossary(before, after, sources):
