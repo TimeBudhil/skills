@@ -1,4 +1,4 @@
-# budhil-thijm-skills: Plan
+# skills: Plan
 
 Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text here; tasks live in `phases/NN-slug/tasks/` (D5). Budget: 150 lines, done phases one line each (D17).
 

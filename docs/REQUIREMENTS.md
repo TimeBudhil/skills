@@ -1,4 +1,4 @@
-# budhil-thijm-skills: Requirements
+# skills: Requirements
 
 _Last updated: 2026-11-26_
 
@@ -23,10 +23,10 @@ _Last updated: 2026-11-26_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R1.1 | The repo is a Claude Code plugin with a marketplace manifest | `/plugin marketplace add <repo>` then install lists every pack skill | `🔵` |
-| R1.2 | README shows the main flow, one row per skill (purpose, reads, writes) and one row per doc | README has the flow diagram and a row for each skill and doc | `🔵` |
-| R1.3 | Vendored Pocock content carries MIT attribution | A NOTICE/LICENSE section names the source; each adapted skill names its origin | `🔵` |
+| R1.2 | README shows the main flow, one row per skill (purpose, reads, writes) and one row per doc | README has the flow diagram and a row for each skill and doc | `✅` |
+| R1.3 | Vendored Pocock content carries MIT attribution | A NOTICE/LICENSE section names the source; each adapted skill names its origin | `✅` |
 | R1.4 | The global `~/.claude/skills/grill-requirements` is removed once the plugin version works | Only the plugin's grill-requirements triggers | `🔵` |
-| R1.5 | README recommends grill-me as an external, optional companion | README has a "Recommended with" line for grill-me | `🔵` |
+| R1.5 | README recommends grill-me as an external, optional companion | README has a "Recommended with" line for grill-me | `✅` |
 
 ### R2: Standard doc set `🔵`
 
@@ -183,7 +183,7 @@ _Queued ideas: not investigated yet, to be grilled later._
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N3.1 | No personal names, paths or emails in the pack | `grep` for the author's name and home path finds nothing | `🔵` |
+| N3.1 | No personal names, paths or emails in the pack; the only exception is the GitHub owner `TimeBudhil` in the repo address | `grep` for the author's name, home path and emails finds nothing except `TimeBudhil/skills` and the marketplace owner | `✅` |
 | N3.2 | No dependency on skills outside the pack | Every skill runs with only this plugin installed | `🔵` |
 
 ### N4: Resumability `✅`
@@ -209,7 +209,7 @@ _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security 
 
 ## Decisions
 
-- **D1:** Package as a Claude Code plugin in the `budhil-thijm-skills` repo.
+- **D1:** Package as a Claude Code plugin named `skills`, in the GitHub repo `TimeBudhil/skills`.
 - **D2:** Vendor and adapt Pocock's to-spec / to-tickets / implement-spec under MIT, renamed to-phase-doc / to-tasks / implement-phase.
 - **D3:** Local files only, in `docs/`, UPPERCASE names.
 - **D4:** Decisions live in REQUIREMENTS.md as one-line D-ids; the why goes to HISTORY.md.

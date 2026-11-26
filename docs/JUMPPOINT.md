@@ -1,4 +1,4 @@
-# budhil-thijm-skills: Jumppoint
+# skills: Jumppoint
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
@@ -7,7 +7,7 @@ _Last updated: 2026-11-26_
 ## Next
 
 - **Phase 01: Foundation:** `🔵`, blocked by nothing. Closes R1, R2, R3. See [PLAN.md § 01](PLAN.md#01-foundation). Every phase is built on branch `build/all-phases` (never `main`). 03 and 05 are `✅` and archived; 02 and 04 are `🔵`.
-- **Next action:** no frontier tasks; four `🔵` tasks wait on checks. [01/01](phases/01-foundation/tasks/01-plugin-tracer.md) and [01/07](phases/01-foundation/tasks/07-cut-over.md) need a plugin-only empty-folder run (`claude -p --setting-sources project --plugin-dir <pack>`); [01/03](phases/01-foundation/tasks/03-history-and-glossary.md) needs an update run with the HISTORY append allowed. [01/06](phases/01-foundation/tasks/06-readme-and-notice.md) needs the user's decision: D1's name `budhil-thijm-skills` contains the author's name, which N3.1 forbids. Then mark them with `update-status`. Context: [phases/01-foundation/phase.md](phases/01-foundation/phase.md).
+- **Next action:** no frontier tasks; four `🔵` tasks wait on checks. [01/01](phases/01-foundation/tasks/01-plugin-tracer.md) and [01/07](phases/01-foundation/tasks/07-cut-over.md) need a plugin-only empty-folder run (`claude -p --setting-sources project --plugin-dir <pack>`); [01/03](phases/01-foundation/tasks/03-history-and-glossary.md) needs an update run with the HISTORY append allowed. [01/06](phases/01-foundation/tasks/06-readme-and-notice.md) needs its N3.1 check re-run after the rename to `skills`. Then mark them with `update-status`. Context: [phases/01-foundation/phase.md](phases/01-foundation/phase.md).
 - **After that:** phase 02 `🔵` ([task 06](phases/02-state-skills/tasks/06-offer-protocol.md) needs an interactive run to see the offer prompt) and phase 04 `🔵` ([01](phases/04-build/tasks/01-tdd.md) and [06](phases/04-build/tasks/06-review-and-archive.md) need plugin-only runs). Archive each phase once it is `✅`. N2.3 (the user reviews each drafted skill) is `⬜`. Then the user merges `build/all-phases` into `main`.
 
 ## Open questions

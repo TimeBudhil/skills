@@ -30,7 +30,7 @@ if [ -f "$s" ]; then
         | sed -E 's/.*with "?([a-z:-]+)"?/\1/; s/`\/?([a-z-]+)`( skill)?/\1/' | sort -u)
   outside=""
   for r in $refs; do
-    case " $pack " in *" ${r#budhil-thijm-skills:} "*) ;; *) outside="$outside $r" ;; esac
+    case " $pack " in *" ${r#skills:} "*) ;; *) outside="$outside $r" ;; esac
   done
   [ -z "$outside" ] && pass "names only pack skills (N3.2)" || bad "names skills outside the pack (N3.2):$outside"
   # Outside names Pocock's tdd points to; allowed only on the source line.

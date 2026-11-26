@@ -78,3 +78,10 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 - **Decisions:** D2, D5, D10, D14
 - **Notable choices:** to-phase-doc and to-tasks were checked against the hand-written phase 04 doc and tasks, which served as the comparison fixture; archived by hand after the final review, following CONVENTIONS § Archiving a phase (phase_git.py archive works only on a `phase/NN-slug` integration branch)
 - **Branch:** build/all-phases (task branches p03-t01-02, p03-t03, p03-t04)
+
+## 2026-11-26: Plugin renamed to `skills` (D1, N3.1)
+
+- **D1:** the plugin and marketplace are now named `skills`, in the GitHub repo `TimeBudhil/skills`; skills are invoked as `/skills:<name>`. The user chose the rename to settle the conflict between the old name and N3.1. Rejected: keeping the old name and amending N3.1 to allow it.
+- **D1 old text:** "Package as a Claude Code plugin in the `budhil-thijm-skills` repo."
+- **N3.1:** now allows one exception, the GitHub owner `TimeBudhil` in the repo address and marketplace owner, since a GitHub install address can't avoid it. `tests/check-readme-notice.sh` reports those hits and fails on any other.
+- **N3.1 old text:** "No personal names, paths or emails in the pack | `grep` for the author's name and home path finds nothing"

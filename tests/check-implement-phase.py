@@ -58,7 +58,7 @@ def static():
     check(re.search(r"^_Adapted from Matt Pocock's `implement-spec` skill \(MIT", text, re.M),
           "names its Pocock source near the top (R1.3)")
     pack = set(os.listdir(os.path.join(ROOT, "skills")))
-    refs = set(re.findall(r'Skill tool with `?"?(?:budhil-thijm-skills:)?([a-z-]+)', text))
+    refs = set(re.findall(r'Skill tool with `?"?(?:skills:)?([a-z-]+)', text))
     refs |= set(re.findall(r"`/([a-z-]+)`", text))
     refs |= set(re.findall(r"the `([a-z-]+)` skill", text))
     check(refs - pack == set() and {"update-status", "tdd", "review-phase"} <= refs,
@@ -224,7 +224,7 @@ def archived(root, logs):
     check("## 01:" not in plan and [l for l in plan.splitlines() if "Calc" in l]
           == ["| 01 | Calc | R1 | | none | `✅` |"], "PLAN shows the phase on one line")
     text = "".join(open(l, encoding="utf-8", errors="replace").read() for l in logs)
-    i_review = text.find('"skill":"budhil-thijm-skills:review-phase"')
+    i_review = text.find('"skill":"skills:review-phase"')
     i_archive = text.find("archive --phase")
     check(0 <= i_review < i_archive, "review-phase ran (Skill tool) before the archive")
     results = [json.loads(l).get("result", "") for l in text.splitlines() if '"type":"result"' in l]

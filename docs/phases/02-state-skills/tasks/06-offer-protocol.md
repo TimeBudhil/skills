@@ -11,5 +11,5 @@
 - [x] On yes, the main transcript holds only the subagent's one-line result
 - [x] On no, JUMPPOINT is unchanged
 
-_Checked by `python3 tests/check-offer.py` (static, no, yes) after two headless `/budhil-thijm-skills:to-plan` runs on scratch copies of this repo's docs/ (PLAN removed), answering no and yes: on no JUMPPOINT was byte-identical; on yes the main session started one update-jumppoint subagent, never wrote JUMPPOINT itself, and relayed a one-line result (47-line JUMPPOINT, `check-jumppoint.py` ALL PASS)._
+_Checked by `python3 tests/check-offer.py` (static, no, yes) after two headless `/skills:to-plan` runs on scratch copies of this repo's docs/ (PLAN removed), answering no and yes: on no JUMPPOINT was byte-identical; on yes the main session started one update-jumppoint subagent, never wrote JUMPPOINT itself, and relayed a one-line result (47-line JUMPPOINT, `check-jumppoint.py` ALL PASS)._
 _Unverified, item 1: the static check shows both skills' last step points to § Offer protocol, but grill-requirements wasn't run headless (a full grill needs many answers), and headless runs can't show a real AskUserQuestion prompt, so "asks" was seen only as the to-plan run obeying a pre-supplied answer._

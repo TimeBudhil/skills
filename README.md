@@ -1,4 +1,4 @@
-# budhil-thijm-skills
+# skills
 
 A Claude Code plugin of skills that turn a developer's requirements and decisions into one standard `docs/` set (REQUIREMENTS, PLAN, phases, tasks) and then build from it. Every skill writes from the same shared templates in `templates/`, so each doc has exactly one format.
 
@@ -7,11 +7,11 @@ A Claude Code plugin of skills that turn a developer's requirements and decision
 ## Install
 
 ```text
-/plugin marketplace add <path or git URL of this repo>
-/plugin install budhil-thijm-skills@budhil-thijm-skills
+/plugin marketplace add TimeBudhil/skills
+/plugin install skills@skills
 ```
 
-Skills are namespaced under the plugin, for example `/budhil-thijm-skills:grill-requirements`.
+Skills are namespaced under the plugin, for example `/skills:grill-requirements`.
 
 ## Main flow
 

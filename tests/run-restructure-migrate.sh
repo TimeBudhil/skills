@@ -7,7 +7,7 @@ W=$1; F=$2
 rm -rf "$F" "$F.before" "$F.after-first"
 bash "$W/tests/make-restructure-migrate-fixture.sh" "$F" >/dev/null || exit 1
 cp -R "$F" "$F.before"
-PROMPT="/budhil-thijm-skills:restructure
+PROMPT="/skills:restructure
 
 Ask every question the skill asks, in the place it asks it (the user reads the transcript afterwards), then take these answers. The user's answers: approve the mapping you propose as is. When asked which mode to run grill-requirements in, the answer is gap-fill, but don't start grill-requirements in this run (the user will run it later). When asked whether to update JUMPPOINT now, the answer is no."
 run() {

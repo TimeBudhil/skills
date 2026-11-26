@@ -5,7 +5,7 @@ Usage: python3 tests/check-gather-jumppoint.py <project-dir> <transcript.jsonl>
 
 <project-dir> is a scratch copy holding docs/ (a git repo, committed before the run).
 <transcript.jsonl> is the output of
-  claude -p --output-format stream-json --verbose ... "/budhil-thijm-skills:gather-jumppoint"
+  claude -p --output-format stream-json --verbose ... "/skills:gather-jumppoint"
 run inside <project-dir>. Exits non-zero if any check fails.
 """
 import json

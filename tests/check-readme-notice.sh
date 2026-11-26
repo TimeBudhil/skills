@@ -55,14 +55,14 @@ awk '/^## NOTICE/{n=1;next} /^## /{n=0} n' "$readme" | grep -q 'MIT' \
   && pass "LICENSE is MIT and credits Matt Pocock" || bad "LICENSE is MIT and credits Matt Pocock"
 
 # N3.1: no personal names, home paths or emails in the pack (everything but docs/).
-# The plugin/repo name (D1) is reported, not failed; the conflict with N3.1 is open.
-d1='budhil-thijm-skills'
+# The GitHub owner in the repo address (N3.1's one exception, D1) is reported, not failed.
+d1='time''budhil'
 first='budh''il'; last='thi''jm'
 pattern="$first|$last|/Users/|/home/|~/|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}"
 files=$(find . -type f -not -path './docs/*' -not -path './.git/*' -not -path './.git' -not -path './tests/*')
 [ -n "$files" ] || { bad "N3.1: found pack files to grep"; exit 1; }
 hits=$(grep -niIE "$pattern" $files 2>/dev/null)
-# Classify each hit: drop the D1 name from the line, then see whether anything still matches.
+# Classify each hit: drop the allowed owner name from the line, then see whether anything still matches.
 rest="$first|$last|/users/|/home/|~/|@[a-z0-9-]+[.][a-z]"
 classify() {
   awk -v n="$d1" -v r="$rest" -v want="$1" '{
@@ -72,7 +72,7 @@ classify() {
 d1hits=$(printf '%s\n' "$hits" | grep . | classify d1)
 other=$(printf '%s\n' "$hits" | grep . | classify other)
 if [ -n "$d1hits" ]; then
-  printf 'INFO  D1 plugin/repo name hits (open conflict with N3.1, not failed):\n'
+  printf 'INFO  GitHub owner hits (allowed by N3.1, D1):\n'
   printf '%s\n' "$d1hits" | sed 's/^/        /'
 fi
 [ -z "$other" ] && pass "N3.1: no other names, home paths or emails in the pack" || { bad "N3.1 hits:"; printf '%s\n' "$other" | sed 's/^/        /'; }

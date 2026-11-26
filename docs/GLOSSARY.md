@@ -1,4 +1,4 @@
-# budhil-thijm-skills: Glossary
+# skills: Glossary
 
 _Last updated: 2026-11-25_
 
