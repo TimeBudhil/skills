@@ -6,13 +6,13 @@ _Last updated: 2026-11-26_
 
 ## Next
 
-- **Phase 01: Foundation:** `🔵`, blocked by nothing. Closes R1, R2, R3. See [PLAN.md § 01](PLAN.md#01-foundation). Every phase is built on branch `build/all-phases` (never `main`). 03 and 05 are `✅` and archived; 02 and 04 are `🔵`.
-- **Next action:** no frontier tasks; four `🔵` tasks wait on checks. [01/01](phases/01-foundation/tasks/01-plugin-tracer.md) and [01/07](phases/01-foundation/tasks/07-cut-over.md) need a plugin-only empty-folder run (`claude -p --setting-sources project --plugin-dir <pack>`); [01/03](phases/01-foundation/tasks/03-history-and-glossary.md) needs an update run with the HISTORY append allowed. [01/06](phases/01-foundation/tasks/06-readme-and-notice.md) needs its N3.1 check re-run after the rename to `skills`. Then mark them with `update-status`. Context: [phases/01-foundation/phase.md](phases/01-foundation/phase.md).
-- **After that:** phase 02 `🔵` ([task 06](phases/02-state-skills/tasks/06-offer-protocol.md) needs an interactive run to see the offer prompt) and phase 04 `🔵` ([01](phases/04-build/tasks/01-tdd.md) and [06](phases/04-build/tasks/06-review-and-archive.md) need plugin-only runs). Archive each phase once it is `✅`. N2.3 (the user reviews each drafted skill) is `⬜`. Then the user merges `build/all-phases` into `main`.
+- **Phase 01: Foundation:** `🔵`, blocked by nothing. Closes R1, R2, R3. See [PLAN.md § 01](PLAN.md#01-foundation). Every phase is built: 03 and 05 are archived; 01, 02 and 04 are `🔵`, each waiting only on checks that need a headless or interactive run: [01/01](phases/01-foundation/tasks/01-plugin-tracer.md), [01/03](phases/01-foundation/tasks/03-history-and-glossary.md), [01/07](phases/01-foundation/tasks/07-cut-over.md), [02/06](phases/02-state-skills/tasks/06-offer-protocol.md), [04/01](phases/04-build/tasks/01-tdd.md), [04/06](phases/04-build/tasks/06-review-and-archive.md).
+- **Next action:** decide which Stretch items ([REQUIREMENTS.md § Stretch](REQUIREMENTS.md#stretch), S1–S11) move into the next phases. Promote each chosen one with `amend` (Stretch to In-Scope: new R-id, S-id retired), then run `to-plan` to give them phases after 05 ([PLAN.md § Not planned](PLAN.md#not-planned)). Context: [phases/01-foundation/phase.md](phases/01-foundation/phase.md).
+- **After that:** `to-phase-doc` and `to-tasks` on the new phases, then `implement-phase`. Separately, when tokens allow, run the `🔵` checks above to close and archive 01, 02 and 04.
 
 ## Open questions
 
-None open. New ones go to [REQUIREMENTS.md § Open Questions](REQUIREMENTS.md#open-questions) as `O<n>`.
+None blocking.
 
 ## Read rules
 
@@ -30,7 +30,7 @@ None open. New ones go to [REQUIREMENTS.md § Open Questions](REQUIREMENTS.md#op
 | A new term appears | GLOSSARY.md |
 | Phases or their order change | PLAN.md |
 | A task is claimed or finished, or a row is built | Status tags in the task file, REQUIREMENTS.md and PLAN.md |
-| A phase is done | Summary to HISTORY.md, then delete its `phases/NN-slug/` folder |
+| A phase is done | Archive it: summary to HISTORY.md, confirmed, then delete its `phases/NN-slug/` folder |
 | A session ends | This file's "Next" |
 
 Bump `_Last updated_` in each doc you change.
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. 01, 02 and 04 remain (all `🔵`); 03 and 05 archived |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Folders for 01, 02, 04 (all `🔵`); 03 and 05 archived to HISTORY |
