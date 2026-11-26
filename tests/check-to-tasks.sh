@@ -84,7 +84,7 @@ for c in $caps; do
   echo "$covers" | grep -qE "\b$c(\.[0-9]+)?\b" && pass "phase R-id $c covered" || bad "phase R-id $c covered"
   if [ -f "$req" ]; then
     for k in $(grep -E "^\| $c\.[0-9]+ \|" "$req" | grep -v '_Retired' | grep -oE "^\| $c\.[0-9]+" | tr -d '| '); do
-      echo "$covers" | grep -qE "\b($k|$c)\b" && pass "child $k covered" || bad "child $k covered"
+      echo "$covers" | grep -qE "\b($k|$c)([^.0-9]|$)" && pass "child $k covered" || bad "child $k covered"
     done
   fi
 done
