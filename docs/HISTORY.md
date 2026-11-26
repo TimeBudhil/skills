@@ -71,3 +71,10 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 ## 2026-11-26: Retired rows keep a frozen tag (D21)
 
 - **D21:** a retired R or N row keeps the tag it had when retired, frozen; roll-up neither sets it nor counts it in its capability. Retired rows otherwise pulled a finished capability down to `🟡`. Rejected: blanking the Status cell (the template gives every row one tag), and rolling retired rows up like live ones.
+
+## 2026-11-26: Phase 03 Phase and task docs archived (R5, R6)
+
+- **R-ids closed:** R5, R6
+- **Decisions:** D2, D5, D10, D14
+- **Notable choices:** to-phase-doc and to-tasks were checked against the hand-written phase 04 doc and tasks, which served as the comparison fixture; archived by hand after the final review, following CONVENTIONS § Archiving a phase (phase_git.py archive works only on a `phase/NN-slug` integration branch)
+- **Branch:** build/all-phases (task branches p03-t01-02, p03-t03, p03-t04)

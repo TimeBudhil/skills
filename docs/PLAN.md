@@ -32,13 +32,6 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 - **Done when:** to-plan regenerates this PLAN.md from REQUIREMENTS.md, update-jumppoint writes a JUMPPOINT.md for this repo, and gather-jumppoint resumes from it.
 - **Phase doc:** [phases/02-state-skills/phase.md](phases/02-state-skills/phase.md) · [7 tasks](phases/02-state-skills/tasks/)
 
-## 03: Phase and task docs
-
-- **Closes:** R5 to-phase-doc (adapted from Pocock's to-spec), R6 to-tasks (adapted from to-tickets).
-- **Why here:** P4 needs the phase.md and task-file formats, and its tasks can be produced by these skills.
-- **Done when:** to-phase-doc and to-tasks produce `phases/04-build/` for this repo.
-- **Phase doc:** [phases/03-phase-and-task-docs/phase.md](phases/03-phase-and-task-docs/phase.md) · [4 tasks](phases/03-phase-and-task-docs/tasks/)
-
 ## 04: Build
 
 - **Closes:** R7 implement-phase (adapted from implement-spec), R13 tdd, R14 review-phase.
