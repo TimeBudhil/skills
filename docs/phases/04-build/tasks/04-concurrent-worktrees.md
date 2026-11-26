@@ -6,8 +6,8 @@
 
 **Covers:** R7.3 (branch/worktree flow)
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `p04-t03-04`)
 
-- [ ] On the A/B/C fixture, A and B run concurrently in separate worktrees
-- [ ] Both merge cleanly into the integration branch
-- [ ] No worktrees remain after the run
+- [x] On the A/B/C fixture, A and B run concurrently in separate worktrees
+- [x] Both merge cleanly into the integration branch
+- [x] No worktrees remain after the run
