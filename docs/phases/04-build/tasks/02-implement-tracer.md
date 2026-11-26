@@ -6,8 +6,8 @@
 
 **Covers:** R7.1 (whole phase), R7.2, R7.4
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `p04-t02`)
 
-- [ ] On a fixture with tasks A, B and C (C blocked by A and B), C starts only after A and B are ✅
-- [ ] Each task is claimed before work and its status is current after
-- [ ] Commits land only on the integration branch, never the default branch
+- [x] On a fixture with tasks A, B and C (C blocked by A and B), C starts only after A and B are ✅
+- [x] Each task is claimed before work and its status is current after
+- [x] Commits land only on the integration branch, never the default branch
