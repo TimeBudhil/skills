@@ -60,3 +60,14 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 - **Decisions:** D4, D15, D19
 - **Notable choices:** Pilot added one to-tasks run so the fresh-window test had tasks to name; restructure leaves tasks to to-tasks; Restructure's safety check uses git status --ignored and the mapping marks removed files git can't recover, after the pilot lost gitignored specs on the copy; The run-consistency check is N2.1, not N2.3 as first cited; Restructure keeps a project's existing O-ids and starts new X-ids after the highest one in use; propagate.py keeps a looser Status pattern than update-status so annotated claimed lines still count as claimed; Pack skills cite no pack IDs in text meant for target projects (applied to restructure; amend still cites N1.2)
 - **Branch:** phase/05-change-and-migration
+
+## 2026-11-26: Build order and status recompute in the final review (N1.2, N4.1, N5.1)
+
+- **Phase 05 built while phase 04 was `🔵`:** the orchestrator treated `🔵` as unblocking, because 04's remaining checks (plugin-only runs) couldn't run inside implementer subagents. PLAN's rule is that a phase starts when its blockers are `✅`; this was a deliberate exception for the build, not a rule change.
+- **Overclaims downgraded:** 01/07 and 04/06 ticked "only this plugin enabled" checks that 01/01 and 04/01 left open. Both are now `🔵`, with their plugin-only checks unticked. Headless runs were skipped to save tokens, at the user's request, so 01/01, 01/07, 04/01 and 04/06 stay `🔵` and phase 04 stays unarchived.
+- **Status recompute:** every task's status was re-applied through update_status.py, so REQUIREMENTS and PLAN match the task files. Phase 05's N rows (N1.2, N4.1, N5.1) were set from its archived tasks, which were all `✅`.
+- **N tables reconciled with the template:** this repo's Non-functional tables got the template's Status column and heading tags, so update-status rolls them up.
+
+## 2026-11-26: Retired rows keep a frozen tag (D21)
+
+- **D21:** a retired R or N row keeps the tag it had when retired, frozen; roll-up neither sets it nor counts it in its capability. Retired rows otherwise pulled a finished capability down to `🟡`. Rejected: blanking the Status cell (the template gives every row one tag), and rolling retired rows up like live ones.

@@ -229,6 +229,7 @@ _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security 
 - **D20:** One test seam for the whole pack: run a skill on a throwaway fixture project and check only the docs it leaves (headings, IDs, links, budgets).
 - **D12:** GLOSSARY.md replaces the example repo's CONTEXT.md.
 - **D13:** grill-me stays external and is recommended in the README.
+- **D21:** A retired R or N row keeps its last tag, frozen; status roll-up skips it.
 
 ## Open Questions
 
