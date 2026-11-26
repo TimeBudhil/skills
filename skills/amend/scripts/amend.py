@@ -29,6 +29,13 @@ import os
 import re
 import sys
 
+# Cross-skill dependency, the same way in every pack script that needs it: update-status
+# owns the status words and tags, the roll-up rule and the doc read/write helpers, so
+# this script imports them from that skill's script instead of copying them.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "..", "update-status", "scripts"))
+import update_status  # noqa: E402  (update-status owns the status rules)
+
 
 class Refused(Exception):
     pass
@@ -150,10 +157,7 @@ def next_free(req_text, hist_path, prefix):
 
 
 def roll_up_tag(tags):
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                    "..", "..", "update-status", "scripts"))
-    from update_status import roll_up  # update-status owns the roll-up rule
-    return roll_up(tags)
+    return update_status.roll_up(tags)
 
 
 class Move:

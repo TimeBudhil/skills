@@ -14,6 +14,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" \
 
 `<status>` is `ready`, `in-progress`, `built` or `verified` (the tags `⬜`, `🟡`, `🔵`, `✅` work too). The tags and their meaning are in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md`; the Status line's exact text is in `${CLAUDE_PLUGIN_ROOT}/templates/TASK.md`. The script writes both formats; you never type a Status line yourself.
 
+The script is also the pack's one source for the status words and tags, the roll-up rule and the doc read/write helpers: amend's and implement-phase's scripts import it (one documented import at the top of each) instead of copying them.
+
 ## Steps
 
 1. **Pick the arguments.** From the caller or the user: the phase number, the task number, the new status and, for a claim, the branch name (`git branch --show-current` when it's the current branch). When the user names a task by title, find its file under `docs/phases/NN-slug/tasks/` and use its number. Done when you have the phase, the task, the status and, for a claim, the branch.

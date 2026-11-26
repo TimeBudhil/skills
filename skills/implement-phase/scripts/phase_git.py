@@ -26,8 +26,15 @@ import sys
 import tempfile
 import time
 
+# Cross-skill dependency, the same way in every pack script that needs it: update-status
+# owns the status words and tags, the roll-up rule and the doc read/write helpers, so
+# this script imports them from that skill's script instead of copying them.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "..", "update-status", "scripts"))
+import update_status  # noqa: E402  (update-status owns the status rules)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-UPDATE_STATUS = os.path.join(HERE, "..", "..", "update-status", "scripts", "update_status.py")
+UPDATE_STATUS = os.path.abspath(update_status.__file__)
 STATUS_RE = re.compile(r"^\*\*Status:\*\* `(?P<tag>.)`[^\n]*?(?: \(branch `(?P<branch>[^`]*)`\))?[ \t]*$", re.M)
 BLOCKED_RE = re.compile(r"^\*\*Blocked by:\*\* (.*)$", re.M)
 TASK_FILE_RE = re.compile(r"^docs/phases/(\d\d)-[^/]+/tasks/(\d\d)-[^/]+\.md$")
@@ -185,7 +192,7 @@ def ensure_integration(phase):
         git("update-ref", f"refs/heads/{phase.integration}", base, "", check=False)
 
 
-def update_status(wt, phase, task, status, branch):
+def set_status(wt, phase, task, status, branch):
     r = subprocess.run([sys.executable, UPDATE_STATUS, "--docs", "docs", "--phase", phase.num,
                         "--task", task, "--status", status, "--branch", branch],
                        cwd=wt, capture_output=True, text=True)
@@ -231,7 +238,7 @@ def cmd_claim(phase, a):
             state = describe(phase, tasks_now, task, a.idle_hours)
             if state != "frontier" and not state.startswith("claimed by " + branch):
                 raise Refused(2, f"refused: task {task} is {state}")
-            lines = update_status(wt, phase, task, "in-progress", branch)
+            lines = set_status(wt, phase, task, "in-progress", branch)
             git("add", "docs", cwd=wt)
             git("commit", "-qm", f"claim: phase {phase.num} task {task}", cwd=wt)
             return lines
@@ -346,9 +353,9 @@ def cmd_land(phase, a):
                              f"into {branch} in {wt_task}, resolve, rerun the tests, commit, then land again")
         body = open(os.path.join(wt, path), encoding="utf-8").read()
         status = "built" if re.search(r"^- \[ \]", body, re.M) else "verified"
-        lines = update_status(wt, phase, task, status, phase.integration)
+        lines = set_status(wt, phase, task, status, phase.integration)
         git("add", "docs", cwd=wt)
-        tag = "✅" if status == "verified" else "🔵"
+        tag = update_status.STATUSES[status][0]
         git("commit", "-qm", f"status: phase {phase.num} task {task} {tag}", cwd=wt)
         return lines
 
@@ -382,7 +389,7 @@ def cmd_cleanup(phase, a):
             tag, held, _, _ = phase.tasks(tip).get(task, ("?", None, [], None))
             if tag == "🟡" and held == b:
                 def make(wt, _tasks, task=task):
-                    lines = update_status(wt, phase, task, "ready", phase.integration)
+                    lines = set_status(wt, phase, task, "ready", phase.integration)
                     git("add", "docs", cwd=wt)
                     git("commit", "-qm", f"release: phase {phase.num} task {task}", cwd=wt)
                     return lines

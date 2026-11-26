@@ -153,6 +153,29 @@ class PhaseDocsMatchTemplate(unittest.TestCase):
                 self.assertEqual(labels, self.LABELS)
 
 
+class CrossSkillImports(unittest.TestCase):
+    """S4: scripts that need update-status's rules import its script one way, at the top,
+    and never copy its status table."""
+
+    USERS = ["skills/amend/scripts/amend.py", "skills/amend/scripts/propagate.py",
+             "skills/implement-phase/scripts/phase_git.py"]
+    IMPORT = "import update_status  # noqa: E402  (update-status owns the status rules)"
+
+    def test_one_documented_import_at_module_level(self):
+        for rel in self.USERS:
+            text = read(os.path.join(ROOT, rel))
+            with self.subTest(script=rel):
+                self.assertEqual(text.count(self.IMPORT), 1)
+                self.assertIn("\n" + self.IMPORT + "\n", text)  # not indented inside a function
+                self.assertNotRegex(text, r"(?m)^\s+sys\.path\.insert")
+                self.assertNotRegex(text, r"from update_status import")
+
+    def test_phase_git_takes_tags_from_update_status(self):
+        text = read(os.path.join(ROOT, "skills/implement-phase/scripts/phase_git.py"))
+        self.assertNotRegex(text, r'"✅" if status')
+        self.assertIn("update_status.STATUSES", text)
+
+
 class ReadmeSkillStatus(unittest.TestCase):
     """P2: the README skills table shows every skill as built, none as planned (`⬜`)."""
 
