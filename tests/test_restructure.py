@@ -890,7 +890,9 @@ class SkillFinishTest(unittest.TestCase):
 
     def test_turns_a_decisions_table_into_d_ids_with_the_why_in_history(self):
         self.assertIn("- **ID map:** `<old ID>` → <new ID>", self.text)
-        self.assertIn("- **<D-id>:** <decision>. <why>. Rejected: <alternatives>.", self.text)
+        # the D-id line shape lives in CONVENTIONS; the skill points there (never restates it)
+        self.assertIn("D-id line shape of `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § HISTORY entries",
+                      self.text)
 
     def test_maps_glossary_and_specs(self):
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/templates/PHASE.md", self.text)
