@@ -6,7 +6,7 @@
 
 **Covers:** R11.3
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/05-change-and-migration-t02`)
 
 - [ ] On a fixture with one started and one unstarted phase, the unstarted one is updated and the started one is flagged
 - [ ] No In-Scope R-id ends up in zero or two phases

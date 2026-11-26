@@ -6,8 +6,8 @@
 
 **Covers:** R11.1, R11.2, N1.2
 
-**Status:** `🟡` in progress (branch `phase/05-change-and-migration-t01`)
+**Status:** `✅` verified (branch `phase/05-change-and-migration`)
 
-- [ ] The changed row keeps its ID
-- [ ] One HISTORY entry holds the old and new text and the why
-- [ ] The transcript shows no whole-file read of HISTORY
+- [x] The changed row keeps its ID
+- [x] One HISTORY entry holds the old and new text and the why
+- [x] The transcript shows no whole-file read of HISTORY
