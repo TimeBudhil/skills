@@ -40,6 +40,7 @@ Shared rules for every doc the pack writes. Templates and skills point here and 
 - Every R and N row (capability and child), every task and every phase carries exactly one tag, written in backticks (`` `🔵` ``). S, X, D and O items carry none.
 - Every project uses all four tags, including a new project in an empty folder (where everything starts `⬜`).
 - **Roll-up** (a capability from its children, a phase from its tasks): `✅` if every child is `✅`; `⬜` if every child is `⬜`; `🔵` if every child is `🔵` or `✅`; otherwise `🟡`.
+- **A retired row** keeps the tag it had when it was retired, frozen. Roll-up leaves it out: it is neither set by a task nor counted in its capability.
 
 ## HISTORY entries
 

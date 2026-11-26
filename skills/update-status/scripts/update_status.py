@@ -121,6 +121,14 @@ COVERS_RE = re.compile(r"^\*\*Covers:\*\* (.*)$", re.M)
 ID_RE = re.compile(r"\b([RN]\d+(?:\.\d+)?)\b")
 ROW_RE = re.compile(r"^(\| (?P<id>[RN]\d+\.\d+) \|.*\| )(?P<cell>`(?P<tag>.)`[^|]*?)( \|)$", re.M)
 HEAD_RE = re.compile(r"^(### (?P<id>[RN]\d+): .*?)`(?P<tag>.)`[ \t]*$", re.M)
+ANY_ROW_RE = re.compile(r"^\| (?P<id>[RN]\d+\.\d+) \| (?P<text>[^|]*)\|", re.M)
+
+
+def live_rows(text):
+    """Child rows with a Status cell, minus retired ones: a retired row keeps its last
+    tag, frozen, and isn't counted in its capability's roll-up (CONVENTIONS § Status tags)."""
+    retired = {m["id"] for m in ANY_ROW_RE.finditer(text) if m["text"].strip().startswith("_Retired")}
+    return {m["id"]: m["tag"] for m in ROW_RE.finditer(text) if m["id"] not in retired}
 
 
 def covers(task_text):
@@ -164,7 +172,10 @@ def roll_up_requirements(docs, task_covers):
     if not task_covers or not os.path.exists(path):
         return
     text = read(path)
-    rows = {m["id"]: m["tag"] for m in ROW_RE.finditer(text)}
+    rows = live_rows(text)
+    untagged = {m["id"] for m in ANY_ROW_RE.finditer(text)} - {m["id"] for m in ROW_RE.finditer(text)}
+    for rid in sorted(expand(task_covers, untagged) & untagged):
+        print(f"update-status: {rid} has no Status cell; not rolled up", file=sys.stderr)
     touched = expand(task_covers, rows)
     tasks = [(tag, expand(ids, rows)) for _, tag, ids in all_tasks(docs)]
     new_tags = {}
@@ -174,14 +185,14 @@ def roll_up_requirements(docs, task_covers):
             new_tags[rid] = min(mine, key=ORDER.index)
 
     def set_row(m):
-        tag = new_tags.get(m["id"])
+        tag = new_tags.get(m["id"]) if m["id"] in rows else None
         if not tag or tag == m["tag"]:
             return m.group(0)
         print(f"{m['id']}: `{m['tag']}` -> `{tag}`")
         return f"{m.group(1)}`{tag}`{m.group(5)}"
 
     text = ROW_RE.sub(set_row, text)
-    rows = {m["id"]: m["tag"] for m in ROW_RE.finditer(text)}
+    rows = live_rows(text)
     caps = {rid.split(".")[0] for rid in new_tags}
 
     def set_head(m):

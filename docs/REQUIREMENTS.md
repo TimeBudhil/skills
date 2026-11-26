@@ -161,49 +161,49 @@ _Queued ideas: not investigated yet, to be grilled later._
 
 ## Non-functional
 
-### N1: Context efficiency
+### N1: Context efficiency `⬜`
 
-| ID | Requirement | Acceptance criterion |
-|----|-------------|----------------------|
-| N1.1 | JUMPPOINT.md stays at or under 100 lines (budget may be raised later) | `wc -l` ≤ 100 after every update-jumppoint |
-| N1.2 | No skill reads HISTORY.md except by grep for a named ID, or on user request | No skill instruction opens HISTORY whole |
-| N1.3 | After creation, REQUIREMENTS.md is read by ID or section only (to-plan may read IDs and titles) | Skills grep or read sections, never the whole file |
-| N1.4 | update-jumppoint runs in a subagent | Main session loads only its result line |
-| N1.5 | PLAN.md stays at or under 150 lines; done phases are one line each (D17) | `wc -l` ≤ 150 after every to-plan or update-status |
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N1.1 | JUMPPOINT.md stays at or under 100 lines (budget may be raised later) | `wc -l` ≤ 100 after every update-jumppoint | `⬜` |
+| N1.2 | No skill reads HISTORY.md except by grep for a named ID, or on user request | No skill instruction opens HISTORY whole | `⬜` |
+| N1.3 | After creation, REQUIREMENTS.md is read by ID or section only (to-plan may read IDs and titles) | Skills grep or read sections, never the whole file | `⬜` |
+| N1.4 | update-jumppoint runs in a subagent | Main session loads only its result line | `⬜` |
+| N1.5 | PLAN.md stays at or under 150 lines; done phases are one line each (D17) | `wc -l` ≤ 150 after every to-plan or update-status | `⬜` |
 
-### N2: Run consistency
+### N2: Run consistency `⬜`
 
-| ID | Requirement | Acceptance criterion |
-|----|-------------|----------------------|
-| N2.1 | Every doc is written from its pack template with fixed headings | Two runs produce the same headings in the same order |
-| N2.2 | Every skill step ends with a "done when" check | Each step in every SKILL.md has one |
-| N2.3 | Accuracy beats brevity: no size cap on SKILL.md; the user reviews drafts (D9) | User has reviewed each drafted skill |
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N2.1 | Every doc is written from its pack template with fixed headings | Two runs produce the same headings in the same order | `⬜` |
+| N2.2 | Every skill step ends with a "done when" check | Each step in every SKILL.md has one | `⬜` |
+| N2.3 | Accuracy beats brevity: no size cap on SKILL.md; the user reviews drafts (D9) | User has reviewed each drafted skill | `⬜` |
 
-### N3: Portability
+### N3: Portability `⬜`
 
-| ID | Requirement | Acceptance criterion |
-|----|-------------|----------------------|
-| N3.1 | No personal names, paths or emails in the pack | `grep` for the author's name and home path finds nothing |
-| N3.2 | No dependency on skills outside the pack | Every skill runs with only this plugin installed |
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N3.1 | No personal names, paths or emails in the pack | `grep` for the author's name and home path finds nothing | `⬜` |
+| N3.2 | No dependency on skills outside the pack | Every skill runs with only this plugin installed | `⬜` |
 
-### N4: Resumability
+### N4: Resumability `⬜`
 
-| ID | Requirement | Acceptance criterion |
-|----|-------------|----------------------|
-| N4.1 | Fresh-window test | In a new window, gather-jumppoint alone lets Claude name the next phase, its open tasks and their R-ids, having read only JUMPPOINT and the files it links |
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N4.1 | Fresh-window test | In a new window, gather-jumppoint alone lets Claude name the next phase, its open tasks and their R-ids, having read only JUMPPOINT and the files it links | `⬜` |
 
-### N5: Traceability
+### N5: Traceability `⬜`
 
-| ID | Requirement | Acceptance criterion |
-|----|-------------|----------------------|
-| N5.1 | IDs link down the chain: R → phase → task → HISTORY | `grep -r R1.2 docs/` finds its row, its phase, its tasks, and its status |
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N5.1 | IDs link down the chain: R → phase → task → HISTORY | `grep -r R1.2 docs/` finds its row, its phase, its tasks, and its status | `⬜` |
 
-### N6: Safety
+### N6: Safety `⬜`
 
-| ID | Requirement | Acceptance criterion |
-|----|-------------|----------------------|
-| N6.1 | Archive writes the HISTORY summary before deleting the phase folder | A failed archive never leaves the folder deleted without a summary |
-| N6.2 | update-jumppoint asks before running | User sees the prompt every time |
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N6.1 | Archive writes the HISTORY summary before deleting the phase folder | A failed archive never leaves the folder deleted without a summary | `⬜` |
+| N6.2 | update-jumppoint asks before running | User sees the prompt every time | `⬜` |
 
 _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security (no services or secrets), Cost (token cost is N1), Compatibility beyond Claude Code (X2).
 

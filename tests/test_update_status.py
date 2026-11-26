@@ -222,5 +222,39 @@ class RollUp(unittest.TestCase):
             self.assertEqual(self.fx.read_bytes("JUMPPOINT.md"), before, (task, status))
 
 
+RETIRED = "| R1.3 | _Retired 2026-01-02: moved to S3._ | check | `⬜` |"
+
+
+class RetiredAndUntaggedRows(unittest.TestCase):
+    """A retired row keeps its last tag frozen and doesn't count in the roll-up; a
+    covered row with no Status cell is named on stderr, not silently skipped."""
+
+    def setUp(self):
+        self.fx = Fixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def test_retired_row_is_frozen_and_left_out_of_the_capability(self):
+        req = self.fx.read("REQUIREMENTS.md").replace(
+            "| R1.2 | two | check | `⬜` |\n", "| R1.2 | two | check | `⬜` |\n" + RETIRED + "\n")
+        self.fx.write("REQUIREMENTS.md", req)
+        self.fx.write(T2, make_task("02", "Two", "R1", "01"))  # bare capability: every live child
+        self.fx.set("01", "verified", "a")
+        self.fx.set("02", "verified", "b")
+        self.assertEqual(self.fx.row_tag("R1.2"), "✅")
+        self.assertIn(RETIRED, self.fx.read("REQUIREMENTS.md"))
+        self.assertEqual(self.fx.heading_tag("R1"), "✅")
+
+    def test_covered_row_without_status_cell_is_reported(self):
+        req = self.fx.read("REQUIREMENTS.md").replace(
+            "## Non-functional\n",
+            "## Non-functional\n\n### N2: Untagged\n\n| ID | Requirement | Acceptance criterion |\n"
+            "|----|-------------|----------------------|\n| N2.1 | old table | check |\n")
+        self.fx.write("REQUIREMENTS.md", req)
+        self.fx.write(T1, make_task("01", "One", "R1.1, N2.1"))
+        r = self.fx.set("01", "verified", "a")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("N2.1 has no Status cell; not rolled up", r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

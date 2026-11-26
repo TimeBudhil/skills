@@ -31,7 +31,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" \
 
 After every move the script recomputes, in the same run:
 
-- **Requirement rows:** each R and N row the task's Covers line names (a bare capability such as `R8` stands for all its children) gets the **minimum** status over every task file that names it, in the order ready < in progress < `🔵` < `✅`. So a row reaches `✅` only when its last covering task does. A row no task names stays as it is. Each touched capability heading is then rolled up from its children by the CONVENTIONS roll-up rule.
+- **Requirement rows:** each R and N row the task's Covers line names (a bare capability such as `R8` stands for all its children) gets the **minimum** status over every task file that names it, in the order ready < in progress < `🔵` < `✅`. So a row reaches `✅` only when its last covering task does. A row no task names stays as it is, and so does a retired row (CONVENTIONS § Status tags). A covered row with no Status cell is named on stderr (`<ID> has no Status cell; not rolled up`): give its table the template's Status column. Each touched capability heading is then rolled up from its children by the CONVENTIONS roll-up rule.
 - **Phase:** the phase's row in the PLAN Phases table and the status in its `phase.md` meta line get the CONVENTIONS roll-up of its tasks, so the phase is `✅` only when every task is `✅`. Then the script prints `phase NN ready to archive`. Archiving is the caller's job (implement-phase, or the user following the CONVENTIONS archive steps).
 
 The script writes only task Status lines, REQUIREMENTS tags, the PLAN Status column and the phase meta line's status. JUMPPOINT has one owner, update-jumppoint (R8.4): leave it for that skill to refresh.
