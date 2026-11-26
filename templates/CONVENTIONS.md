@@ -77,3 +77,17 @@ Every skill that writes docs ends with this step, after its own docs are written
    > Run the update-jumppoint skill on this project's docs/ and reply with exactly one line: the file's line count and the next phase it names, or the error.
 
 4. **Relay.** Show the user the subagent's one-line result as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
+
+## Stale flags
+
+When an ID changes under work already started, the work isn't rewritten; it's flagged. amend writes the flag, through its script, into each started phase doc and each started or claimed task file that references the changed ID.
+
+- **Shape:** one line, after the title (in a phase doc, after its meta line), with a blank line before it:
+
+  ```markdown
+  **Stale:** <IDs> changed, see HISTORY entry "<YYYY-MM-DD>: <what happened> (<IDs>)". Reconcile this doc with it, then delete this line.
+  ```
+
+- **One line per HISTORY entry.** A second amend adds a second line; the same entry never adds two.
+- **Cleared by** the user, or the next implement-phase run, after reconciling the doc with the entry: delete the line. update-status never touches it.
+- A flagged doc's other text, and its phase's PLAN row and section, stay as they were.

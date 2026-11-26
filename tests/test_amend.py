@@ -27,6 +27,12 @@ _Last updated: 2026-01-01_
 | R1.2 | Users reset their password | Reset link arrives | `⬜` |
 | R1.10 | Users sign out | Session ends | `⬜` |
 
+### R2: Beta `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R2.1 | Users export their data | A CSV downloads | `⬜` |
+
 ## Non-functional
 
 ### N1: Speed
@@ -38,6 +44,11 @@ _Last updated: 2026-01-01_
 ## Stretch
 
 - **S1: Dark mode**: a dark theme. _Why stretch:_ cosmetic
+- **S2: Offline mode**: works without a network. _Why stretch:_ needs sync first
+
+## Out-of-Scope
+
+- **X1: Mobile app**: web only.
 
 ## Decisions
 
@@ -242,6 +253,397 @@ class AmendRefusals(unittest.TestCase):
         self.assertIn("R1.1 new: Users sign in with a passkey", r.stdout)
         self.assert_untouched()
 
+
+
+# ---- bucket moves (task 02): new ID in the new bucket, old ID retired --------
+
+class AmendMove(unittest.TestCase):
+    def setUp(self):
+        self.fx = Fixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def move_s2_to_r(self, *extra):
+        return self.fx.run("--move", "S2", "R", "--name", "Offline mode", "--text", "Pages work without a network",
+                           "--new-criterion", "A cached page opens offline", "--why", "Users asked", *extra)
+
+    def test_stretch_to_in_scope_makes_a_new_capability(self):
+        r = self.move_s2_to_r()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        req = self.fx.read("REQUIREMENTS.md")
+        self.assertIn("| R2.1 | Users export their data | A CSV downloads | `⬜` |\n\n"
+                      "### R3: Offline mode `⬜`\n\n"
+                      "| ID | Requirement | Acceptance criterion | Status |\n"
+                      "|----|-------------|----------------------|--------|\n"
+                      "| R3.1 | Pages work without a network | A cached page opens offline | `⬜` |\n\n"
+                      "## Non-functional", req)
+
+    def test_the_stretch_line_is_retired_with_a_pointer(self):
+        self.move_s2_to_r()
+        req = self.fx.read("REQUIREMENTS.md")
+        self.assertIn("\n- **S2: Offline mode**: _Retired 2026-02-02: moved to R3._\n", req)
+        self.assertNotIn("works without a network", req)
+        self.assertIn("\n- **S1: Dark mode**: a dark theme. _Why stretch:_ cosmetic\n", req)
+
+    def test_move_appends_one_history_entry_with_the_old_text(self):
+        r = self.move_s2_to_r()
+        added = self.fx.new_history()
+        self.assertEqual(added.count("\n## "), 1, added)
+        self.assertIn("\n## 2026-02-02: Moved S2 to R3 (S2, R3)\n", added)
+        self.assertIn("- **S2:** moved to R3. Users asked.\n", added)
+        self.assertIn("- **S2 old text:** works without a network. _Why stretch:_ needs sync first\n", added)
+        self.assertIn("- **R3:** new, from S2: Offline mode: Pages work without a network"
+                      " | criterion: A cached page opens offline.\n", added)
+        self.assertEqual(r.stdout.splitlines()[-2:], ["moved S2 to R3 (R3.1)",
+                                                      "history: ## 2026-02-02: Moved S2 to R3 (S2, R3)"])
+
+    def test_next_free_id_counts_ids_only_history_still_has(self):
+        self.fx.write("HISTORY.md", HISTORY + "\n## 2026-01-05: Retired a row\n\n- **R5.2 old text:** gone\n")
+        r = self.move_s2_to_r()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("### R6: Offline mode `⬜`", self.fx.read("REQUIREMENTS.md"))
+
+    def test_stretch_into_an_existing_capability_makes_the_next_child(self):
+        r = self.fx.run("--move", "S2", "R1", "--text", "Pages work without a network",
+                        "--new-criterion", "A cached page opens offline", "--why", "Users asked")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        req = self.fx.read("REQUIREMENTS.md")
+        self.assertIn("| R1.10 | Users sign out | Session ends | `⬜` |\n"
+                      "| R1.11 | Pages work without a network | A cached page opens offline | `⬜` |\n", req)
+        self.assertIn("- **S2: Offline mode**: _Retired 2026-02-02: moved to R1.11._", req)
+
+    def test_a_new_child_rolls_its_capability_tag_up(self):
+        done = REQUIREMENTS.replace("### R1: Alpha `🟡`", "### R1: Alpha `✅`").replace("`⬜` |\n| R1.10", "`✅` |\n| R1.10") \
+            .replace("| Session ends | `⬜` |", "| Session ends | `✅` |")
+        self.fx.write("REQUIREMENTS.md", done)
+        self.fx.run("--move", "S2", "R1", "--text", "Offline", "--new-criterion", "Opens", "--why", "y")
+        self.assertIn("### R1: Alpha `🟡`", self.fx.read("REQUIREMENTS.md"))
+
+    def test_in_scope_child_to_stretch(self):
+        r = self.fx.run("--move", "R1.2", "S", "--name", "Password reset", "--text",
+                        "users reset their password. _Why stretch:_ sign-in first", "--why", "Not needed for launch")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        req = self.fx.read("REQUIREMENTS.md")
+        self.assertIn("| R1.2 | _Retired 2026-02-02: moved to S3._ | Reset link arrives | `⬜` |", req)
+        self.assertIn("- **S2: Offline mode**: works without a network. _Why stretch:_ needs sync first\n"
+                      "- **S3: Password reset**: users reset their password. _Why stretch:_ sign-in first\n", req)
+        self.assertIn("- **R1.2 old text:** Users reset their password | criterion: Reset link arrives\n",
+                      self.fx.new_history())
+
+    def test_out_of_scope_to_stretch(self):
+        r = self.fx.run("--move", "X1", "S", "--name", "Mobile app", "--text", "a phone app. _Why stretch:_ later",
+                        "--why", "Demand")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        req = self.fx.read("REQUIREMENTS.md")
+        self.assertIn("- **X1: Mobile app**: _Retired 2026-02-02: moved to S3._", req)
+        self.assertIn("- **S3: Mobile app**: a phone app. _Why stretch:_ later\n", req)
+
+    def test_into_a_non_functional_area_without_a_status_column(self):
+        r = self.fx.run("--move", "S1", "N1", "--text", "Themes switch fast", "--new-criterion", "Under 100 ms",
+                        "--why", "y")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("| N1.1 | Pages load fast | Under 2 s |\n| N1.2 | Themes switch fast | Under 100 ms |\n",
+                      self.fx.read("REQUIREMENTS.md"))
+
+    def test_dry_run_shows_the_new_id_and_writes_nothing(self):
+        r = self.move_s2_to_r("--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("S2 old: works without a network. _Why stretch:_ needs sync first", r.stdout)
+        self.assertIn("S2 new: _Retired 2026-02-02: moved to R3._", r.stdout)
+        self.assertIn("R3 new: Offline mode: Pages work without a network | criterion: A cached page opens offline",
+                      r.stdout)
+        self.assertEqual(self.fx.read("REQUIREMENTS.md"), REQUIREMENTS)
+        self.assertEqual(self.fx.read("HISTORY.md"), HISTORY)
+
+
+class AmendMoveRefusals(unittest.TestCase):
+    def setUp(self):
+        self.fx = Fixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def refused(self, *args):
+        r = self.fx.run(*args)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertEqual(self.fx.read("REQUIREMENTS.md"), REQUIREMENTS)
+        self.assertEqual(self.fx.read("HISTORY.md"), HISTORY)
+        return r.stderr
+
+    def test_same_bucket(self):
+        self.refused("--move", "S1", "S", "--name", "n", "--text", "t", "--why", "y")
+
+    def test_decisions_and_capability_headings_do_not_move(self):
+        self.refused("--move", "D1", "S", "--name", "n", "--text", "t", "--why", "y")
+        self.refused("--move", "R1", "S", "--name", "n", "--text", "t", "--why", "y")
+
+    def test_unknown_target_capability(self):
+        self.assertIn("R9", self.refused("--move", "S1", "R9", "--text", "t", "--new-criterion", "c", "--why", "y"))
+
+    def test_missing_fields(self):
+        self.refused("--move", "S1", "R", "--text", "t", "--new-criterion", "c", "--why", "y")  # no --name
+        self.refused("--move", "S1", "R1", "--text", "t", "--why", "y")  # no --new-criterion
+        self.refused("--move", "R1.2", "S", "--text", "t", "--why", "y")  # no --name
+
+    def test_no_why(self):
+        self.refused("--move", "S2", "R1", "--text", "t", "--new-criterion", "c")
+
+    def test_retired_item(self):
+        self.fx.write("REQUIREMENTS.md", REQUIREMENTS)
+        self.fx.run("--move", "S2", "R1", "--text", "t", "--new-criterion", "c", "--why", "y")
+        r = self.fx.run("--move", "S2", "R1", "--text", "t", "--new-criterion", "c", "--why", "y")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("retired", r.stderr)
+
+    def test_move_and_change_in_one_run(self):
+        self.refused("--move", "S2", "R1", "--text", "t", "--new-criterion", "c",
+                     "--change", "D1", "x", "--why", "y")
+
+
+# ---- propagation (task 02): references across PLAN and phase folders --------
+
+PROPAGATE = os.path.join(ROOT, "skills", "amend", "scripts", "propagate.py")
+UPDATE_STATUS = os.path.join(ROOT, "skills", "update-status", "scripts", "update_status.py")
+
+PLAN = """# Fixture: Plan
+
+_Last updated: 2026-01-01_
+
+## Phases
+
+| # | Phase | R-ids | N-ids checked here | Blocked by | Status |
+|---|---|---|---|---|---|
+| 01 | Alpha | R1 | N1.1 | none | `🟡` |
+| 02 | Beta | R2 | none | 01 | `⬜` |
+
+**Parallel:** none.
+
+## 01: Alpha
+
+- **Closes:** R1 (sign-in, reset, sign-out)
+- **Why here:** first.
+- **Done when:** a user signs in.
+- **Phase doc:** [phases/01-alpha/phase.md](phases/01-alpha/phase.md)
+
+## 02: Beta
+
+- **Closes:** R2.1 (export)
+- **Why here:** needs accounts.
+- **Done when:** a CSV downloads.
+- **Phase doc:** [phases/02-beta/phase.md](phases/02-beta/phase.md)
+
+## Not planned
+
+S1 and S2 wait for a later phase.
+"""
+
+
+def phase_doc(nn, name, closes, tag, story):
+    return (f"# Phase {nn}: {name}\n\n_Written 2026-01-01 · closes {closes} · checks none · "
+            f"decisions D1 · blocked by: none · status `{tag}`_\n\n## Problem Statement\n\n{story}\n")
+
+
+def task_doc(nn, title, covers, status):
+    return (f"# {nn}: {title}\n\n**What to build:** {title}.\n\n**Blocked by:** None (can start immediately)\n\n"
+            f"**Covers:** {covers}\n\n**Status:** {status}\n\n- [ ] it works\n")
+
+
+PHASE_FILES = {
+    "phases/01-alpha/phase.md": phase_doc("01", "Alpha", "R1", "🟡", "Users sign in with email (R1.1)."),
+    "phases/01-alpha/tasks/01-sign-in.md": task_doc(
+        "01", "Sign in", "R1.1", "`🟡` in progress (branch `phase/01-alpha-t01`)"),
+    "phases/01-alpha/tasks/02-reset.md": task_doc("02", "Reset", "R1.2", "`⬜` ready"),
+    "phases/01-alpha/tasks/03-sign-out.md": task_doc("03", "Sign out", "R1.10", "`⬜` ready"),
+    "phases/02-beta/phase.md": phase_doc("02", "Beta", "R2", "⬜", "Users export data (R2.1); signed in per R1.1."),
+    "phases/02-beta/tasks/01-export.md": task_doc("01", "Export", "R2.1 (uses R1.1 sign-in)", "`⬜` ready"),
+}
+
+HEADING = "## 2026-02-02: Amended R1.1 (R1.1)"
+
+
+class DocsFixture(Fixture):
+    """REQUIREMENTS and HISTORY plus a PLAN with one started phase (01) and one
+    unstarted phase (02), each with a phase doc and tasks."""
+
+    def __init__(self):
+        super().__init__()
+        self.write("PLAN.md", PLAN)
+        self.write("HISTORY.md", HISTORY + f"\n{HEADING}\n\n- **R1.1:** now: x. y.\n")
+        for rel, text in PHASE_FILES.items():
+            os.makedirs(os.path.dirname(os.path.join(self.docs, rel)), exist_ok=True)
+            self.write(rel, text)
+
+    def propagate(self, *args):
+        return subprocess.run([sys.executable, PROPAGATE, "--docs", self.docs, *args],
+                              capture_output=True, text=True)
+
+
+class PropagateList(unittest.TestCase):
+    """Without --flag, propagate lists the blast radius and writes nothing."""
+
+    def setUp(self):
+        self.fx = DocsFixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def test_lists_unstarted_to_update_and_started_to_flag(self):
+        r = self.fx.propagate("--ids", "R1.1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = r.stdout.splitlines()
+        self.assertIn("stale phase 01 (started): phases/01-alpha/phase.md", out)
+        self.assertIn("stale task 01/01 (claimed): phases/01-alpha/tasks/01-sign-in.md", out)
+        self.assertIn("update phase 02 (unstarted): phases/02-beta/phase.md", out)
+        self.assertIn("update task 02/01 (unstarted): phases/02-beta/tasks/01-export.md", out)
+
+    def test_an_unrelated_task_is_not_listed(self):
+        out = self.fx.propagate("--ids", "R1.1").stdout
+        self.assertNotIn("02-reset", out)
+        self.assertNotIn("03-sign-out", out, "R1.1 must not match R1.10")
+
+    def test_an_id_inside_a_range_is_a_reference(self):
+        self.fx.write("phases/02-beta/phase.md", phase_doc("02", "Beta", "R2", "⬜", "Uses D1–D3 and D5-D7."))
+        self.fx.write("phases/02-beta/tasks/01-export.md", task_doc("01", "Export", "R2.1", "`⬜` ready"))
+        self.assertIn("update phase 02 (unstarted): phases/02-beta/phase.md",
+                      self.fx.propagate("--ids", "D2").stdout.splitlines())
+        self.assertIn("update phase 02 (unstarted): phases/02-beta/phase.md",
+                      self.fx.propagate("--ids", "D6").stdout.splitlines())
+        self.assertNotIn("update phase 02", self.fx.propagate("--ids", "D4").stdout)
+
+    def test_writes_nothing_without_flag(self):
+        self.fx.propagate("--ids", "R1.1")
+        for rel, text in PHASE_FILES.items():
+            self.assertEqual(self.fx.read(rel), text)
+        self.assertEqual(self.fx.read("PLAN.md"), PLAN)
+
+
+class PropagateFlag(unittest.TestCase):
+    def setUp(self):
+        self.fx = DocsFixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def flag(self, *ids):
+        return self.fx.propagate("--ids", ",".join(ids or ("R1.1",)), "--history", HEADING, "--flag")
+
+    def test_started_phase_doc_gets_a_flag_line_at_the_top(self):
+        r = self.flag()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = self.fx.read("phases/01-alpha/phase.md").splitlines()
+        self.assertEqual(lines[0], "# Phase 01: Alpha")
+        self.assertTrue(lines[2].startswith("_Written "), "meta line stays the line under the title")
+        self.assertEqual(lines[4], '**Stale:** R1.1 changed, see HISTORY entry "2026-02-02: Amended R1.1 (R1.1)". '
+                                   "Reconcile this doc with it, then delete this line.")
+        self.assertIn("flagged phase 01 (started): phases/01-alpha/phase.md", r.stdout.splitlines())
+
+    def test_claimed_task_gets_a_flag_under_its_title(self):
+        self.flag()
+        lines = self.fx.read("phases/01-alpha/tasks/01-sign-in.md").splitlines()
+        self.assertEqual(lines[0], "# 01: Sign in")
+        self.assertTrue(lines[2].startswith("**Stale:** R1.1 changed"), lines[2])
+        self.assertEqual(lines[3], "")
+
+    def test_unstarted_docs_are_not_flagged(self):
+        self.flag()
+        self.assertEqual(self.fx.read("phases/02-beta/phase.md"), PHASE_FILES["phases/02-beta/phase.md"])
+        self.assertEqual(self.fx.read("phases/02-beta/tasks/01-export.md"),
+                         PHASE_FILES["phases/02-beta/tasks/01-export.md"])
+        self.assertEqual(self.fx.read("phases/01-alpha/tasks/02-reset.md"),
+                         PHASE_FILES["phases/01-alpha/tasks/02-reset.md"])
+
+    def test_started_docs_are_otherwise_unchanged(self):
+        self.flag()
+        text = self.fx.read("phases/01-alpha/tasks/01-sign-in.md")
+        flag = [l for l in text.splitlines() if l.startswith("**Stale:**")][0]
+        self.assertEqual(text.replace(flag + "\n\n", ""), PHASE_FILES["phases/01-alpha/tasks/01-sign-in.md"])
+
+    def test_flagging_twice_for_one_entry_adds_one_line(self):
+        self.flag()
+        r = self.flag()
+        self.assertIn("already flagged phase 01 (started): phases/01-alpha/phase.md", r.stdout.splitlines())
+        self.assertEqual(self.fx.read("phases/01-alpha/phase.md").count("**Stale:**"), 1)
+
+    def test_flag_needs_the_history_heading(self):
+        r = self.fx.propagate("--ids", "R1.1", "--flag")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("history", r.stderr.lower())
+
+    def test_flag_refuses_a_heading_history_does_not_have(self):
+        r = self.fx.propagate("--ids", "R1.1", "--history", "## 2026-02-03: Amended R1.1 (R1.1)", "--flag")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("HISTORY", r.stderr)
+        self.assertEqual(self.fx.read("phases/01-alpha/phase.md"), PHASE_FILES["phases/01-alpha/phase.md"])
+
+    def test_update_status_keeps_the_flag(self):
+        self.flag()
+        r = subprocess.run([sys.executable, UPDATE_STATUS, "--docs", self.fx.docs, "--phase", "01",
+                            "--task", "01", "--status", "built"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("**Stale:** R1.1 changed", self.fx.read("phases/01-alpha/tasks/01-sign-in.md"))
+        self.assertIn("**Stale:** R1.1 changed", self.fx.read("phases/01-alpha/phase.md"))
+
+
+class PropagateCoverage(unittest.TestCase):
+    """to-plan's rule: every In-Scope R-id in exactly one phase (R4.1)."""
+
+    def setUp(self):
+        self.fx = DocsFixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def coverage(self):
+        r = self.fx.propagate("--ids", "R1.1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return [l for l in r.stdout.splitlines() if l.startswith("coverage:")]
+
+    def test_fixture_is_covered(self):
+        self.assertEqual(self.coverage(), ["coverage: ok"])
+
+    def test_a_new_capability_in_no_phase_is_reported(self):
+        self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace(
+            "## Non-functional", "### R3: Gamma `⬜`\n\n| ID | Requirement | Acceptance criterion | Status |\n"
+            "|----|-------------|----------------------|--------|\n| R3.1 | x | y | `⬜` |\n\n## Non-functional"))
+        self.assertEqual(self.coverage(), ["coverage: R3 in no phase"])
+
+    def test_an_r_id_in_two_phases_is_reported(self):
+        self.fx.write("PLAN.md", PLAN.replace("| 02 | Beta | R2 |", "| 02 | Beta | R2, R1.2 |"))
+        self.assertEqual(self.coverage(), ["coverage: R1 in phases 01, 02"])
+
+    def test_a_capability_split_by_children_is_covered_when_every_child_is(self):
+        self.fx.write("PLAN.md", PLAN.replace("| 01 | Alpha | R1 |", "| 01 | Alpha | R1.1, R1.2 |")
+                      .replace("| 02 | Beta | R2 |", "| 02 | Beta | R2, R1.10 |"))
+        self.assertEqual(self.coverage(), ["coverage: ok"])
+        self.fx.write("PLAN.md", PLAN.replace("| 01 | Alpha | R1 |", "| 01 | Alpha | R1.1, R1.2 |"))
+        self.assertEqual(self.coverage(), ["coverage: R1.10 in no phase"])
+
+    def test_a_retired_child_left_in_an_unstarted_phase_is_reported(self):
+        self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace(
+            "| R2.1 | Users export their data | A CSV downloads | `⬜` |",
+            "| R2.1 | _Retired 2026-02-02: moved to S3._ | A CSV downloads | `⬜` |\n"
+            "| R2.2 | Users import data | It loads | `⬜` |"))
+        self.fx.write("PLAN.md", PLAN.replace("| 02 | Beta | R2 |", "| 02 | Beta | R2.1, R2.2 |"))
+        self.assertEqual(self.coverage(), ["coverage: retired R2.1 still in unstarted phase 02"])
+
+
+class MoveThenPropagate(unittest.TestCase):
+    """A Stretch-to-In-Scope move adds an R-id, so coverage asks for a phase."""
+
+    def setUp(self):
+        self.fx = DocsFixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def test_new_r_id_needs_a_phase_and_the_not_planned_line_needs_an_update(self):
+        r = self.fx.run("--move", "S2", "R", "--name", "Offline mode", "--text", "Pages work offline",
+                        "--new-criterion", "A cached page opens", "--why", "Users asked")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = self.fx.propagate("--ids", "S2,R3").stdout.splitlines()
+        self.assertIn("update PLAN Not planned", out)
+        self.assertIn("coverage: R3 in no phase", out)
+        self.fx.write("PLAN.md", PLAN.replace("| 02 | Beta | R2 |", "| 02 | Beta | R2, R3 |"))
+        self.assertIn("coverage: ok", self.fx.propagate("--ids", "S2,R3").stdout.splitlines())
+
+    def test_retiring_an_r_child_asks_for_it_to_leave_unstarted_phases(self):
+        self.fx.write("PLAN.md", PLAN.replace("| 01 | Alpha | R1 |", "| 01 | Alpha | R1.1, R1.2, R1.10 |"))
+        r = self.fx.run("--move", "R1.2", "S", "--name", "Reset", "--text", "reset. _Why stretch:_ later",
+                        "--why", "Later")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = self.fx.propagate("--ids", "R1.2,S3").stdout.splitlines()
+        # phase 01 is started, so it is frozen: flagged, not edited, and not a coverage problem
+        self.assertIn("stale phase 01 (started): phases/01-alpha/phase.md", out)
+        self.assertIn("coverage: ok", out)
 
 if __name__ == "__main__":
     unittest.main()
