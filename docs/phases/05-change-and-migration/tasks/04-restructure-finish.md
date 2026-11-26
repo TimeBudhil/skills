@@ -6,7 +6,7 @@
 
 **Covers:** R12.2, R12.4
 
-**Status:** `🟡` in progress (branch `phase/05-change-and-migration-t04`)
+**Status:** `✅` verified (branch `phase/05-change-and-migration`)
 
 - [x] A fixture decisions table becomes D-ids, with the reasoning in HISTORY
 - [x] The CLAUDE.md line appears exactly once after two runs
