@@ -135,7 +135,7 @@ Done when `grep -c 'docs/JUMPPOINT.md' CLAUDE.md` prints 1.
 
 ### 8. Follow up with grill-requirements
 
-Ask this on every run, first run or re-run: "Run grill-requirements now, in gap-fill or full mode?" (with `AskUserQuestion` if it's available: "Gap-fill (Recommended)" first, then "Full"; else as text naming both modes). Never skip the question, even when the user said earlier which mode they want: ask it here, after the CLAUDE.md line, and take the answer.
+Ask this on every run, first run or re-run: "Run grill-requirements now, in gap-fill or full mode?" (with `AskUserQuestion` if it's available: "Gap-fill (Recommended)" first, then "Full"; else as text naming both modes). Never skip the question, even when the user said earlier which mode they want: ask it here, after the CLAUDE.md line, in its own words naming both modes, and only then take the answer (an earlier one included).
 
 - **Gap-fill:** grill-requirements' update mode as it stands: it asks only about gaps, changes and untestable items in the migrated docs.
 - **Full:** every step of the interview, even those the migrated docs seem to settle, to confirm each row with the user.

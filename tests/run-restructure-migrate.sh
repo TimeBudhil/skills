@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs restructure headless twice on the migrate fixture (phase 05 task 04), only this plugin loaded:
 # a first run, then a re-run on the restructured result. Checks the docs each run left and its transcript.
-# Usage: bash tests/run-restructure-migrate.sh <plugin-root> <fixture-dir>
+# Usage: bash tests/run-restructure-migrate.sh <plugin-root> <fixture-dir>   (RUNS=1 stops after the first run)
 # Leaves <fixture-dir>.before, <fixture-dir>.after-first, <fixture-dir>.run1.log and .run2.log (stream-json).
 W=$1; F=$2
 rm -rf "$F" "$F.before" "$F.after-first"
@@ -21,6 +21,7 @@ echo "== run 1"; run "$F.run1.log"
 "${CHECK[@]}" --log "$F.run1.log"; r1=$?
 (cd "$F" && git add -A && git -c user.name=fixture -c user.email=fixture@example.invalid commit -qm "restructured")
 cp -R "$F" "$F.after-first"
+[ "${RUNS:-2}" = 1 ] && { echo "run1 check=$r1"; exit $r1; }
 echo "== run 2 (re-run)"; run "$F.run2.log"
 "${CHECK[@]}" --log "$F.run2.log" --unchanged-since "$F.after-first"; r2=$?
 echo "run1 check=$r1 run2 check=$r2"
