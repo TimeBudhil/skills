@@ -173,7 +173,7 @@ def check_mapping(before, after, sources):
         kind, target, i = got[0]
         if kind == "Placed":
             for t in target.split("; "):
-                doc = t.split(" § ")[0].strip()
+                doc = re.sub(r"^docs/", "", t.split(" § ")[0].strip())
                 if not os.path.exists(os.path.join(after, "docs", doc)):
                     fail(f"{key} placed in {doc}, which doesn't exist")
         else:

@@ -93,7 +93,7 @@ Under it, one line per section, in the script's order, in exactly one of these t
   > <the section's text, line for line, without its heading>
 ```
 
-A section with two targets lists both after the arrow, separated by `; `.
+A section with two targets lists both after the arrow, separated by `; `. A target is its path under `docs/`, without the `docs/` prefix (`REQUIREMENTS.md § In-Scope`, `phases/01-search/phase.md § Solution`).
 
 After the mapping lines, in the same entry: one line per D-id made from a decisions table, in the conventions' entry shape, the source's own why and alternatives (its words, not a rewrite), then one line per renumbered ID:
 
@@ -135,7 +135,7 @@ Done when `grep -c 'docs/JUMPPOINT.md' CLAUDE.md` prints 1.
 
 ### 8. Follow up with grill-requirements
 
-Ask this on every run, first run or re-run: "Run grill-requirements now, in gap-fill or full mode?" (with `AskUserQuestion` if it's available: "Gap-fill (Recommended)" first, then "Full").
+Ask this on every run, first run or re-run: "Run grill-requirements now, in gap-fill or full mode?" (with `AskUserQuestion` if it's available: "Gap-fill (Recommended)" first, then "Full"; else as text naming both modes). Never skip the question, even when the user said earlier which mode they want: ask it here, after the CLAUDE.md line, and take the answer.
 
 - **Gap-fill:** grill-requirements' update mode as it stands: it asks only about gaps, changes and untestable items in the migrated docs.
 - **Full:** every step of the interview, even those the migrated docs seem to settle, to confirm each row with the user.

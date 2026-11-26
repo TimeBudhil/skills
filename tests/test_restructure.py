@@ -688,6 +688,12 @@ class MigrateCheckTest(unittest.TestCase):
                   "  > Find cards by typing a reading in kana.\n")
         self.assertFails("active spec specs/search.md")
 
+    def test_a_target_written_with_its_docs_prefix_counts(self):
+        self.hist("→ phases/01-search-by-reading/phase.md § Problem Statement",
+                  "→ docs/phases/01-search-by-reading/phase.md § Problem Statement")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
     def test_fails_when_the_active_spec_phase_is_not_in_plan(self):
         edit(os.path.join(self.proj, "docs", "PLAN.md"), "| 01 | Search by reading |", "| 02 | Search by reading |")
         self.assertFails("phase 01")
@@ -829,6 +835,7 @@ class SkillFinishTest(unittest.TestCase):
         self.assertIn("gap-fill", body)
         self.assertRegex(body, r"(?i)\bfull\b")
         self.assertRegex(body, r"(?i)every run")
+        self.assertRegex(body, r"(?i)never skip the question")
 
 
 if __name__ == "__main__":
