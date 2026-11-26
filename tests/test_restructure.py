@@ -21,6 +21,9 @@ INVENTORY = os.path.join(ROOT, "skills", "restructure", "scripts", "inventory.py
 CHECK = os.path.join(ROOT, "tests", "check-restructure.py")
 SKILL = os.path.join(ROOT, "skills", "restructure", "SKILL.md")
 TEMPLATES = os.path.join(ROOT, "templates")
+POINTER = os.path.join(ROOT, "skills", "restructure", "scripts", "jumppoint_line.py")
+# Known-good: the one line R12.4 and D15 ask for.
+LINE = "Read `docs/JUMPPOINT.md` first: it says which docs to read and what to do next."
 
 # Known-good: the fixture's source sections, written out by hand from make-restructure-fixture.sh.
 FIXTURE_SECTIONS = [
@@ -199,6 +202,7 @@ def restructure_by_hand(proj):
                        ("PLAN.md", PLAN), ("HISTORY.md", HISTORY)):
         with open(os.path.join(proj, "docs", name), "w", encoding="utf-8") as f:
             f.write(text)
+    run(sys.executable, POINTER, proj)  # task 04: a correct run adds the CLAUDE.md line
 
 
 def edit(path, old, new):
@@ -304,7 +308,7 @@ class SkillTest(unittest.TestCase):
     def test_points_to_each_template_it_writes_and_copies_no_heading(self):
         for doc in ("REQUIREMENTS", "PLAN", "GLOSSARY", "HISTORY", "CONVENTIONS"):
             self.assertIn(f"${{CLAUDE_PLUGIN_ROOT}}/templates/{doc}.md", self.text)
-        for doc in ("REQUIREMENTS.md", "PLAN.md", "GLOSSARY.md", "HISTORY.md", "JUMPPOINT.md"):
+        for doc in ("REQUIREMENTS.md", "PLAN.md", "GLOSSARY.md", "HISTORY.md", "JUMPPOINT.md", "PHASE.md"):
             with open(os.path.join(TEMPLATES, doc), encoding="utf-8") as f:
                 sk = re.search(r"```markdown\n(.*?)\n```", f.read(), re.S).group(1)
             for h in re.findall(r"^## [^<\n]+$", sk, re.M):
@@ -332,6 +336,506 @@ class SkillTest(unittest.TestCase):
             manifest = json.load(f)
         if "skills" in manifest:
             self.assertIn("./skills/restructure", manifest["skills"])
+
+
+class LayoutTest(unittest.TestCase):
+    """inventory.py --layout: whether the project is already in the standard set (a re-run)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.proj = make_fixture(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def layout(self):
+        r = run(sys.executable, INVENTORY, "--layout", self.proj)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout.splitlines()
+
+    def test_ad_hoc_docs_are_not_standard_and_name_what_is_outside(self):
+        out = self.layout()
+        self.assertEqual(out[0], "not standard")
+        self.assertIn("outside: notes/requirements.md", out)
+        self.assertIn("missing: docs/REQUIREMENTS.md", out)
+
+    def test_a_restructured_project_is_standard(self):
+        restructure_by_hand(self.proj)
+        self.assertEqual(self.layout(), ["standard"])
+
+    def test_phase_folders_count_as_standard(self):
+        restructure_by_hand(self.proj)
+        os.makedirs(os.path.join(self.proj, "docs", "phases", "01-basics", "tasks"))
+        for p in ("phase.md", "tasks/01-add.md"):
+            with open(os.path.join(self.proj, "docs", "phases", "01-basics", p), "w") as f:
+                f.write("# x\n\n## A\n\ntext\n")
+        self.assertEqual(self.layout(), ["standard"])
+
+    def test_one_stray_source_makes_it_not_standard(self):
+        restructure_by_hand(self.proj)
+        with open(os.path.join(self.proj, "docs", "ideas.md"), "w") as f:
+            f.write("# Ideas\n\nMaybe tags.\n")
+        self.assertEqual(self.layout(), ["not standard", "outside: docs/ideas.md"])
+
+
+class PointerLineTest(unittest.TestCase):
+    """jumppoint_line.py: CLAUDE.md gets the JUMPPOINT line once (R12.4, D15)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.proj = make_fixture(self.tmp)
+        self.claude = os.path.join(self.proj, "CLAUDE.md")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def add(self):
+        r = run(sys.executable, POINTER, self.proj)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout.strip()
+
+    def text(self):
+        with open(self.claude, encoding="utf-8") as f:
+            return f.read()
+
+    def test_adds_the_line_under_the_title_and_keeps_the_rest(self):
+        self.assertEqual(self.add(), "added")
+        self.assertEqual(self.text(), "# Tasklet\n\n" + LINE + "\n\n"
+                         "Python 3, no dependencies. Run the tests with `python3 -m unittest`.\n")
+
+    def test_a_second_run_adds_nothing(self):
+        self.add()
+        once = self.text()
+        self.assertEqual(self.add(), "already there")
+        self.assertEqual(self.text(), once)
+        self.assertEqual(self.text().count("docs/JUMPPOINT.md"), 1)
+
+    def test_an_existing_pointer_in_other_words_counts(self):
+        with open(self.claude, "a") as f:
+            f.write("\nStart from docs/JUMPPOINT.md.\n")
+        before = self.text()
+        self.assertEqual(self.add(), "already there")
+        self.assertEqual(self.text(), before)
+
+    def test_creates_claude_md_when_there_is_none(self):
+        os.remove(self.claude)
+        self.assertEqual(self.add(), "created")
+        self.assertEqual(self.text(), LINE + "\n")
+
+    def test_a_file_without_a_title_gets_the_line_first(self):
+        with open(self.claude, "w") as f:
+            f.write("Use tabs.\n")
+        self.add()
+        self.assertEqual(self.text(), LINE + "\n\nUse tabs.\n")
+
+
+# phase 05 task 04: decisions table, glossary, ID map, specs, CLAUDE.md line, mode question.
+MIGRATE_MAKE = os.path.join(ROOT, "tests", "make-restructure-migrate-fixture.sh")
+MIGRATE_SOURCES = ["CONTEXT.md", "PLAN.md", "specs/import.md", "specs/search.md"]
+
+# A correct restructure of the migrate fixture, written by hand.
+M_REQUIREMENTS = """# Kanji Cards: Requirements
+
+_Last updated: 2026-11-25_
+
+## Summary
+
+**Problem:** Flashcards for kanji, from the terminal.
+**Users:** Kanji learners.
+**Success looks like:** None stated
+**Constraints:** None stated
+
+**Status tags:** `⬜` new · `🟡` partial · `🔵` built, not verified · `✅` verified.
+
+## In-Scope
+
+### R1: Search cards by reading `🟡`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R1.1 | Exact match on a reading | _None stated._ | `🔵` |
+| R1.2 | Prefix match while typing | _None stated._ | `⬜` |
+
+### R2: Import decks from CSV `🔵`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R2.1 | Import a deck from a CSV file | _None stated._ | `🔵` |
+
+## Stretch
+
+_None._
+
+## Out-of-Scope
+
+_None._
+
+## Non-functional
+
+_None._
+
+## Decisions
+
+- **D1:** Store cards in SQLite.
+- **D2:** Readings are typed in kana only.
+- **D3:** CSV is the only import format.
+- **D4:** Sort search results by frequency.
+
+## Open Questions
+
+_None open._
+"""
+
+M_GLOSSARY = """# Kanji Cards: Glossary
+
+_Last updated: 2026-11-25_
+
+## Terms
+
+| Term | Meaning | Avoid |
+|---|---|---|
+| Card | One kanji with its readings and meanings | |
+| Deck | A named set of cards | |
+| Reading | How a kanji is pronounced, written in kana | |
+"""
+
+M_PLAN = """# Kanji Cards: Plan
+
+Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text here; tasks live in `phases/NN-slug/tasks/`.
+
+_Last updated: 2026-11-25_
+
+## Phases
+
+| # | Phase | R-ids | N-ids checked here | Blocked by | Status |
+|---|---|---|---|---|---|
+| 01 | Search by reading | R1 | none | none | `🟡` |
+
+**Parallel:** none.
+
+## 01: Search by reading
+
+- **Closes:** R1
+- **Why here:** the spec in progress
+- **Done when:** prefix match works while typing
+- **Phase doc:** [phases/01-search-by-reading/phase.md](phases/01-search-by-reading/phase.md)
+
+## Not planned
+
+_None._
+"""
+
+M_PHASE = """# Phase 01: Search by reading
+
+_Written 2026-11-25 · closes R1 · checks none · decisions D2, D4 · blocked by: none · status `🟡`_
+
+## Problem Statement
+
+Find cards by typing a reading in kana.
+
+## Solution
+
+Exact match on a reading, then prefix match while typing.
+
+## User Stories
+
+1. As a learner, I want to find a card by its reading, so that I can review it (R1.1, R1.2).
+
+## Implementation Decisions
+
+_None._
+
+## Testing Decisions
+
+_None._
+
+## Out of Scope
+
+_None._
+
+## Further Notes
+
+_None._
+"""
+
+M_HISTORY = """# Kanji Cards: History
+
+Append-only, newest at bottom. Not read by default; grep by ID.
+
+## 2026-11-25: Restructured existing docs into the standard set (R1, R2, D1, D2, D3, D4)
+
+- **Placed:** `CONTEXT.md` § Glossary → GLOSSARY.md § Terms
+- **Archived:** `CONTEXT.md` § Architecture → HISTORY.md, text below
+  > A Node CLI over one SQLite file. No server.
+- **Placed:** `PLAN.md` § Roadmap → REQUIREMENTS.md § In-Scope
+- **Placed:** `PLAN.md` § Decisions → REQUIREMENTS.md § Decisions; HISTORY.md § this entry
+- **Archived:** `specs/import.md` § (intro) → HISTORY.md, text below
+  > **Status:** done
+- **Archived:** `specs/import.md` § Goal → HISTORY.md, text below
+  > Import a deck from a CSV file.
+- **Archived:** `specs/import.md` § Acceptance → HISTORY.md, text below
+  > - [x] One card per row
+  > - [x] The deck is named after the file
+- **Placed:** `specs/search.md` § (intro) → phases/01-search-by-reading/phase.md § meta line
+- **Placed:** `specs/search.md` § Goal → phases/01-search-by-reading/phase.md § Problem Statement
+- **Placed:** `specs/search.md` § Acceptance → phases/01-search-by-reading/phase.md § Solution; REQUIREMENTS.md § In-Scope
+- **D1:** Store cards in SQLite. One file, no server to run. Rejected: Postgres, JSON files.
+- **D2:** Readings are typed in kana only. Romaji input is ambiguous. Rejected: Accept romaji.
+- **D3:** CSV is the only import format. Every deck tool exports it. Rejected: Anki .apkg files.
+- **D4:** Sort search results by frequency. Learners want common words first. Rejected: Alphabetical order.
+- **ID map:** `D2b` → D4
+"""
+
+M_CLAUDE = "# Kanji Cards\n\n" + LINE + "\n\nNode 20, no framework. Run the tests with `npm test`.\n"
+
+
+def migrate_by_hand(proj):
+    for s in MIGRATE_SOURCES:
+        os.remove(os.path.join(proj, s))
+    os.rmdir(os.path.join(proj, "specs"))
+    os.makedirs(os.path.join(proj, "docs", "phases", "01-search-by-reading"))
+    for name, text in (("REQUIREMENTS.md", M_REQUIREMENTS), ("GLOSSARY.md", M_GLOSSARY), ("PLAN.md", M_PLAN),
+                       ("HISTORY.md", M_HISTORY), ("phases/01-search-by-reading/phase.md", M_PHASE)):
+        with open(os.path.join(proj, "docs", name), "w", encoding="utf-8") as f:
+            f.write(text)
+    with open(os.path.join(proj, "CLAUDE.md"), "w", encoding="utf-8") as f:
+        f.write(M_CLAUDE)
+
+
+class MigrateCheckTest(unittest.TestCase):
+    """check-restructure.py on the migrate fixture: decisions, glossary, ID map, specs, CLAUDE.md."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.proj = os.path.join(self.tmp, "proj")
+        r = run("bash", MIGRATE_MAKE, self.proj)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.before = os.path.join(self.tmp, "before")
+        shutil.copytree(self.proj, self.before)
+        migrate_by_hand(self.proj)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def check(self, *extra):
+        return run(sys.executable, CHECK, self.before, self.proj, "--templates", TEMPLATES,
+                   "--active-spec", "specs/search.md", "--done-spec", "specs/import.md", *extra)
+
+    def assertFails(self, why, *extra):
+        r = self.check(*extra)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn(why, r.stdout)
+
+    def hist(self, old, new):
+        edit(os.path.join(self.proj, "docs", "HISTORY.md"), old, new)
+
+    def req(self, old, new):
+        edit(os.path.join(self.proj, "docs", "REQUIREMENTS.md"), old, new)
+
+    def test_the_fixture_has_the_sections_the_task_names(self):
+        r = run(sys.executable, INVENTORY, self.before)
+        got = [re.sub(r":\d+ § ", " § ", l) for l in r.stdout.splitlines()]
+        self.assertEqual(got, [
+            "CONTEXT.md § Glossary", "CONTEXT.md § Architecture",
+            "PLAN.md § Roadmap", "PLAN.md § Decisions",
+            "specs/import.md § (intro)", "specs/import.md § Goal", "specs/import.md § Acceptance",
+            "specs/search.md § (intro)", "specs/search.md § Goal", "specs/search.md § Acceptance"])
+
+    def test_passes_on_a_correct_restructure(self):
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("PASS: 4 decision rows are one-line D-ids with their why in HISTORY", r.stdout)
+        self.assertIn("PASS: CLAUDE.md has the JUMPPOINT line exactly once", r.stdout)
+
+    def test_fails_when_a_decision_row_has_no_d_id(self):
+        self.req("- **D3:** CSV is the only import format.\n", "")
+        self.assertFails("D3")
+
+    def test_fails_when_a_decision_keeps_its_table_in_requirements(self):
+        self.req("## Decisions\n\n", "## Decisions\n\n| ID | Decision |\n|---|---|\n| D9 | x |\n\n")
+        self.assertFails("Decisions holds a table")
+
+    def test_fails_when_a_d_id_has_no_why_in_history(self):
+        self.hist("- **D2:** Readings are typed in kana only. Romaji input is ambiguous. Rejected: Accept romaji.\n", "")
+        self.assertFails("D2 has no line in HISTORY")
+
+    def test_fails_when_the_why_is_not_carried_over(self):
+        self.hist("Romaji input is ambiguous. ", "")
+        self.assertFails("D2's why")
+
+    def test_fails_when_an_id_that_does_not_fit_has_no_map_line(self):
+        self.hist("- **ID map:** `D2b` → D4\n", "")
+        self.assertFails("D2b")
+
+    def test_fails_when_an_id_that_fits_is_renumbered(self):
+        self.req("- **D1:** Store", "- **D5:** Store")
+        self.hist("- **D1:** Store", "- **D5:** Store")
+        self.hist("- **ID map:** `D2b` → D4\n", "- **ID map:** `D2b` → D4\n- **ID map:** `D1` → D5\n")
+        self.assertFails("D1 fits the scheme but")
+
+    def test_fails_when_a_glossary_term_is_dropped(self):
+        edit(os.path.join(self.proj, "docs", "GLOSSARY.md"), "| Deck | A named set of cards | |\n", "")
+        self.assertFails("Deck")
+
+    def test_fails_when_context_md_is_left_in_docs(self):
+        with open(os.path.join(self.proj, "docs", "CONTEXT.md"), "w") as f:
+            f.write("# Context\n")
+        self.assertFails("docs/CONTEXT.md")
+
+    def test_fails_when_the_active_spec_is_archived(self):
+        self.hist("- **Placed:** `specs/search.md` § Goal → phases/01-search-by-reading/phase.md § Problem Statement\n",
+                  "- **Archived:** `specs/search.md` § Goal → HISTORY.md, text below\n"
+                  "  > Find cards by typing a reading in kana.\n")
+        self.assertFails("active spec specs/search.md")
+
+    def test_a_target_written_with_its_docs_prefix_counts(self):
+        self.hist("→ phases/01-search-by-reading/phase.md § Problem Statement",
+                  "→ docs/phases/01-search-by-reading/phase.md § Problem Statement")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_fails_when_the_active_spec_phase_is_not_in_plan(self):
+        edit(os.path.join(self.proj, "docs", "PLAN.md"), "| 01 | Search by reading |", "| 02 | Search by reading |")
+        self.assertFails("phase 01")
+
+    def test_fails_when_the_done_spec_becomes_a_phase(self):
+        self.hist("- **Archived:** `specs/import.md` § Goal → HISTORY.md, text below\n"
+                  "  > Import a deck from a CSV file.\n",
+                  "- **Placed:** `specs/import.md` § Goal → phases/01-search-by-reading/phase.md § Solution\n")
+        self.assertFails("done spec specs/import.md")
+
+    def test_fails_when_phase_doc_headings_differ_from_the_template(self):
+        edit(os.path.join(self.proj, "docs", "phases", "01-search-by-reading", "phase.md"), "## Further Notes\n\n_None._\n", "")
+        self.assertFails("phase.md headings")
+
+    def test_fails_when_the_claude_md_line_is_missing(self):
+        with open(os.path.join(self.proj, "CLAUDE.md"), "w") as f:
+            f.write(open(os.path.join(self.before, "CLAUDE.md")).read())
+        self.assertFails("CLAUDE.md has 0 JUMPPOINT lines")
+
+    def test_fails_when_the_claude_md_line_is_there_twice(self):
+        with open(os.path.join(self.proj, "CLAUDE.md"), "a") as f:
+            f.write("\n" + LINE + "\n")
+        self.assertFails("CLAUDE.md has 2 JUMPPOINT lines")
+
+    def test_fails_when_claude_md_changes_beyond_the_line(self):
+        edit(os.path.join(self.proj, "CLAUDE.md"), "Node 20", "Node 22")
+        self.assertFails("CLAUDE.md changed beyond the JUMPPOINT line")
+
+    def test_a_rerun_passes_when_docs_are_unchanged(self):
+        snap = os.path.join(self.tmp, "after-first")
+        shutil.copytree(self.proj, snap)
+        r = self.check("--unchanged-since", snap)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_a_rerun_fails_when_it_rewrites_docs(self):
+        snap = os.path.join(self.tmp, "after-first")
+        shutil.copytree(self.proj, snap)
+        edit(os.path.join(self.proj, "docs", "GLOSSARY.md"), "A named set", "A set")
+        self.assertFails("docs/GLOSSARY.md changed on the re-run", "--unchanged-since", snap)
+
+
+def log(*events):
+    import json
+    return "\n".join(json.dumps(e) for e in events) + "\n"
+
+
+def tool(name, inp):
+    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": inp}]}}
+
+
+def say(text):
+    return {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}
+
+
+class ModeQuestionLogTest(unittest.TestCase):
+    """check-restructure.py --log: the grill-requirements mode question ends the run (R12.2)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.proj = os.path.join(self.tmp, "proj")
+        run("bash", MIGRATE_MAKE, self.proj)
+        self.before = os.path.join(self.tmp, "before")
+        shutil.copytree(self.proj, self.before)
+        migrate_by_hand(self.proj)
+        self.log = os.path.join(self.tmp, "run.log")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def check(self, *events):
+        with open(self.log, "w") as f:
+            f.write(log(*events))
+        return run(sys.executable, CHECK, self.before, self.proj, "--templates", TEMPLATES,
+                   "--active-spec", "specs/search.md", "--done-spec", "specs/import.md", "--log", self.log)
+
+    WRITE = tool("Write", {"file_path": "/x/docs/HISTORY.md", "content": "..."})
+    LINE_CMD = tool("Bash", {"command": "python3 /p/skills/restructure/scripts/jumppoint_line.py ."})
+    ASK = tool("AskUserQuestion", {"questions": [{"question": "Run grill-requirements now? In which mode?",
+                                                  "options": [{"label": "Gap-fill (Recommended)"}, {"label": "Full"}]}]})
+
+    def test_passes_when_the_question_is_asked_after_the_docs_and_the_line(self):
+        r = self.check(self.WRITE, self.LINE_CMD, self.ASK)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("PASS: the grill-requirements mode question was asked", r.stdout)
+
+    def test_a_question_asked_as_text_counts(self):
+        r = self.check(self.WRITE, self.LINE_CMD, say("Follow up with grill-requirements: gap-fill or full mode?"))
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_fails_when_the_question_is_never_asked(self):
+        r = self.check(self.WRITE, self.LINE_CMD, say("Done."))
+        self.assertIn("mode question was not asked", r.stdout)
+
+    def test_fails_when_docs_are_written_after_the_question(self):
+        r = self.check(self.LINE_CMD, self.ASK, self.WRITE)
+        self.assertIn("mode question was not asked after", r.stdout)
+
+
+class SkillFinishTest(unittest.TestCase):
+    """The SKILL.md steps task 04 adds: decisions, glossary, ID map, specs, CLAUDE.md line, follow-up."""
+
+    def setUp(self):
+        with open(SKILL, encoding="utf-8") as f:
+            self.text = f.read()
+        self.steps = re.findall(r"^### (\d+)\. (.+)$", self.text, re.M)
+
+    def step(self, word):
+        for i, (n, title) in enumerate(self.steps):
+            if word.lower() in title.lower():
+                return i
+        self.fail(f"no step titled with {word!r}: {self.steps}")
+
+    def body(self, word):
+        n, title = self.steps[self.step(word)]
+        return self.text.split(f"### {n}. {title}\n", 1)[1].split("\n### ", 1)[0]
+
+    def test_detects_a_rerun_with_the_layout_check_and_skips_to_the_line(self):
+        self.assertIn('scripts/inventory.py" --layout .', self.text)
+        self.assertRegex(self.text, r"(?i)re-run")
+
+    def test_turns_a_decisions_table_into_d_ids_with_the_why_in_history(self):
+        self.assertIn("- **ID map:** `<old ID>` → <new ID>", self.text)
+        self.assertIn("- **<D-id>:** <decision>. <why>. Rejected: <alternatives>.", self.text)
+
+    def test_maps_glossary_and_specs(self):
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/templates/PHASE.md", self.text)
+        self.assertRegex(self.text, r"(?i)active spec")
+        self.assertRegex(self.text, r"(?i)done spec")
+        self.assertRegex(self.text, r"(?i)glossary")
+
+    def test_adds_the_claude_md_line_with_the_script(self):
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/skills/restructure/scripts/jumppoint_line.py", self.body("CLAUDE.md"))
+        self.assertNotRegex(self.text, r"never edits README or CLAUDE\.md")
+
+    def test_asks_the_mode_after_the_line_and_before_the_offer(self):
+        line, follow, offer = self.step("CLAUDE.md"), self.step("grill-requirements"), self.step("Offer")
+        self.assertEqual((follow, offer), (line + 1, line + 2))
+        body = self.body("grill-requirements")
+        self.assertIn("gap-fill", body)
+        self.assertRegex(body, r"(?i)\bfull\b")
+        self.assertRegex(body, r"(?i)every run")
+        self.assertRegex(body, r"(?i)never skip the question")
 
 
 if __name__ == "__main__":

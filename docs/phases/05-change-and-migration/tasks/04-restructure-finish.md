@@ -8,6 +8,6 @@
 
 **Status:** `🟡` in progress (branch `phase/05-change-and-migration-t04`)
 
-- [ ] A fixture decisions table becomes D-ids, with the reasoning in HISTORY
-- [ ] The CLAUDE.md line appears exactly once after two runs
-- [ ] The grill-requirements mode question is asked at the end of every run
+- [x] A fixture decisions table becomes D-ids, with the reasoning in HISTORY
+- [x] The CLAUDE.md line appears exactly once after two runs
+- [x] The grill-requirements mode question is asked at the end of every run
