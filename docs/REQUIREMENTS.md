@@ -113,11 +113,11 @@ _Last updated: 2026-11-25_
 | R11.2 | Appends the old text and the why to HISTORY | HISTORY has one entry per amend | `🟡` |
 | R11.3 | Lists affected phases and tasks; updates unstarted ones, flags started ones stale for the user | Each affected item is updated or flagged; none silently left | `⬜` |
 
-### R12: restructure `⬜`
+### R12: restructure `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R12.1 | Maps a project's existing docs into the standard set; content that fits nowhere goes to HISTORY | Every source section is placed or archived; nothing dropped | `⬜` |
+| R12.1 | Maps a project's existing docs into the standard set; content that fits nowhere goes to HISTORY | Every source section is placed or archived; nothing dropped | `🟡` |
 | R12.2 | Asks whether to run grill-requirements in gap-fill or full mode, then runs it | The question is asked at the end of every run | `⬜` |
 | R12.3 | Piloted on a copy of japanese-dictionary-services | The copy ends in the R2.2 layout; the real repo is untouched | `⬜` |
 | R12.4 | Adds one line to the project's CLAUDE.md: read `docs/JUMPPOINT.md` first | CLAUDE.md has exactly one such line, added once | `⬜` |

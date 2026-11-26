@@ -6,7 +6,7 @@
 
 **Covers:** R12.1
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/05-change-and-migration-t03`)
 
 - [ ] On a small fixture with ad-hoc docs, every source section appears in the mapping as placed or archived
 - [ ] The output matches the standard layout
