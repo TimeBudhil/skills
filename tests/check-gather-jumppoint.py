@@ -24,6 +24,14 @@ def check(ok, what):
         fails += 1
 
 
+def named_ids(text):
+    """R-ids the brief names, a range like `R2.1–R2.4` (en dash or hyphen) counting every ID in it."""
+    out = set(re.findall(r"R\d+\.\d+", text))
+    for g, a, b in re.findall(r"R(\d+)\.(\d+)\s*[–-]\s*R?\1\.(\d+)", text):
+        out |= {f"R{g}.{n}" for n in range(int(a), int(b) + 1)}
+    return out
+
+
 def main():
     proj = Path(sys.argv[1]).resolve()
     docs = proj / "docs"
@@ -56,7 +64,7 @@ def main():
         tnum = task.name[:2]
         check(re.search(rf"\b{tnum}\b|\b{int(tnum)}\b", result) is not None, f"brief names open task {tnum}")
         for rid in re.findall(r"R\d+\.\d+", re.search(r"\*\*Covers:\*\*(.*)", t).group(1)):
-            check(rid in result, f"brief names {rid} (task {tnum})")
+            check(rid in named_ids(result), f"brief names {rid} (task {tnum})")
 
     # Reads: whole-file reads only of JUMPPOINT, the linked phase doc and its task files.
     allowed_whole = {docs / "JUMPPOINT.md", folder / "phase.md"} | set((folder / "tasks").glob("*.md"))
