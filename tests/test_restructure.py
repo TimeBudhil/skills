@@ -354,6 +354,11 @@ class SkillTest(unittest.TestCase):
         self.assertRegex(safety, r"(?i)ignored")
         self.assertRegex(safety, r"(?i)untracked")
 
+    def test_mapping_marks_removed_files_git_cannot_recover(self):
+        # Pilot run 1 ran the --ignored check but removed the ignored specs without flagging them.
+        mapping = self.text.split("### 2. Propose the mapping", 1)[1].split("\n### ", 1)[0]
+        self.assertRegex(mapping, r"(?i)which files step 5 will remove, marking each untracked or ignored one")
+
     def test_ends_with_the_offer_protocol(self):
         last = self.text.rstrip().split("\n### ")[-1]
         self.assertIn("Offer protocol", last)

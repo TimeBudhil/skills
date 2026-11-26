@@ -56,7 +56,7 @@ Some sources have a known shape:
 
 A section whose content belongs in two docs names both targets. When unsure, archive: an archived section loses nothing, a forced placement distorts the template.
 
-Show the mapping as a table, one row per section in the script's order: source path, heading, target doc and section (or HISTORY). Under it, list the IDs to be renumbered (old → new), say which files step 5 will remove, and that step 7 adds one line to CLAUDE.md. Ask the user to approve or correct it (use `AskUserQuestion` with "Approve (Recommended)" first if it's available). Apply their changes and show the table again until they approve. Write nothing before approval.
+Show the mapping as a table, one row per section in the script's order: source path, heading, target doc and section (or HISTORY). Under it, list the IDs to be renumbered (old → new), say which files step 5 will remove, marking each untracked or ignored one ("not in git: survives only in HISTORY or its target"), and that step 7 adds one line to CLAUDE.md. Ask the user to approve or correct it (use `AskUserQuestion` with "Approve (Recommended)" first if it's available). Apply their changes and show the table again until they approve. Write nothing before approval.
 
 Done when the user has approved a mapping that covers every section in the list.
 
