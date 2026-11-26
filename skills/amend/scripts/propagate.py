@@ -48,15 +48,31 @@ def write(path, text):
         f.write(text)
 
 
-def id_pattern(rid):
-    """A reference to rid: the ID itself, its parent capability (for a child)
-    or any of its children (for a capability). R1.1 never matches R1.10."""
-    if "." in rid:
-        parent = rid.split(".")[0]
-        alts = [re.escape(rid) + r"(?!\d)", re.escape(parent) + r"(?!\d)(?!\.\d)"]
-    else:
-        alts = [re.escape(rid) + r"(?!\d)"]
-    return re.compile(r"(?<![A-Za-z0-9.])(?:" + "|".join(alts) + ")")
+class Ref:
+    """A reference to one ID: the ID itself, its parent capability (for a child),
+    any of its children (for a capability), or a range that spans it (D1–D4).
+    R1.1 never matches R1.10."""
+
+    RANGE = re.compile(r"(?<![A-Za-z0-9.])([A-Z])(\d+)\s*[–-]\s*\1?(\d+)(?!\d|\.\d)")
+
+    def __init__(self, rid):
+        if "." in rid:
+            parent = rid.split(".")[0]
+            alts = [re.escape(rid) + r"(?!\d)", re.escape(parent) + r"(?!\d)(?!\.\d)"]
+            self.num = None
+        else:
+            alts = [re.escape(rid) + r"(?!\d)"]
+            self.num = (rid[0], int(rid[1:])) if re.fullmatch(r"[A-Z]\d+", rid) else None
+        self.rx = re.compile(r"(?<![A-Za-z0-9.])(?:" + "|".join(alts) + ")")
+
+    def search(self, text):
+        if self.rx.search(text):
+            return True
+        if self.num:
+            prefix, n = self.num
+            return any(m.group(1) == prefix and int(m.group(2)) <= n <= int(m.group(3))
+                       for m in self.RANGE.finditer(text))
+        return False
 
 
 def refs(text, pats):
@@ -175,7 +191,7 @@ def coverage(req_text, rows):
 # ---- main ------------------------------------------------------------------------
 
 def run(docs, ids, heading, do_flag):
-    pats = [id_pattern(i) for i in ids]
+    pats = [Ref(i) for i in ids]
     rel = lambda p: os.path.relpath(p, docs)
     plan_path = os.path.join(docs, "PLAN.md")
     plan_text = read(plan_path) if os.path.isfile(plan_path) else ""

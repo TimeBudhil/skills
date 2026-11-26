@@ -495,6 +495,15 @@ class PropagateList(unittest.TestCase):
         self.assertNotIn("02-reset", out)
         self.assertNotIn("03-sign-out", out, "R1.1 must not match R1.10")
 
+    def test_an_id_inside_a_range_is_a_reference(self):
+        self.fx.write("phases/02-beta/phase.md", phase_doc("02", "Beta", "R2", "⬜", "Uses D1–D3 and D5-D7."))
+        self.fx.write("phases/02-beta/tasks/01-export.md", task_doc("01", "Export", "R2.1", "`⬜` ready"))
+        self.assertIn("update phase 02 (unstarted): phases/02-beta/phase.md",
+                      self.fx.propagate("--ids", "D2").stdout.splitlines())
+        self.assertIn("update phase 02 (unstarted): phases/02-beta/phase.md",
+                      self.fx.propagate("--ids", "D6").stdout.splitlines())
+        self.assertNotIn("update phase 02", self.fx.propagate("--ids", "D4").stdout)
+
     def test_writes_nothing_without_flag(self):
         self.fx.propagate("--ids", "R1.1")
         for rel, text in PHASE_FILES.items():
