@@ -6,7 +6,7 @@
 
 **Covers:** R12.3, N2.3, N4.1, N5.1
 
-**Status:** `🟡` in progress (branch `phase/05-change-and-migration-t05`)
+**Status:** `✅` verified (branch `phase/05-change-and-migration`)
 
 - [x] The real repo's git status is clean before and after
 - [x] The copy ends in the standard layout
