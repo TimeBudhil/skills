@@ -40,6 +40,7 @@ _Written <YYYY-MM-DD> · closes <R-ids> · checks <N-ids> · decisions <D-ids> �
 - **Seam:** <the public boundary tests run at, and what a good test checks there>.
 - **Fixtures:** <the throwaway projects or inputs the tests use>.
 - **Checks:** <one bullet per check, each tied to an R-id or N-id>.
+- **Acceptance for the phase:** <the PLAN section's "Done when", as one observable check>.
 - **Prior art:** <similar tests in the codebase, or "none">.
 
 ## Out of Scope

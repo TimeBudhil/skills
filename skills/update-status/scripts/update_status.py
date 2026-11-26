@@ -120,7 +120,7 @@ ORDER = ["⬜", "🟡", "🔵", "✅"]  # ready < in progress < built < verified
 COVERS_RE = re.compile(r"^\*\*Covers:\*\* (.*)$", re.M)
 ID_RE = re.compile(r"\b([RN]\d+(?:\.\d+)?)\b")
 ROW_RE = re.compile(r"^(\| (?P<id>[RN]\d+\.\d+) \|.*\| )(?P<cell>`(?P<tag>.)`[^|]*?)( \|)$", re.M)
-HEAD_RE = re.compile(r"^(### (?P<id>[RN]\d+): .*?)`(?P<tag>.)`\s*$", re.M)
+HEAD_RE = re.compile(r"^(### (?P<id>[RN]\d+): .*?)`(?P<tag>.)`[ \t]*$", re.M)
 
 
 def covers(task_text):
