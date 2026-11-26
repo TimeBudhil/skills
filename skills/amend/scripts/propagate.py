@@ -6,7 +6,7 @@ to-plan's coverage rule.
   propagate.py --docs docs --ids R1.1[,S3,...] [--history "<entry heading>" --flag]
 
 Without --flag it only lists (the blast radius shown before anything moves).
-With --flag it adds one stale-flag line (CONVENTIONS § Stale flags) to each
+With --flag it first confirms HISTORY has the entry heading, then adds one stale-flag line (CONVENTIONS § Stale flags) to each
 started phase doc and each started or claimed task file that references an ID.
 Unstarted docs are never written here: the skill updates them.
 
@@ -246,6 +246,18 @@ def run(docs, ids, heading, do_flag):
     return out
 
 
+def entry_written(docs, heading):
+    """Refuse unless HISTORY has the heading as a line (scanned line by line, so
+    HISTORY never enters the agent's context, N1.2)."""
+    want = heading if heading.startswith("## ") else f"## {heading}"
+    path = os.path.join(docs, "HISTORY.md")
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            if any(line.rstrip("\n") == want for line in f):
+                return
+    raise Refused(f"HISTORY has no entry headed {want!r}: amend.py's write didn't land, so nothing is flagged")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--docs", default="docs")
@@ -259,6 +271,8 @@ def main(argv=None):
             raise Refused("no IDs given")
         if a.flag and not (a.history and a.history.strip()):
             raise Refused("--flag needs --history: the heading amend.py printed, so the flag can point at it")
+        if a.flag:
+            entry_written(a.docs, a.history.strip())
         lines = run(a.docs, ids, (a.history or "").strip(), a.flag)
     except Refused as e:
         print(f"refused: {e}", file=sys.stderr)

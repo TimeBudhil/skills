@@ -465,6 +465,7 @@ class DocsFixture(Fixture):
     def __init__(self):
         super().__init__()
         self.write("PLAN.md", PLAN)
+        self.write("HISTORY.md", HISTORY + f"\n{HEADING}\n\n- **R1.1:** now: x. y.\n")
         for rel, text in PHASE_FILES.items():
             os.makedirs(os.path.dirname(os.path.join(self.docs, rel)), exist_ok=True)
             self.write(rel, text)
@@ -560,6 +561,12 @@ class PropagateFlag(unittest.TestCase):
         r = self.fx.propagate("--ids", "R1.1", "--flag")
         self.assertEqual(r.returncode, 2)
         self.assertIn("history", r.stderr.lower())
+
+    def test_flag_refuses_a_heading_history_does_not_have(self):
+        r = self.fx.propagate("--ids", "R1.1", "--history", "## 2026-02-03: Amended R1.1 (R1.1)", "--flag")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("HISTORY", r.stderr)
+        self.assertEqual(self.fx.read("phases/01-alpha/phase.md"), PHASE_FILES["phases/01-alpha/phase.md"])
 
     def test_update_status_keeps_the_flag(self):
         self.flag()
