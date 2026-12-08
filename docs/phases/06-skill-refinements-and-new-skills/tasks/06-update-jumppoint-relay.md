@@ -6,7 +6,7 @@
 
 **Covers:** R9.4
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t06`)
 
 - [ ] The SKILL lists the state-to-proposal rules and the two-step relay (static check)
 - [ ] R9.4's criterion holds: on a fixture, the run states a proposal before writing, and the written Next matches the given answer when it differs from the proposal
