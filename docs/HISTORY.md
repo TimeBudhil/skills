@@ -152,3 +152,10 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 
 - **R18.2:** now: Optional: no skill requires it; only prototype's UI branch offers to write it (a greyscale wireframe picks no look). a wireframe is greyscale and picks no look; user decision in phase 06 review.
 - **R18.2 old text:** Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it
+
+## 2026-12-08: Phase 06 Skill refinements and new skills archived (R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.4, R15, R16, R17, R18, R19, R20, R21, R22)
+
+- **R-ids closed:** R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.4, R15, R16, R17, R18, R19, R20, R21, R22
+- **Decisions:** D2, D11, D19, D20, D22–D51
+- **Notable choices:** implement-phase auto mode merges with gh pr merge --merge (a merge commit, not squash or rebase); Attribution check before push: exit 2 (flagged commits already on the remote) lists them and the push continues; exit 1 stops with nothing pushed; to-plan: answering 'one' on a re-run puts every In-Scope R-id not already in a frozen phase into one new phase; The default dev flow lives in CONVENTIONS § Dev flow as steps 1-7 citing D-ids, with no F-id; a docs/flows/dev-*.md overrides it; merge-docs renumbers IDs inside the moved set's HISTORY under a CONVENTIONS exception citing D25; merged HISTORY is ordered by date with the ID map last; same-named moved flow files are kept as <name>-2.md; R18.2 amended in review: only prototype's UI branch offers VISUAL-IDENTITY; wireframe drops the JUMPPOINT offer to keep R17.2's one-HISTORY-entry rule; Not done (judgement): splitting phase_git.py, and sharing helpers between phase_git.py and merge_docs.py (the pack allows one documented cross-skill import)
+- **Branch:** phase/06-skill-refinements-and-new-skills

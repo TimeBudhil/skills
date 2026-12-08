@@ -40,13 +40,6 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 - **Done when:** implement-phase builds P5's tasks in at least two parallel windows without a collision, and the phase is archived per R2.7.
 - **Phase doc:** [phases/04-build/phase.md](phases/04-build/phase.md) · [6 tasks](phases/04-build/tasks/)
 
-## 06: Skill refinements and new skills
-
-- **Closes:** R2.8–R2.10 (F prefix, CONVENTIONS § Dev flow, new-window warning), R3.5 (merge-mode question), R4.4 (one phase or several?), R7.6–R7.9 (JUMPPOINT on the phase branch, merge modes, unmerged-blocker question, parallel phase branches), R9.4 (proposed next step), R15 stretch, R16 prototype, R17 wireframe, R18 VISUAL-IDENTITY, R19 merge-docs, R20 huh, R21 to-flows and flow docs, R22 attribution check.
-- **Why here:** changes skills built in 01, 02 and 04; their new rows sit here because frozen phases take no new rows. One phase by the user's choice (D31). R22.2 waits on O7.
-- **Done when:** on a throwaway test project, grill-requirements records a merge mode and writes `docs/flows/` through to-flows, to-plan asks one phase or several, implement-phase ends with JUMPPOINT committed on the phase branch, stretch, prototype, wireframe, merge-docs and huh each leave their documented output, and the pre-push hook strips a Claude trailer from an unpushed commit.
-- **Phase doc:** [phases/06-skill-refinements-and-new-skills/phase.md](phases/06-skill-refinements-and-new-skills/phase.md) · [17 tasks](phases/06-skill-refinements-and-new-skills/tasks/)
-
 ## Not planned
 
 Stretch S1–S5, S7, S8, S9 and S11 wait; each gets a phase once `amend` (or `stretch`) moves it to In-Scope.
