@@ -202,13 +202,13 @@ _Last updated: 2026-12-07_
 | R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `⬜` |
 | R21.6 | to-phase-doc reads the flow steps that cite the phase's R-ids; JUMPPOINT's doc index links INDEX.md | A phase.md whose R-ids appear in a flow cites its F-steps | `⬜` |
 
-### R22: Attribution check `⬜`
+### R22: Attribution check `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R22.1 | A script flags commits whose author or committer is Claude/Anthropic, or whose message has a `Co-Authored-By: Claude` trailer or a "Generated with Claude Code" line (D44) | On a fixture branch with one of each, it flags exactly those commits | `⬜` |
+| R22.1 | A script flags commits whose author or committer is Claude/Anthropic, or whose message has a `Co-Authored-By: Claude` trailer or a "Generated with Claude Code" line (D44) | On a fixture branch with one of each, it flags exactly those commits | `🟡` |
 | R22.2 | The script runs on demand, and implement-phase calls it on the phase branch before pushing in the push + PR and push + watch CI + merge modes; no git hook (D45) | A push-mode run on a fixture with a flagged commit calls the script before `git push` | `⬜` |
-| R22.3 | On a hit, it strips the attribution from unpushed commits (drops the trailer and line, resets author and committer to the user's git identity); pushed commits are only listed (D46) | After a run, the branch's unpushed commits have no flagged commit | `⬜` |
+| R22.3 | On a hit, it strips the attribution from unpushed commits (drops the trailer and line, resets author and committer to the user's git identity); pushed commits are only listed (D46) | After a run, the branch's unpushed commits have no flagged commit | `🟡` |
 
 ## Stretch
 
@@ -288,7 +288,7 @@ _Queued ideas: not investigated yet, to be grilled later._
 | N6.2 | update-jumppoint asks before running, except as implement-phase's last step (R7.6) | User sees the prompt every time outside implement-phase | `🔵` |
 | N6.3 | merge-docs deletes the source doc sets only after its ID-map HISTORY entry is written and confirmed by grep | A failed HISTORY write leaves both sources in place | `⬜` |
 | N6.4 | The push + watch CI + merge mode never merges with CI failing or pending | A red or pending check stops the run with no merge | `⬜` |
-| N6.5 | The attribution check never rewrites a commit already on the remote | Pushed flagged commits are listed and unchanged | `⬜` |
+| N6.5 | The attribution check never rewrites a commit already on the remote | Pushed flagged commits are listed and unchanged | `🟡` |
 
 _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security (no services or secrets), Cost (token cost is N1), Compatibility beyond Claude Code (X2).
 
