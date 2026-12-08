@@ -25,6 +25,10 @@ flowchart LR
 
 Start with grill-requirements in any folder, even an empty one. After it, plan the phases, write one phase doc, break it into tasks, then open a fresh window, gather context from JUMPPOINT and build the phase. update-status and update-jumppoint keep the docs current along the way; amend and restructure handle changes and existing projects.
 
+### When to open a new window
+
+implement-phase commits the next step to JUMPPOINT on the phase branch. A new window sees the next step only after the phase PR, with its JUMPPOINT, is merged into main. Merge first, then open the window. The full git and CI flow is in `templates/CONVENTIONS.md` § Dev flow.
+
 ## Skills
 
 Status: `✅` built in this version, `⬜` planned.
@@ -58,6 +62,16 @@ Every doc lives in the project's `docs/`. Its template, with the full rules, is 
 | `GLOSSARY.md` | One line per domain term | grill-requirements, then any skill that introduces a term | Every skill that writes prose, whole |
 | `phase.md` | One phase's problem, solution, user stories and decisions (`phases/NN-slug/phase.md`) | to-phase-doc | to-tasks, implement-phase, whole |
 | `tasks/NN-slug.md` | One vertical slice: what to build, blockers, covered IDs, status, checklist | to-tasks; update-status edits Status | implement-phase and its implementers |
+
+## Attribution check
+
+Flags commits on a branch whose author or committer is Claude/Anthropic, or whose message has a `Co-Authored-By: Claude` trailer or a "Generated with Claude Code" line. Unpushed flagged commits are rewritten: those lines are dropped and author and committer are reset to your `git config user.name` and `user.email`, with every file left as it was. Commits already on a remote are only listed, never rewritten. Run it from the project, with `<pack>` being this plugin's folder:
+
+```sh
+python3 <pack>/skills/implement-phase/scripts/check_attribution.py [--branch NAME] [--base REV]
+```
+
+It checks the current branch by default (`--base main` limits it to commits since `main`). Exit code 0 means no flagged commit is left, 2 means flagged commits remain on the remote (listed), 1 is an error.
 
 ## NOTICE
 

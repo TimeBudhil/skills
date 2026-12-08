@@ -6,7 +6,7 @@
 
 **Covers:** R19.3, R19.4, N6.3
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t16`)
 
 - [ ] R19.3's criterion holds: on the two-set fixture no moved text uses an old ID and every link resolves (unit)
 - [ ] R19.4's criterion holds: every renumbered ID greps to its map line (unit)
