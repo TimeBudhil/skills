@@ -6,7 +6,7 @@
 
 **Covers:** R2.8, R2.9 [default flow and override rule], R2.10, R20.2 [the rule in CONVENTIONS]
 
-**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t01`)
+**Status:** `✅` verified (branch `phase/06-skill-refinements-and-new-skills`)
 
 - [x] CONVENTIONS' ID table has an F row and Layout names `docs/flows/` (R2.8's criterion, static check)
 - [x] § Dev flow names every git step implement-phase's script takes today, plus the JUMPPOINT, attribution and merge-mode steps (static check)
