@@ -6,7 +6,7 @@
 
 **Covers:** R18.1, R18.3 [JUMPPOINT index], R21.1 [template], R21.2 [template], R21.6 [JUMPPOINT link], N1.6 [budget rule]
 
-**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t02`)
+**Status:** `✅` verified (branch `phase/06-skill-refinements-and-new-skills`)
 
 - [x] R18.1's criterion holds: VISUAL-IDENTITY template exists with fixed headings and a budget rule of at most 60 lines
 - [x] FLOW template has fixed headings, the F-id and step rules, and the file naming rule
