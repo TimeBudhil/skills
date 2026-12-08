@@ -4,10 +4,14 @@
 # frontend/docs (moved):               R1-R2, N1, S1,    X1, D1-D3, O1, F1;    phase 01 archived, phase 02 in flight.
 # Every moved old number is at most the kept maximum, so old and new numbers never overlap.
 # Branches: phase/02-api and -t01 (backend), phase/02-screens and -t01 (frontend, in flight; -t01 checked out in .worktrees/).
+# Clashing GLOSSARY term: User (an API client in backend, a signed-in person in frontend).
+# With --nonstandard (task 17, R19.2), frontend/docs also holds design-notes.md, a source
+# outside the pack's layout, so merge-docs must restructure frontend before the merge.
 # Committed, so `git status` shows what a run changed.
-# Usage: bash tests/make-merge-docs-fixture.sh <dir>
+# Usage: bash tests/make-merge-docs-fixture.sh <dir> [--nonstandard]
 set -eu
 F=${1:?fixture dir}
+NONSTANDARD=${2:-}
 rm -rf "$F"; mkdir -p "$F"
 cd "$F"
 
@@ -363,6 +367,22 @@ cat > $M/flows/login.md <<'EOF'
 1. **F1.1** Customer enters an email (R2.1).
 2. **F1.2** Customer clicks the magic link (D2).
 EOF
+
+if [ "$NONSTANDARD" = --nonstandard ]; then
+cat > $M/design-notes.md <<'EOF'
+# Design notes
+
+Kept from before the pack.
+
+## Terms
+
+- **Basket:** the items a customer picked before checkout.
+
+## Meeting 2026-10-03
+
+We looked at three login layouts and chose the single email field.
+EOF
+fi
 
 echo '.worktrees/' > .gitignore
 git init -q -b main

@@ -6,10 +6,10 @@
 
 **Covers:** R7.6, R7.7, N6.4
 
-**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t07`)
+**Status:** `✅` verified (branch `phase/06-skill-refinements-and-new-skills`)
 
-- [ ] R7.6's criterion holds: on the finished-phase fixture, `git diff <default>..phase/NN-slug` includes JUMPPOINT
-- [ ] No merge-mode decision behaves as by hand: nothing pushed
-- [ ] Unit tests with a bare remote and stubbed `gh`: each mode runs exactly its steps
-- [ ] N6.4's criterion holds: red or pending CI stops with no merge and no fix attempted
-- [ ] Existing implement-phase script tests still pass
+- [x] R7.6's criterion holds: on the finished-phase fixture, `git diff <default>..phase/NN-slug` includes JUMPPOINT
+- [x] No merge-mode decision behaves as by hand: nothing pushed
+- [x] Unit tests with a bare remote and stubbed `gh`: each mode runs exactly its steps
+- [x] N6.4's criterion holds: red or pending CI stops with no merge and no fix attempted
+- [x] Existing implement-phase script tests still pass

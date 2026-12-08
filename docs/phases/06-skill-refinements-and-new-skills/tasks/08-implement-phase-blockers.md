@@ -6,7 +6,7 @@
 
 **Covers:** R7.8, R7.9, R2.9 [override followed]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t08`)
 
 - [ ] R7.8's criterion holds: with an unmerged blocker the question is asked; on stack, the phase branch starts from the blocker's branch (unit)
 - [ ] R7.9's criterion holds: two parallel phases on a fixture each branch from main (unit)
