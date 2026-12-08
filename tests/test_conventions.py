@@ -97,6 +97,24 @@ class DevFlow(unittest.TestCase):
         self.assertIn("last match wins", self.body)
         self.assertRegex(self.body, r"no merge-mode decision.*`by hand`")
 
+    def test_three_places_name_the_same_modes(self):
+        """D49: the modes in § Dev flow, grill-requirements' step 7 grep and phase_git.MODES agree,
+        and grill's grep matches the decision line phase_git reads."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("phase_git", PHASE_GIT)
+        pg = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pg)
+        conv = re.search(r"\*\*Merge mode\.\*\*.*?exactly one of (.*?)\. The last", self.body, re.S).group(1)
+        self.assertEqual(tuple(re.findall(r"`([^`]+)`", conv)), pg.MODES)
+        grill = read(os.path.join(ROOT, "skills", "grill-requirements", "SKILL.md"))
+        pattern = re.search(r"grep -nE '(Merge mode: [^']+)'", grill).group(1)
+        alts = re.search(r"\((.*)\)", pattern).group(1).split("|")
+        self.assertEqual(tuple(a.replace("\\+", "+") for a in alts), pg.MODES)
+        for mode in pg.MODES:
+            line = f"- **D7:** Merge mode: {mode}"
+            self.assertRegex(line, pattern)
+            self.assertEqual(pg.MODE_RE.search(line).group(1), mode)
+
     def test_new_window_warning_in_dev_flow(self):
         self.assertTrue(new_window_warning(self.body))
 
@@ -118,6 +136,22 @@ class FreeTextRepitch(unittest.TestCase):
         self.assertIn("ask it again", body)
 
 
+class MergeDocsExceptions(unittest.TestCase):
+    """D25, R19.3: merge-docs renumbers the moved set's IDs, its HISTORY included, which
+    § IDs and § HISTORY entries name as an explicit exception."""
+
+    def test_ids_section_names_the_exception(self):
+        body = section(read(CONVENTIONS), "IDs")
+        self.assertRegex(body, r"merge-docs' exception\*\* \(D25\)")
+        self.assertRegex(body, r"HISTORY included")
+
+    def test_history_section_names_the_exception(self):
+        body = section(read(CONVENTIONS), "HISTORY entries")
+        self.assertRegex(body, r"merge-docs' exception\*\* \(D25\)")
+        self.assertRegex(body, r"by date")
+        self.assertRegex(body, r"newest (stays )?at the bottom")
+
+
 class OfferProtocolExceptions(unittest.TestCase):
     """D30: implement-phase's exception; D48: the two-step relay."""
 
@@ -133,6 +167,13 @@ class OfferProtocolExceptions(unittest.TestCase):
         self.assertIn("SendMessage", self.body)
         self.assertRegex(self.body, r"same subagent")
         self.assertRegex(self.body, r"answer.*not the proposal|proposal.*as the suggested answer")
+
+    def test_brief_asks_for_the_proposal_first(self):
+        """The step 3 brief matches step 4: proposal first, wait, then the one line."""
+        brief = re.search(r"^\s*> (.*)$", self.body, re.M).group(1)
+        self.assertIn("proposed next step", brief)
+        self.assertRegex(brief, r"wait for (my|the) answer")
+        self.assertRegex(brief, r"first.*proposed next step.*then.*one line")
 
 
 if __name__ == "__main__":

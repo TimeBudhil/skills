@@ -9,7 +9,7 @@ Show the user the Stretch items that are still live, and let them promote some. 
 
 ## The docs you read
 
-- **REQUIREMENTS:** only its `## Stretch` section, through the script below. Never read it whole, and don't open it with Read or cat. If `${CLAUDE_PLUGIN_ROOT}` is empty, use the pack's checkout path in its place.
+- **REQUIREMENTS:** only its `## Stretch` section, through the script below. Never read it whole, and don't open it with Read or cat. If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.
 
   ```bash
   python3 "${CLAUDE_PLUGIN_ROOT}/skills/stretch/scripts/stretch.py" docs/REQUIREMENTS.md

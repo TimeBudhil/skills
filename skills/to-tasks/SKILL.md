@@ -14,6 +14,8 @@ Break one phase doc into **tasks**: vertical slices, each declaring the tasks th
 - **Formats:** `${CLAUDE_PLUGIN_ROOT}/templates/TASK.md` owns the task file's fields, their order and exact text, the status line and the checklist rules. `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` owns paths, IDs and status tags. Read both before step 1 and follow them exactly; if they and this file disagree, they win.
 - **Input:** the phase number (or `NN-slug`) the user names. If they name none, ask which phase.
 
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
 ## Process
 
 ### 1. Gather context

@@ -470,12 +470,14 @@ def land_jumppoint(phase):
 
 
 MODES = ("by hand", "push + PR", "push + watch CI + merge")
-MODE_RE = re.compile(r"Merge mode: (.*?)\s*$", re.M)
+# Only a decision line counts (`- **D<n>:** Merge mode: <mode>`, as grill-requirements writes it),
+# so prose that mentions `Merge mode:` (D49 itself, a table row) is neither read nor reported.
+MODE_RE = re.compile(r"^- \*\*D\d+:\*\* Merge mode: (.*?)\s*$", re.M)
 
 
 def merge_mode(commit):
-    """D24, D49: the last `Merge mode: <mode>` line in REQUIREMENTS at a commit wins;
-    no line means by hand. Returns (mode, ignored lines that name no exact mode)."""
+    """D24, D49: the last `Merge mode: <mode>` decision line in REQUIREMENTS at a commit wins;
+    no such line means by hand. Returns (mode, ignored lines that name no exact mode)."""
     r = git("show", f"{commit}:docs/REQUIREMENTS.md", check=False)
     found = [m.group(1).rstrip(".") for m in MODE_RE.finditer(r.stdout)]
     exact = [m for m in found if m in MODES]
@@ -485,10 +487,10 @@ def merge_mode(commit):
 CHECK_ATTRIBUTION = os.path.join(HERE, "check_attribution.py")
 
 
-def attribution_command(phase, base):
-    """The attribution check on the phase's own commits (base..phase branch), as the
-    by-hand report names it and the push modes run it."""
-    return ["python3", CHECK_ATTRIBUTION, "--branch", phase.integration, "--base", base]
+def attribution_command(phase, base, python="python3"):
+    """The attribution check on the phase's own commits (base..phase branch). The by-hand
+    report prints it with `python3`; the push modes run it with this script's own interpreter."""
+    return [python, CHECK_ATTRIBUTION, "--branch", phase.integration, "--base", base]
 
 
 def before_push(phase, base):
@@ -497,8 +499,7 @@ def before_push(phase, base):
     Exit 2 (flagged commits already on the remote) doesn't stop the push: they're only
     listed (N6.5), and stopping can't remove them without rewriting remote history.
     Exit 1 (the check failed) stops before anything is pushed."""
-    cmd = [sys.executable, *attribution_command(phase, base)[1:]]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(attribution_command(phase, base, python=sys.executable), capture_output=True, text=True)
     if r.returncode not in (0, 2):
         raise RuntimeError(f"attribution check failed; nothing pushed: {(r.stderr or r.stdout).strip()}")
     for line in r.stdout.strip().splitlines():

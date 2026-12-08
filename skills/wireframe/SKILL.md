@@ -9,7 +9,7 @@ A wireframe is **a throwaway, clickable sketch of screens and the links between 
 
 ## The docs you read and write
 
-- **Formats:** `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` owns the HISTORY entry shape (§ HISTORY entries), the offer protocol (§ Offer protocol) and the free-text rule (§ Free-text answers). If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.
+- **Formats:** `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` owns the HISTORY entry shape (§ HISTORY entries) and the free-text rule (§ Free-text answers). If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.
 - **Vocabulary:** `docs/GLOSSARY.md`, if it exists, so screen names and labels use the project's terms.
 - **Context:** `docs/flows/INDEX.md`, if it exists, for flows already written; grep `docs/REQUIREMENTS.md` for the R and D ids the listed flows touch (never read it whole).
 - **Writes:** wireframe files only (in Figma, or inside `prototypes/<slug>/`), `.gitignore`, then exactly one HISTORY entry. Nothing else in `docs/`: no D-id, no flow file, no VISUAL-IDENTITY (a wireframe picks no look).
@@ -63,8 +63,4 @@ Ask one question per offer, with the recommended answer first:
 
 Done when each offer that applies was asked and, on a yes, its skill has run.
 
-### 7. Offer JUMPPOINT
-
-Follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Skip it if a skill run in step 6 already made the offer. Never write `docs/JUMPPOINT.md` yourself.
-
-Done when the offer was made (here or by a step 6 skill) and, on a yes, update-jumppoint has run.
+wireframe makes no JUMPPOINT offer of its own, so a run leaves exactly one HISTORY entry in `docs/` (R17.2; CONVENTIONS, wireframe's exception to the offer protocol). The user can run `/update-jumppoint` anytime.

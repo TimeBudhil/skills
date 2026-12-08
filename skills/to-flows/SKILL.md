@@ -5,7 +5,7 @@ description: Write or update one flow file, docs/flows/<kind>-<slug>.md, from th
 
 # To flows
 
-to-flows turns a flow the user has in mind into a flow file under `docs/flows/` and keeps `docs/flows/INDEX.md` in step with it (D36, D38). Its formats are `${CLAUDE_PLUGIN_ROOT}/templates/FLOW.md` and `${CLAUDE_PLUGIN_ROOT}/templates/FLOWS-INDEX.md`; the F prefix and layout are `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § IDs and § Layout. Read both templates before writing. If `${CLAUDE_PLUGIN_ROOT}` is empty, use the pack's checkout path in its place.
+to-flows turns a flow the user has in mind into a flow file under `docs/flows/` and keeps `docs/flows/INDEX.md` in step with it (D36, D38). Its formats are `${CLAUDE_PLUGIN_ROOT}/templates/FLOW.md` and `${CLAUDE_PLUGIN_ROOT}/templates/FLOWS-INDEX.md`; the F prefix and layout are `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § IDs and § Layout. Read both templates before writing. If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.
 
 IDs and the final check come from one read-only script:
 

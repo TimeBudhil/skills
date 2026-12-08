@@ -63,6 +63,17 @@ class EveryStepHasDoneWhen(unittest.TestCase):
                     self.assertIn("Done when", body)
 
 
+    def test_every_step_of_prototype_branches_has_done_when(self):
+        """prototype's LOGIC.md and UI.md are numbered steps too."""
+        for branch in ("LOGIC.md", "UI.md"):
+            text = read(os.path.join(ROOT, "skills", "prototype", branch))
+            found = steps(text)
+            self.assertTrue(found, f"{branch} has no numbered steps")
+            for num, body in found:
+                with self.subTest(branch=branch, step=num):
+                    self.assertIn("Done when", body)
+
+
 class PointersNotRestatements(unittest.TestCase):
     """CONVENTIONS preamble: skills point to its rules and never restate them."""
 
@@ -205,6 +216,16 @@ class ImplementPhase(unittest.TestCase):
         self.assertIn("check_attribution.py", conv)
         self.assertIn("No git hook", conv)
 
+    def test_hand_over_points_to_the_attribution_rules_instead_of_restating_them(self):
+        """What the check flags and how it cleans live in README § Attribution check and
+        CONVENTIONS § Dev flow; step 6 says only what to do with its output."""
+        body = dict(steps(self.text))["6"]
+        self.assertIn("README § Attribution check", body)
+        self.assertIn("§ Dev flow", body)
+        for restated in ("Generated with Claude Code", "trailer", "never rewritten"):
+            with self.subTest(restated=restated):
+                self.assertNotIn(restated, body)
+
 
 class ToTasksCoversGuard(unittest.TestCase):
     """Fix-list item 7: a task covers only IDs of its own phase."""
@@ -324,7 +345,9 @@ class GrillMergeModeAndFlows(unittest.TestCase):
         self.assertGreater(int(n), int(n_write), "flows are written after REQUIREMENTS, so cited ids exist")
         self.assertRegex(body, r"(?i)one subagent")
         self.assertIn("to-flows", body)
-        self.assertIn("new | update F<n>", body)  # to-flows' brief format
+        # to-flows owns the brief format; grill points to it instead of copying it.
+        self.assertIn("skills/to-flows/SKILL.md` § Two ways in", body)
+        self.assertNotIn("steps: <action>", body)
         self.assertRegex(body, r"(?i)exactly one line")
         self.assertRegex(body, r"(?i)show (the user )?that line as is")
         self.assertRegex(body, r"(?i)(never|don't) read .*flow files")
@@ -348,6 +371,17 @@ class ReadmeSkillStatus(unittest.TestCase):
         rows = [l for l in readme.splitlines() if re.match(r"^\| `[a-z-]+` \|", l)]
         self.assertEqual(len(rows), len(SKILLS))
         self.assertFalse([l for l in rows if l.rstrip().endswith("`⬜` |")])
+
+
+class PluginRootFallback(unittest.TestCase):
+    def test_phase_06_skills_share_one_plugin_root_fallback(self):
+        """One wording for an empty ${CLAUDE_PLUGIN_ROOT} in the skills phase 06 added."""
+        wording = "If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md."
+        for name in ("prototype", "wireframe", "to-flows", "stretch", "merge-docs"):
+            with self.subTest(skill=name):
+                text = skill(name)
+                self.assertIn(wording, text)
+                self.assertNotIn("checkout path in its place", text)
 
 
 if __name__ == "__main__":

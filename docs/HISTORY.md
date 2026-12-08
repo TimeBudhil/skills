@@ -147,3 +147,8 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 - **R22.2 old text:** The script runs as a git pre-push hook (D45) | A push of a branch with a flagged commit runs the script
 - **R22.3 old text:** On a hit, it strips the attribution from unpushed commits (drops the trailer and line, resets author and committer to the user's git identity), aborts the push, and says to push again; pushed commits are only listed (D46) | After the hook, the branch has no flagged commit and the next push succeeds
 - **O7:** closed: no hook, so nothing to install; answered by D45 (revised).
+
+## 2026-12-08: Amended R18.2 (R18.2)
+
+- **R18.2:** now: Optional: no skill requires it; only prototype's UI branch offers to write it (a greyscale wireframe picks no look). a wireframe is greyscale and picks no look; user decision in phase 06 review.
+- **R18.2 old text:** Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it

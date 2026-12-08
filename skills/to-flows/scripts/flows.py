@@ -38,12 +38,19 @@ def flow_files(docs):
                   if os.path.basename(p) != "INDEX.md")
 
 
+def grep_f_numbers(path):
+    """The F numbers on a file's lines, read line by line like a grep (N1.2: HISTORY is
+    grepped by ID, never loaded whole)."""
+    with open(path, encoding="utf-8") as f:
+        return [int(n) for line in f if "F" in line for n in FID.findall(line)]
+
+
 def next_id(docs):
-    texts = [read(p) for p in glob.glob(os.path.join(docs, "flows", "*.md"))]
+    paths = glob.glob(os.path.join(docs, "flows", "*.md"))
     hist = os.path.join(docs, "HISTORY.md")
     if os.path.exists(hist):
-        texts.append(read(hist))
-    nums = [int(n) for t in texts for n in FID.findall(t)]
+        paths.append(hist)
+    nums = [n for p in paths for n in grep_f_numbers(p)]
     return f"F{max(nums, default=0) + 1}"
 
 
@@ -57,14 +64,14 @@ def check_flow(path):
     """(F number or None, problems) for one flow file."""
     name = os.path.basename(path)
     problems = []
-    m = NAME.match(name)
-    if not m:
+    file_name = NAME.match(name)
+    if not file_name:
         problems.append(f"{name}: file name isn't <kind>-<slug>.md")
     lines = read(path).splitlines()
-    t = TITLE.match(lines[0]) if lines else None
-    if not t:
+    title = TITLE.match(lines[0]) if lines else None
+    if not title:
         return None, problems + [f"{name}: first line isn't `# F<n>: <Flow name>`"]
-    n = t.group(1)
+    flow = title.group(1)
     if not any(UPDATED.match(l) for l in lines[1:4]):
         problems.append(f"{name}: no `_Last updated: YYYY-MM-DD_` line under the title")
     secs = sections("\n".join(lines))
@@ -72,27 +79,27 @@ def check_flow(path):
         problems.append(f"{name}: headings are {[h for h, _ in secs]}, want {HEADINGS}")
     body = dict(secs)
     kind = body.get("Kind", "").strip()
-    if m and kind != m.group(1):
-        problems.append(f"{name}: kind `{kind}` doesn't match the file name's `{m.group(1)}`")
+    if file_name and kind != file_name.group(1):
+        problems.append(f"{name}: kind `{kind}` doesn't match the file name's `{file_name.group(1)}`")
     for h in ("Trigger", "End state"):
         if h in body and not body[h].strip():
             problems.append(f"{name}: `## {h}` is empty")
     want = 1
     for line in body.get("Steps", "").strip().splitlines():
-        s = STEP.match(line.strip())
-        if not s:
+        step = STEP.match(line.strip())
+        if not step:
             problems.append(f"{name}: step line isn't `<m>. **F<n>.<m>:** <action> (<ids>)`: {line.strip()}")
             continue
-        num, fn, m_, text = s.groups()
-        sid = f"F{fn}.{m_}"
-        if fn != n or int(m_) != want or int(num) != want:
-            problems.append(f"{name}: step {sid} out of order, want F{n}.{want}")
+        listed, step_flow, step_num, text = step.groups()
+        sid = f"F{step_flow}.{step_num}"
+        if step_flow != flow or int(step_num) != want or int(listed) != want:
+            problems.append(f"{name}: step {sid} out of order, want F{flow}.{want}")
         if not (RETIRED.match(text) or CITES.search(text)):
             problems.append(f"{name}: step {sid} names no R or D id in brackets at the end")
         want += 1
     if want == 1:
         problems.append(f"{name}: no steps")
-    return int(n), problems
+    return int(flow), problems
 
 
 def check(docs):

@@ -22,6 +22,8 @@ If the question is "what should this look like," this is the wrong branch. Use [
 
 Before writing code, write down what state model and what question you're prototyping. One paragraph, at the top of the demo (in a visible intro, not just a comment). A logic prototype that answers the wrong question is pure waste, so make the question explicit so it can be checked later, whether the user is watching now or returning to it AFK.
 
+Done when the question is one paragraph in the demo's visible intro.
+
 ### 2. Isolate the logic in a portable module
 
 Put the actual logic (the bit that's answering the question) in a single `<script>` block written as a small, pure module that could be lifted out and dropped into the real codebase later. The page around it is throwaway; this module isn't.
@@ -34,6 +36,8 @@ The right shape depends on the question:
 - **A class or module with a clear method surface** when the logic genuinely owns ongoing internal state.
 
 Pick whichever shape best fits the question being asked, *not* whichever is easiest to wire to a page. Keep it pure: no DOM, no `document`, no button handlers reaching inside it. The page calls into it; nothing flows the other direction. This is what makes the prototype useful past its own lifetime: once the question's answered, the validated reducer / machine / function set lifts into the real module on its own.
+
+Done when the logic is one pure module in its own `<script>` block that touches no DOM.
 
 ### 3. Build the shareable HTML file
 
@@ -52,13 +56,19 @@ Choose scenarios that demonstrate the awkward cases, the ones hard to reason abo
 
 Keep it beautiful but restrained: clean typography, generous spacing, one accent colour. No animations, no gimmicks: nothing that competes with the state and the buttons.
 
+Done when `prototypes/<slug>/index.html` opens by double-click and shows the title, the current state, the free-play buttons and one tab per scenario.
+
 ### 4. Hand it over
 
 Send them the file, or open it for them. They'll click through the walkthroughs and free-play whenever they get to it; the interesting moments are when they say "wait, that shouldn't be possible" or "huh, I assumed X would be different"; those are the bugs in the _idea_, which is the whole point. If they want new actions or a new scenario, add them. Prototypes evolve.
 
+Done when the user has the file and every action or scenario they asked for is in it.
+
 ### 5. Record the verdict
 
 Once the prototype has answered its question, record the verdict the way the [SKILL](SKILL.md) step 5 describes. The logic-specific mapping: the validated reducer / machine / function set is the bit that lifts into the real module (now, or in the phase the D-id feeds); the HTML shell stays in `prototypes/<slug>/`, ignored, and being one self-contained file, it stays trivially re-runnable there.
+
+Done when the verdict is recorded as the SKILL's step 5 describes.
 
 ## Anti-patterns
 

@@ -15,7 +15,7 @@ claude_run() {  # $1 log, rest: extra args
     --output-format stream-json --verbose \
     --allowedTools "Bash,Read,Edit,Write,Skill,Glob,Grep" "$@") > "$log" 2>&1
 }
-claude_run "$F.run1.log" -- "You are the subagent of CONVENTIONS § Offer protocol, started by a writing skill. Your brief: Run the update-jumppoint skill (/budhilthijm-skills:update-jumppoint) on this project's docs/ and reply with exactly one line: the file's line count and the next phase it names, or the error."
+claude_run "$F.run1.log" -- "You are the subagent of CONVENTIONS § Offer protocol, started by a writing skill. Your brief: Run the update-jumppoint skill (/budhilthijm-skills:update-jumppoint) on this project's docs/ as the offer protocol's relay: reply first with only your proposed next step, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count and the next step it names, or the error."
 python3 "$W/tests/check-jumppoint-relay.py" proposal "$F.run1.log" "$F/docs"; r1=$?
 SID=$(grep '"type":"result"' "$F.run1.log" | tail -1 | python3 -c 'import json,sys; print(json.loads(sys.stdin.read())["session_id"])')
 claude_run "$F.run2.log" --resume "$SID" -- "The user's next step: $ANSWER."

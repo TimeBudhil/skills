@@ -11,8 +11,8 @@ the full old-to-new map, confirm it by grep, and only then rename branches, put 
 set at <root>/docs and delete the sources. Any failure before that leaves the sources.
 
 Same-named files are merged by `## ` section: the kept text first, the moved text
-after it, rows of a matching table appended to it. HISTORY gets the moved entries,
-then the map entry. JUMPPOINT is the kept set's (the skill refreshes it after).
+after it, rows of a matching table appended to it. HISTORY gets both sets' entries
+interleaved by date (newest at the bottom), then the map entry. JUMPPOINT is the kept set's (the skill refreshes it after).
 GLOSSARY rows are merged as they are; clashing terms are the skill's to ask (R19.5).
 
 Usage: merge_docs.py --keep backend/docs --move frontend/docs [--root .]
@@ -252,18 +252,65 @@ def merge_md(kept, moved):
     return "".join(out).rstrip("\n") + "\n"
 
 
+DATED = re.compile(r"^## (\d{4}-\d\d-\d\d)\b")
+
+
 def merge_history(kept, moved):
+    """Both sets' entries, interleaved by date so newest stays at the bottom (CONVENTIONS
+    § HISTORY entries, merge-docs' exception). An undated entry keeps the date of the one
+    before it; on the same date the kept set's entries come first."""
+    intro, k_secs = sections(kept)
     _, m_secs = sections(moved)
-    tail = "".join(f"{h}\n{b.rstrip()}\n\n" for h, b in m_secs)
-    return kept.rstrip("\n") + "\n\n" + tail.rstrip("\n") + "\n"
+
+    def dated(secs, source):
+        out, last = [], ""
+        for i, (head, body) in enumerate(secs):
+            m = DATED.match(head)
+            last = m.group(1) if m else last
+            out.append(((last, source, i), head, body))
+        return out
+    entries = sorted(dated(k_secs, 0) + dated(m_secs, 1))
+    tail = "".join(f"{h}\n{b.rstrip()}\n\n" for _, h, b in entries)
+    return intro.rstrip("\n") + "\n\n" + tail.rstrip("\n") + "\n"
+
+
+def ranges(numbers, name=str):
+    """Runs of consecutive numbers, each named: ([4, 5, 7], "R{}".format) -> ["R4–R5", "R7"]."""
+    out, run = [], []
+    for n in sorted(numbers) + [None]:
+        if run and (n is None or n != run[-1] + 1):
+            out.append(f"{name(run[0])}–{name(run[-1])}" if len(run) > 1 else name(run[0]))
+            run = []
+        if n is not None:
+            run.append(n)
+    return out
+
+
+def touched(id_map, phase_map):
+    """The heading's IDs: the moved set's new top-level IDs per prefix, then its new phases."""
+    parts = []
+    for p in PREFIXES:
+        tops = {int(ID_RE.fullmatch(new).group(2)) for new in id_map.values() if new[0] == p}
+        parts += ranges(tops, f"{p}{{}}".format)
+    phases = ranges((int(n) for n in phase_map.values()), "{:02d}".format)
+    if phases:
+        parts.append("phases " + ", ".join(phases))
+    return ", ".join(parts) or "no IDs"
 
 
 def map_entry(date, keep, move, id_map, phase_map, branch_map):
-    lines = [f"\n## {date}: merge-docs merged {move} into docs/ with {keep}, IDs renumbered (ID map)\n\n",
-             f"- **Kept IDs:** {keep}. **Moved:** {move}, to the next free numbers (D25, D50).\n"]
-    lines += [f"- **{old} → {id_map[old]}**\n" for old in sorted(id_map, key=sort_key)]
-    lines += [f"- **phase {old} → phase {new}**\n" for old, new in sorted(phase_map.items())]
-    lines += [f"- **branch {old} → {new}**\n" for old, new in sorted(branch_map.items())]
+    """The ID-map entry, in CONVENTIONS § HISTORY entries' shape: one line per renumbered
+    ID, phase and branch, each starting with its new name so a grep for either finds it."""
+    lines = [f"\n## {date}: merge-docs merged {move} into docs/ with {keep}, IDs renumbered "
+             f"({touched(id_map, phase_map)})\n\n",
+             f"- **Kept IDs:** {keep} kept its IDs; {move}'s IDs and phase numbers moved to the next "
+             f"free numbers above them, so the merged set has no clashing ID.\n"]
+    lines += [f"- **{id_map[old]}:** was {old} in {move}, moved to the next free number.\n"
+              for old in sorted(id_map, key=sort_key)]
+    lines += [f"- **Phase {new}:** was phase {old} in {move}, moved to the next free number.\n"
+              for old, new in sorted(phase_map.items())]
+    lines += [f"- **Branch {new}:** was {old}, renamed with its phase.\n"
+              for old, new in sorted(branch_map.items())]
     return "".join(lines)
 
 
@@ -304,9 +351,22 @@ def branch_renames(root, kept, moved, phase_map):
     return out
 
 
+def rename_all(root, branch_map):
+    """Rename every moved branch, or none: when one rename fails, the ones before it are
+    renamed back (D51, N6.3)."""
+    done = []
+    for old, new in branch_map.items():
+        r = git(root, "branch", "-m", old, new)
+        if r.returncode != 0:
+            for o, n in reversed(done):
+                git(root, "branch", "-m", n, o)
+            raise MergeError(f"renaming {old} failed: {r.stderr.strip()}; earlier renames undone")
+        done.append((old, new))
+
+
 # ---------- the merge ----------
 
-def merge(root, keep, move, date=None, rename_branches=False, append=append_text):
+def merge(root, keep, move, date=None, rename_branches=False):
     """Merge <root>/<move> into <root>/<keep>'s IDs at <root>/docs. Returns the maps."""
     root = os.path.abspath(root)
     date = date or datetime.date.today().isoformat()
@@ -343,14 +403,11 @@ def merge(root, keep, move, date=None, rename_branches=False, append=append_text
                 f.write(text)
         hist = os.path.join(stage, "HISTORY.md")
         try:
-            append(hist, entry)
+            append_text(hist, entry)
         except OSError as e:
             raise MergeError(f"HISTORY write failed: {e}")
         confirm(hist, entry)
-        for old, new in branch_map.items():
-            r = git(root, "branch", "-m", old, new)
-            if r.returncode != 0:
-                raise MergeError(f"renaming {old} failed: {r.stderr.strip()}")
+        rename_all(root, branch_map)
     except BaseException:
         shutil.rmtree(stage, ignore_errors=True)
         raise

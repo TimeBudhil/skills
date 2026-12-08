@@ -29,6 +29,7 @@ Shared rules for every doc the pack writes. Templates and skills point here and 
 - **Retiring R, N, S, X or D:** the line or row stays where it is; its text becomes `_Retired YYYY-MM-DD: <reason, or the ID that replaces it>._` and its old text goes to HISTORY. Moving an item between buckets gives it a new ID in the new bucket and retires the old one.
 - **Closing an O:** an answered or dropped open question is removed from REQUIREMENTS; its answer (often a new D) goes to HISTORY under the O-id. Its number is never reused.
 - References between docs use the bare ID (`R3.2`, `D4`), so a grep for the ID finds every use.
+- **merge-docs' exception** (D25): merging two doc sets is the one time IDs are renumbered. The moved set's IDs and phase numbers move to the next free ones above the kept set's, everywhere in that set, HISTORY included, and one HISTORY entry maps every old ID to its new one, so an old ID is still traced.
 
 ## Status tags
 
@@ -57,6 +58,7 @@ HISTORY.md is append-only, newest at the bottom. A skill appends without reading
 
 - Every D-id has an entry line that starts with its `**<ID>`, so a grep for the ID finds its why. A revised decision gets a new entry, so the latest why is the last match.
 - An entry is never edited after it's written. A later change gets a new entry.
+- **merge-docs' exception** (D25): a merge rewrites the moved set's entries with their new IDs (§ IDs) and interleaves both sets' entries by date, so newest stays at the bottom; its ID-map entry comes last, with one line per renumbered ID, `- **<new ID>:** was <old ID> in <set>…`. For a renumbered D-id that map line is the last match; its why is the match before it.
 
 ## Archiving a phase
 
@@ -77,9 +79,11 @@ Every skill that writes docs ends with this step, after its own docs are written
 2. **On no:** stop. Don't read, write or touch `docs/JUMPPOINT.md`; it stays unchanged. Say `/update-jumppoint` refreshes it anytime.
 3. **On yes:** start one subagent (the Agent tool) with this one-line brief, and do nothing else with JUMPPOINT yourself:
 
-   > Run the update-jumppoint skill on this project's docs/ and reply with exactly one line: the file's line count and the next phase it names, or the error.
+   > Run the update-jumppoint skill on this project's docs/ as the offer protocol's relay: reply first with only your proposed next step, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count and the next step it names, or the error.
 
 4. **Relay, in two steps** (D48). The subagent first replies with one line: its proposed next step, worked out from the project's state. Ask the user to write the next step, with the proposal as the suggested answer. Send the answer back to the same subagent (SendMessage), which writes JUMPPOINT with the answer, not the proposal, when they differ, and replies with its one line. Show the user that line as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
+
+**wireframe's exception** (R17.2): wireframe makes no offer, so a run leaves exactly one HISTORY entry in `docs/`. A skill it hands over to (grill-requirements, to-flows) still makes its own.
 
 **implement-phase's exception** (D30): at the end of a phase, implement-phase doesn't ask step 1's question. It always runs update-jumppoint with the relay above and commits JUMPPOINT on the phase branch through its script, never on the default branch, so one merge carries the code, the archive and the next step (§ Dev flow).
 
