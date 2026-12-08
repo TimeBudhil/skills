@@ -110,6 +110,24 @@ class ToPlanReadIsBounded(unittest.TestCase):
         self.assertIn("^## (Decisions|Open Questions)", text)
 
 
+class ToPlanAsksOneOrSeveral(unittest.TestCase):
+    """R4.4 (D31): to-plan asks "one phase or several?" before grouping any R-ids."""
+
+    def setUp(self):
+        self.step2 = dict(steps(skill("to-plan")))["2"]
+
+    def test_question_comes_before_grouping(self):
+        ask = self.step2.find("one phase or several?")
+        self.assertNotEqual(ask, -1, "step 2 doesn't ask 'one phase or several?'")
+        self.assertLess(ask, self.step2.find("- **Unit:**"), "the question must come before the grouping rules")
+
+    def test_one_puts_every_in_scope_r_id_in_a_single_new_phase(self):
+        self.assertRegex(self.step2, r"On \*\*one\*\*[^\n]*every In-Scope R-id[^\n]*single new phase")
+
+    def test_several_plans_as_before(self):
+        self.assertRegex(self.step2, r"On \*\*several\*\*")
+
+
 class ImplementPhase(unittest.TestCase):
     """Fix-list items 1, 2, 3 and 9."""
 
@@ -174,6 +192,38 @@ class CrossSkillImports(unittest.TestCase):
         text = read(os.path.join(ROOT, "skills/implement-phase/scripts/phase_git.py"))
         self.assertNotRegex(text, r'"✅" if status')
         self.assertIn("update_status.STATUSES", text)
+
+
+class UpdateJumppointRelay(unittest.TestCase):
+    """R9.4, D23, D48: update-jumppoint proposes a next step from the project's state and
+    lets the user write it; in a subagent, through the two-step relay of CONVENTIONS."""
+
+    def setUp(self):
+        self.text = skill("update-jumppoint")
+
+    def test_state_to_proposal_rules(self):
+        body = self.text
+        # Each project state names the skill it proposes.
+        for state, proposal in [
+            (r"no `docs/REQUIREMENTS\.md`", "grill-requirements"),
+            (r"no PLAN", "to-plan"),
+            (r"no folder under `docs/phases/`", "to-phase-doc"),
+            (r"no `tasks/`", "to-tasks"),
+            (r"frontier tasks", "implement-phase"),
+            (r"every phase .*`✅`", "grill-requirements"),
+        ]:
+            with self.subTest(state=state):
+                self.assertRegex(body, rf"(?m)^\s*- .*{state}.*`{proposal}`")
+        self.assertIn("no fixed default", body)
+
+    def test_two_step_relay(self):
+        body = self.text
+        self.assertIn("§ Offer protocol", body)
+        # Subagent: proposal first, nothing written yet; then writes the answer, not the proposal.
+        self.assertRegex(body, r"(?i)in a subagent.*reply with .*proposal.*before writing")
+        self.assertRegex(body, r"(?i)write.*the user's (answer|next step).*not the proposal")
+        self.assertRegex(body, r"(?i)by hand.*ask")
+        self.assertIn("Proposed next step:", body)
 
 
 class ReadmeSkillStatus(unittest.TestCase):
