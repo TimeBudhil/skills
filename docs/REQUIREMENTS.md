@@ -166,11 +166,11 @@ _Last updated: 2026-12-07_
 | R17.2 | Leaves in docs/ only one HISTORY line with the Figma link or folder path and the flows it settled, then offers grill-requirements | The docs/ diff after a run is one HISTORY entry | `⬜` |
 | R17.3 | Optional: no skill requires it before front-end work | The main flow runs on a front-end project with no wireframe run | `⬜` |
 
-### R18: VISUAL-IDENTITY doc `⬜`
+### R18: VISUAL-IDENTITY doc `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R18.1 | The pack ships `templates/VISUAL-IDENTITY.md`: fixed headings for principles, tokens (colour, type, spacing), layout and how it was picked, with a line budget (D34) | Template exists with fixed headings and a budget rule | `⬜` |
+| R18.1 | The pack ships `templates/VISUAL-IDENTITY.md`: fixed headings for principles, tokens (colour, type, spacing), layout and how it was picked, with a line budget (D34) | Template exists with fixed headings and a budget rule | `🟡` |
 | R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `⬜` |
 | R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `⬜` |
 
