@@ -100,14 +100,14 @@ _Last updated: 2026-12-07_
 | R8.3 | Sets phase status in PLAN; done when all its tasks are ✅ | Phase flips only when every task is ✅ | `✅` |
 | R8.4 | Never edits JUMPPOINT | JUMPPOINT unchanged by update-status | `✅` |
 
-### R9: update-jumppoint `🟡`
+### R9: update-jumppoint `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R9.1 | Creates or rewrites JUMPPOINT.md: read/update rules, doc index, next phase + links to its phase.md and R-ids, open questions blocking it | All four sections present; every link resolves | `✅` |
 | R9.2 | Each writing skill except implement-phase (R7.6) offers it as its last step; on yes it runs in a subagent | The user is asked; the main context doesn't load the update | `🔵` |
 | R9.3 | Can be run by hand | `/update-jumppoint` works on its own | `✅` |
-| R9.4 | Proposes the next step from the project's state (e.g. no phase doc → to-phase-doc; phase done and next one not grilled → grill) and asks the user to confirm or change it; no fixed default (D23) | Each run asks with a stated proposal; the written Next matches the answer | `🟡` |
+| R9.4 | Proposes the next step from the project's state (e.g. no phase doc → to-phase-doc; phase done and next one not grilled → grill) and asks the user to confirm or change it; no fixed default (D23) | Each run asks with a stated proposal; the written Next matches the answer | `✅` |
 
 ### R10: gather-jumppoint `✅`
 
