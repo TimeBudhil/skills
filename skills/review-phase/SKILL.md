@@ -20,6 +20,8 @@ Both axes run as **parallel sub-agents** so they don't pollute each other's cont
 - **Spec:** `docs/phases/NN-slug/phase.md`, every task file in its `tasks/` folder, and each R and N row they name, found by grepping `docs/REQUIREMENTS.md` for the ID (never read REQUIREMENTS whole). A bare capability such as `R3` stands for all its children.
 - **Input:** the phase number (or `NN-slug`), and optionally the branch to review. If the user names no phase, ask which.
 
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
 This skill reads and reports. It writes no file, edits no status and commits nothing; fixes are the caller's job.
 
 ## Process

@@ -61,11 +61,32 @@ class HuhRepitchRules(unittest.TestCase):
         self.assertIn("§ Free-text answers", self.text)
 
 
+# A skill asks the user a question when it uses AskUserQuestion or tells the agent to ask
+# ("ask which phase", "ask the user", "ask if ...", "Then ask:"). The frontmatter is left
+# out, so "when the user asks ..." in a description doesn't count.
+ASKS = re.compile(r"AskUserQuestion|\bask (which|the user|if|whether|before)\b|^Then ask:", re.I | re.M)
+
+
+def body(text):
+    return re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
+
+
+def asks_the_user(text):
+    return ASKS.search(body(text)) is not None
+
+
 class QuestionSkillsPointToFreeTextRule(unittest.TestCase):
-    """R20.2: every SKILL.md that uses AskUserQuestion points to the free-text rule."""
+    """R20.2: every SKILL.md that asks the user a question points to the free-text rule,
+    with or without AskUserQuestion."""
+
+    def test_detects_plain_asks(self):
+        self.assertTrue(asks_the_user("If they name none, ask which phase."))
+        self.assertTrue(asks_the_user("Then ask:\n"))
+        self.assertTrue(asks_the_user("stop and ask the user."))
+        self.assertFalse(asks_the_user("---\ndescription: when the user asks where things stand\n---\nRead-only."))
 
     def test_pointer(self):
-        askers = [p for p in SKILLS if "AskUserQuestion" in read(p)]
+        askers = [p for p in SKILLS if asks_the_user(read(p))]
         self.assertTrue(askers)
         for path in askers:
             with self.subTest(skill=os.path.basename(os.path.dirname(path))):
