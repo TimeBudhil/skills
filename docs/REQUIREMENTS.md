@@ -156,7 +156,7 @@ _Last updated: 2026-12-07_
 | R16.1 | Copies Pocock's prototype (logic and UI branches) with MIT attribution, in the pack's terms; the logic branch is the proof-of-concept flow (D27, D28) | SKILL.md names its origin; README NOTICE lists it; no "issue" wording left | `✅` |
 | R16.2 | Writes logic prototypes to `prototypes/<slug>/` at the project root, and UI prototypes to their own `prototypes/<slug>/` folder inside the app with a throwaway route; adds each folder to .gitignore if missing (D32) | After a run, `git status` shows no prototype files and .gitignore lists each prototypes folder used | `✅` |
 | R16.3 | Records the verdict: a settled choice becomes a D-id plus a HISTORY line naming the prototype folder; a lesson with no choice is one HISTORY line (D33) | Every finished run leaves one HISTORY entry; a settled choice greps to a D-id | `✅` |
-| R16.4 | The UI branch offers to write or update VISUAL-IDENTITY once the user picks a variant (D34) | The offer is asked; on yes the doc matches its template | `⬜` |
+| R16.4 | The UI branch offers to write or update VISUAL-IDENTITY once the user picks a variant (D34) | The offer is asked; on yes the doc matches its template | `🟡` |
 
 ### R17: wireframe `⬜`
 
@@ -171,8 +171,8 @@ _Last updated: 2026-12-07_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R18.1 | The pack ships `templates/VISUAL-IDENTITY.md`: fixed headings for principles, tokens (colour, type, spacing), layout and how it was picked, with a line budget (D34) | Template exists with fixed headings and a budget rule | `✅` |
-| R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `⬜` |
-| R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `⬜` |
+| R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `🟡` |
+| R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `🟡` |
 
 ### R19: merge-docs `🟡`
 
@@ -200,7 +200,7 @@ _Last updated: 2026-12-07_
 | R21.3 | `to-flows` writes or updates one flow from the user's description, a wireframe or a prototype; the user can run it directly (D38) | `/to-flows` alone writes a valid flow file and its INDEX line | `✅` |
 | R21.4 | grill-requirements asks a designated set of flow questions and runs to-flows in a subagent with a brief of the answers, as the offer protocol runs update-jumppoint | After a grill run that named flows, each has a file; the main context loads only the subagent's result line | `🟡` |
 | R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `⬜` |
-| R21.6 | to-phase-doc reads the flow steps that cite the phase's R-ids; JUMPPOINT's doc index links INDEX.md | A phase.md whose R-ids appear in a flow cites its F-steps | `⬜` |
+| R21.6 | to-phase-doc reads the flow steps that cite the phase's R-ids; JUMPPOINT's doc index links INDEX.md | A phase.md whose R-ids appear in a flow cites its F-steps | `🟡` |
 
 ### R22: Attribution check `🟡`
 
@@ -251,7 +251,7 @@ _Queued ideas: not investigated yet, to be grilled later._
 | N1.3 | After creation, REQUIREMENTS.md is read by ID or section only (to-plan may read IDs and titles) | Skills grep or read sections, never the whole file | `✅` |
 | N1.4 | update-jumppoint runs in a subagent | Main session loads only its result line | `🔵` |
 | N1.5 | PLAN.md stays at or under 150 lines; done phases are one line each (D17) | `wc -l` ≤ 150 after every to-plan or update-status | `✅` |
-| N1.6 | VISUAL-IDENTITY.md stays at or under 60 lines | `wc -l` ≤ 60 after every write | `⬜` |
+| N1.6 | VISUAL-IDENTITY.md stays at or under 60 lines | `wc -l` ≤ 60 after every write | `🟡` |
 
 ### N2: Run consistency `🟡`
 

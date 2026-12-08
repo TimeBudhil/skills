@@ -6,7 +6,7 @@
 
 **Covers:** R16.4, R18.2, R18.3 [to-phase-doc], R21.5 [prototype], R21.6 [to-phase-doc], N1.6
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t14`)
 
 - [ ] R16.4's criterion holds: the offer is asked after a pick, and on yes the doc matches its template
 - [ ] N1.6's criterion holds: a written VISUAL-IDENTITY is at most 60 lines
