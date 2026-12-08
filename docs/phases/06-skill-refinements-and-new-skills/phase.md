@@ -1,6 +1,6 @@
 # Phase 06: Skill refinements and new skills
 
-_Written 2026-12-07 · closes R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.4, R15, R16, R17, R18, R19, R20, R21, R22 · checks N1.6, N6.3, N6.4, N6.5 · decisions D2, D11, D19, D20, D22–D51 · blocked by: 01, 02, 04 · status `🟡`_
+_Written 2026-12-07 · closes R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.4, R15, R16, R17, R18, R19, R20, R21, R22 · checks N1.6, N6.3, N6.4, N6.5 · decisions D2, D11, D19, D20, D22–D51 · blocked by: 01, 02, 04 · status `🔵`_
 
 ## Problem Statement
 
