@@ -72,8 +72,12 @@ def main():
     check(not leaked, "git status shows no prototype files" + (f": {leaked}" if leaked else ""))
     gitignore = text(after / ".gitignore")
     for d in dirs:
-        ignored = git(after, "check-ignore", "-q", str(d)).returncode == 0
-        check(ignored, f"{d} is ignored by git")
+        # The folder a run uses is prototypes/<slug>/ (rule 1), so check each slug folder;
+        # a rule that covers the whole prototypes folder covers them too.
+        slugs = [d / c.name for c in sorted((after / d).iterdir())] or [d]
+        for s in slugs:
+            ignored = git(after, "check-ignore", "-q", str(s)).returncode == 0
+            check(ignored, f"{s} is ignored by git")
         check("prototypes" in gitignore, f".gitignore names the prototypes folder ({d})")
 
     # R16.3

@@ -66,7 +66,7 @@ Every doc lives in the project's `docs/`. Its template, with the full rules, is 
 | `GLOSSARY.md` | One line per domain term | grill-requirements, then any skill that introduces a term | Every skill that writes prose, whole |
 | `phase.md` | One phase's problem, solution, user stories and decisions (`phases/NN-slug/phase.md`) | to-phase-doc | to-tasks, implement-phase, whole |
 | `tasks/NN-slug.md` | One vertical slice: what to build, blockers, covered IDs, status, checklist | to-tasks; update-status edits Status | implement-phase and its implementers |
-| `VISUAL-IDENTITY.md` | Optional: principles, tokens (colour, type, spacing), layout and how the look was picked, at most 60 lines | prototype or wireframe, after a yes to their offer | to-phase-doc, for phases that touch UI |
+| `VISUAL-IDENTITY.md` | Optional: principles, tokens (colour, type, spacing), layout and how the look was picked, at most 60 lines | prototype, after a yes to its offer | to-phase-doc, for phases that touch UI |
 | `flows/<kind>-<slug>.md` | One flow: its F-id, kind, trigger, numbered F-steps naming R or D ids, end state | to-flows | to-phase-doc, the steps that name its R-ids |
 | `flows/INDEX.md` | One line per flow, or `_None._`; always written | to-flows | JUMPPOINT's doc index links it; to-phase-doc, to-flows |
 
