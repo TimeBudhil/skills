@@ -58,7 +58,7 @@ def static():
     check(re.search(r"^_Adapted from Matt Pocock's `implement-spec` skill \(MIT", text, re.M),
           "names its Pocock source near the top (R1.3)")
     pack = set(os.listdir(os.path.join(ROOT, "skills")))
-    refs = set(re.findall(r'Skill tool with `?"?(?:skills:)?([a-z-]+)', text))
+    refs = set(re.findall(r'Skill tool with `?"?(?:[a-z-]*skills:)?([a-z-]+)', text))
     refs |= set(re.findall(r"`/([a-z-]+)`", text))
     refs |= set(re.findall(r"the `([a-z-]+)` skill", text))
     check(refs - pack == set() and {"update-status", "tdd", "review-phase"} <= refs,

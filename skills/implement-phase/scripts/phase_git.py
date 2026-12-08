@@ -13,8 +13,13 @@ the integration branch and without two of them taking the same task.
   fix     --phase NN                                    open the review-fixes worktree
   land    --phase NN --fixes                            merge the review fixes, remove worktree
   archive --phase NN [--choices TEXT ...]               HISTORY entry, then delete the folder (one commit)
+  jumppoint --phase NN                                  open a worktree at the tip for update-jumppoint
+  land    --phase NN --jumppoint                        commit its JUMPPOINT on the phase branch, remove worktree
+  handover --phase NN [--ci-timeout S]                  act on the merge mode: by hand, push + PR, or
+                                                        push + watch CI + merge (only on green)
 
-Exit codes: 0 done; 1 error; 2 claim refused; 3 land refused (fix and retry).
+Exit codes: 0 done; 1 error; 2 claim refused; 3 land refused (fix and retry), or handover
+stopped (not archived, no JUMPPOINT commit, or CI red or pending: no merge).
 """
 import argparse
 import datetime
@@ -81,9 +86,12 @@ def default_branch():
 class Phase:
     def __init__(self, num):
         self.num = num.zfill(2)
-        start = self.find_integration() or default_branch()
+        found = self.find_integration()
+        start = found or default_branch()
         dirs = [l for l in out("ls-tree", "-d", "--name-only", start, "docs/phases/").splitlines()
                 if os.path.basename(l).startswith(self.num + "-")]
+        if not dirs and found:  # archived: the folder is gone, the branch still names it
+            dirs = [f"docs/phases/{found.split('/', 1)[1]}"]
         if len(dirs) != 1:
             raise RuntimeError(f"expected one docs/phases/{self.num}-* folder on {start}, found {len(dirs)}")
         self.folder = dirs[0]
@@ -103,6 +111,12 @@ class Phase:
 
     def fixes_worktree(self):
         return os.path.join(toplevel(), WORKTREES, f"{self.slug}-fixes")
+
+    def jumppoint_worktree(self):
+        return os.path.join(toplevel(), WORKTREES, f"{self.slug}-jumppoint")
+
+    def archived(self, commit):
+        return not out("ls-tree", "--name-only", commit, self.folder)
 
     def worktree(self, task):
         return os.path.join(toplevel(), WORKTREES, f"{self.slug}-t{task}")
@@ -330,9 +344,122 @@ def cmd_archive(phase, a):
     print(f"archived phase {phase.num} on {phase.integration}")
 
 
+JUMPPOINT = "docs/JUMPPOINT.md"
+
+
+def cmd_jumppoint(phase, a):
+    """D30, R7.6: a detached worktree at the phase branch's tip (archive included), where
+    the update-jumppoint subagent writes JUMPPOINT; `land --jumppoint` commits it there."""
+    tip = phase.tip()
+    if not tip:
+        raise Refused(3, f"refused: {phase.integration} does not exist")
+    wt = phase.jumppoint_worktree()
+    if os.path.isdir(wt):
+        raise Refused(3, f"refused: {wt} already exists; land it with `land --jumppoint` or remove it")
+    exclude_worktrees()
+    git("worktree", "add", "-q", "--detach", wt, tip)
+    print(f"jumppoint worktree {wt} (at {phase.integration})")
+
+
+def land_jumppoint(phase):
+    wt_jp = phase.jumppoint_worktree()
+    if not os.path.isdir(wt_jp):
+        raise Refused(3, f"refused: {wt_jp} does not exist (run jumppoint first)")
+    changed = [l[3:] for l in git("status", "--porcelain", "-uall", cwd=wt_jp).stdout.splitlines()]
+    if JUMPPOINT not in changed:
+        raise Refused(3, f"refused: {JUMPPOINT} is unchanged in {wt_jp}; run update-jumppoint there first")
+    stray = [c for c in changed if c != JUMPPOINT]
+    if stray:
+        raise Refused(3, f"refused: {wt_jp} changed more than {JUMPPOINT}: {', '.join(stray)}")
+    text = open(os.path.join(wt_jp, JUMPPOINT), encoding="utf-8").read()
+
+    def make(wt, _tasks):
+        with open(os.path.join(wt, JUMPPOINT), "w", encoding="utf-8") as f:
+            f.write(text)
+        git("add", JUMPPOINT, cwd=wt)
+        git("commit", "-qm", f"jumppoint: phase {phase.num} next step", cwd=wt)
+        return []
+
+    on_integration(phase, make)
+    git("worktree", "remove", "--force", wt_jp, check=False)
+    print(f"committed {JUMPPOINT} on {phase.integration}")
+
+
+MODES = ("by hand", "push + PR", "push + watch CI + merge")
+MODE_RE = re.compile(r"Merge mode: (.*?)\s*$", re.M)
+
+
+def merge_mode(commit):
+    """D24, D49: the last `Merge mode: <mode>` line in REQUIREMENTS at a commit wins;
+    no line means by hand. Returns (mode, ignored lines that name no exact mode)."""
+    r = git("show", f"{commit}:docs/REQUIREMENTS.md", check=False)
+    found = [m.group(1).rstrip(".") for m in MODE_RE.finditer(r.stdout)]
+    exact = [m for m in found if m in MODES]
+    return (exact[-1] if exact else "by hand"), [m for m in found if m not in MODES]
+
+
+def before_push(phase):
+    """Runs on the phase branch before any push. The attribution check (D45, R22.2)
+    goes here."""
+
+
+def gh(*args, timeout=None):
+    try:
+        return subprocess.run(["gh", *args], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None
+
+
+def cmd_handover(phase, a):
+    """R7.7: hand the finished phase to the default branch by the project's merge mode.
+    by hand stops; push + PR pushes and opens a PR; push + watch CI + merge also watches
+    CI and merges only on green. Red or pending CI stops with no merge and no fix (D41, N6.4)."""
+    tip = phase.tip()
+    if not tip or not phase.archived(tip):
+        raise Refused(3, f"refused: phase {phase.num} is not archived on {phase.integration}; archive it first")
+    base = default_branch()
+    if JUMPPOINT not in out("diff", "--name-only", f"{base}...{tip}").split():
+        raise Refused(3, f"refused: {JUMPPOINT} isn't committed on {phase.integration}; "
+                         f"run jumppoint and land --jumppoint first")
+    mode, ignored = merge_mode(tip)
+    for line in ignored:
+        print(f"ignored `Merge mode: {line}`: not one of {', '.join(MODES)}")
+    print(f"merge mode: {mode}")
+    if mode == "by hand":
+        print(f"nothing pushed; push {phase.integration} and merge it into {base} yourself")
+        return
+    before_push(phase)
+    r = git("push", "-u", "origin", phase.integration, check=False)
+    if r.returncode:
+        raise RuntimeError(f"git push: {r.stderr.strip()}")
+    print(f"pushed {phase.integration} to origin")
+    title = out("log", "-1", "--format=%s", "--grep", "^archive: phase", tip).replace("archive: phase", "Phase", 1)
+    r = gh("pr", "create", "--base", base, "--head", phase.integration,
+           "--title", title or phase.integration,
+           "--body", f"Phase {phase.num}: code, archive and JUMPPOINT, built on {phase.integration}.")
+    if r.returncode:
+        raise RuntimeError(f"gh pr create: {(r.stderr or r.stdout).strip()}")
+    pr = r.stdout.strip().splitlines()[-1]
+    print(f"opened {pr}")
+    if mode == "push + PR":
+        return
+    r = gh("pr", "checks", pr, "--watch", timeout=a.ci_timeout)
+    if r is None:
+        raise Refused(3, f"CI still pending on {pr} after {a.ci_timeout:g}s; not merged, no fix attempted")
+    if r.returncode:
+        state = "pending" if r.returncode == 8 else "failed"
+        raise Refused(3, f"CI {state} on {pr}; not merged, no fix attempted:\n{(r.stdout + r.stderr).strip()}")
+    r = gh("pr", "merge", pr, "--merge")
+    if r.returncode:
+        raise RuntimeError(f"gh pr merge: {(r.stderr or r.stdout).strip()}")
+    print(f"CI green; merged {pr}")
+
+
 def cmd_land(phase, a):
     if a.fixes:
         return land_fixes(phase)
+    if a.jumppoint:
+        return land_jumppoint(phase)
     task = a.task.zfill(2)
     branch = phase.task_branch(task)
     wt_task = phase.worktree(task)
@@ -410,22 +537,26 @@ def cmd_cleanup(phase, a):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["status", "claim", "land", "cleanup", "fix", "archive"])
+    p.add_argument("command", choices=["status", "claim", "land", "cleanup", "fix", "archive", "jumppoint", "handover"])
     p.add_argument("--phase", required=True)
     p.add_argument("--task")
     p.add_argument("--tasks", help="comma list of task numbers: the targets (status) or the tasks this run claimed (cleanup)")
     p.add_argument("--fixes", action="store_true", help="land: merge the review-fixes branch")
+    p.add_argument("--jumppoint", action="store_true", help="land: commit the jumppoint worktree's JUMPPOINT")
+    p.add_argument("--ci-timeout", type=float, default=3600,
+                   help="handover: seconds to wait for CI before stopping as pending (default 3600)")
     p.add_argument("--choices", nargs="*", help="archive: notable choices that aren't D-ids, for HISTORY")
     p.add_argument("--idle-hours", type=float, default=24,
                    help="a claim whose branch has no commit for this long is stale (default 24)")
     a = p.parse_args(argv)
-    if a.command in ("claim", "land") and not a.task and not a.fixes:
+    if a.command in ("claim", "land") and not a.task and not a.fixes and not a.jumppoint:
         p.error(f"{a.command} needs --task")
     os.chdir(toplevel())
     try:
         phase = Phase(a.phase)
         {"status": cmd_status, "claim": cmd_claim, "land": cmd_land, "cleanup": cmd_cleanup,
-         "fix": cmd_fix, "archive": cmd_archive}[a.command](phase, a)
+         "fix": cmd_fix, "archive": cmd_archive, "jumppoint": cmd_jumppoint,
+         "handover": cmd_handover}[a.command](phase, a)
     except Refused as e:
         print(e)
         return e.code
