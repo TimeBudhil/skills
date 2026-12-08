@@ -6,9 +6,9 @@
 
 **Covers:** R15.1, R15.2
 
-**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t11`)
+**Status:** `✅` verified (branch `phase/06-skill-refinements-and-new-skills`)
 
-- [ ] R15.1's criterion holds: on a fixture, output names every non-retired S-id and no file changes
-- [ ] The SKILL reads REQUIREMENTS only by grep or section (no-whole-read check passes)
-- [ ] With no live S items it says so
-- [ ] R15.2's criterion holds: a picked S-id ends retired with a new R-id written by amend
+- [x] R15.1's criterion holds: on a fixture, output names every non-retired S-id and no file changes
+- [x] The SKILL reads REQUIREMENTS only by grep or section (no-whole-read check passes)
+- [x] With no live S items it says so
+- [x] R15.2's criterion holds: a picked S-id ends retired with a new R-id written by amend
