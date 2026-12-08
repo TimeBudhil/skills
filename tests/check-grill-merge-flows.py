@@ -138,6 +138,8 @@ def none(docs):
 
 def rerun(log, docs):
     asked = []
+    ran = [c for c in main_tool_uses(events(log)) if "REQUIREMENTS" in json.dumps(c.get("input", {}))]
+    check(bool(ran), "the re-run got as far as reading REQUIREMENTS (else nothing below is evidence)")
     for c in main_tool_uses(events(log)):
         if c["name"] == "AskUserQuestion" and QUESTION.search(json.dumps(c.get("input", {}))):
             asked.append(json.dumps(c["input"])[:160])
