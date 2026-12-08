@@ -53,14 +53,14 @@ _Last updated: 2026-12-07_
 | R3.4 | Keeps the current interview rules: four buckets, two-level IDs, acceptance criteria, rounds via AskUserQuestion with a recommended option | Output passes the template; every In-Scope/N child has a criterion | `✅` |
 | R3.5 | When the project has no merge-mode D-id, asks once how a finished phase reaches main (by hand, push + PR, or push + watch CI + merge; default by hand) and records it as a D-id (D24) | A first run on a new project leaves exactly one merge-mode D-id | `⬜` |
 
-### R4: to-plan `🟡`
+### R4: to-plan `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R4.1 | Groups R-ids into ordered phases with dependencies, defining phase boundaries, in PLAN.md | Every In-Scope R-id is in exactly one phase; no task text in PLAN | `✅` |
 | R4.2 | Marks which phases can run in parallel | Each phase lists "blocked by" phases or "none" | `✅` |
 | R4.3 | Re-run keeps numbers and contents of started or done phases | A re-run after a requirements change only adds or edits unstarted phases | `✅` |
-| R4.4 | Asks "one phase or several?" before grouping any R-ids (D31) | The question comes before PLAN is written; on "one", PLAN has a single phase holding every In-Scope R-id | `🟡` |
+| R4.4 | Asks "one phase or several?" before grouping any R-ids (D31) | The question comes before PLAN is written; on "one", PLAN has a single phase holding every In-Scope R-id | `✅` |
 
 ### R5: to-phase-doc `✅`
 
