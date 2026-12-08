@@ -142,20 +142,20 @@ _Last updated: 2026-12-07_
 |----|-------------|----------------------|--------|
 | R14.1 | Reviews a phase's branch against its phase.md, tasks and R rows, plus code standards; recreated from Pocock's code-review | Report lists each finding with file and the R/task it breaks | `✅` |
 
-### R15: stretch (Stretch viewer) `⬜`
+### R15: stretch (Stretch viewer) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R15.1 | Lists every live S item with its one line and its "why stretch", reading only REQUIREMENTS' Stretch section; read-only (D22) | Output names every non-retired S-id; transcript shows a section read only; no file changed | `⬜` |
-| R15.2 | The user picks items to promote; each is handed to amend (Stretch → In-Scope) | Each picked S-id ends retired with a new R-id, written by amend, not by stretch | `⬜` |
+| R15.1 | Lists every live S item with its one line and its "why stretch", reading only REQUIREMENTS' Stretch section; read-only (D22) | Output names every non-retired S-id; transcript shows a section read only; no file changed | `🟡` |
+| R15.2 | The user picks items to promote; each is handed to amend (Stretch → In-Scope) | Each picked S-id ends retired with a new R-id, written by amend, not by stretch | `🟡` |
 
-### R16: prototype `⬜`
+### R16: prototype `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R16.1 | Copies Pocock's prototype (logic and UI branches) with MIT attribution, in the pack's terms; the logic branch is the proof-of-concept flow (D27, D28) | SKILL.md names its origin; README NOTICE lists it; no "issue" wording left | `⬜` |
-| R16.2 | Writes logic prototypes to `prototypes/<slug>/` at the project root, and UI prototypes to their own `prototypes/<slug>/` folder inside the app with a throwaway route; adds each folder to .gitignore if missing (D32) | After a run, `git status` shows no prototype files and .gitignore lists each prototypes folder used | `⬜` |
-| R16.3 | Records the verdict: a settled choice becomes a D-id plus a HISTORY line naming the prototype folder; a lesson with no choice is one HISTORY line (D33) | Every finished run leaves one HISTORY entry; a settled choice greps to a D-id | `⬜` |
+| R16.1 | Copies Pocock's prototype (logic and UI branches) with MIT attribution, in the pack's terms; the logic branch is the proof-of-concept flow (D27, D28) | SKILL.md names its origin; README NOTICE lists it; no "issue" wording left | `🟡` |
+| R16.2 | Writes logic prototypes to `prototypes/<slug>/` at the project root, and UI prototypes to their own `prototypes/<slug>/` folder inside the app with a throwaway route; adds each folder to .gitignore if missing (D32) | After a run, `git status` shows no prototype files and .gitignore lists each prototypes folder used | `🟡` |
+| R16.3 | Records the verdict: a settled choice becomes a D-id plus a HISTORY line naming the prototype folder; a lesson with no choice is one HISTORY line (D33) | Every finished run leaves one HISTORY entry; a settled choice greps to a D-id | `🟡` |
 | R16.4 | The UI branch offers to write or update VISUAL-IDENTITY once the user picks a variant (D34) | The offer is asked; on yes the doc matches its template | `⬜` |
 
 ### R17: wireframe `⬜`
@@ -174,14 +174,14 @@ _Last updated: 2026-12-07_
 | R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `⬜` |
 | R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `⬜` |
 
-### R19: merge-docs `⬜`
+### R19: merge-docs `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R19.1 | Merges two doc sets (e.g. a monorepo's `backend/docs` and `frontend/docs`) into one set at the repo root `docs/` (D35) | After a run, root `docs/` holds one standard set and the source `docs/` folders are gone | `⬜` |
 | R19.2 | Runs restructure first on any source set not in the pack's layout | A source with non-standard docs is restructured before the merge | `⬜` |
-| R19.3 | One set keeps its IDs; the other's move to the next free numbers, and every reference in its docs, phases and tasks is rewritten (D25) | No moved text still uses an old ID; every link resolves | `⬜` |
-| R19.4 | Writes one HISTORY entry with the full old-to-new ID map | Every renumbered ID greps to its map line | `⬜` |
+| R19.3 | One set keeps its IDs; the other's move to the next free numbers, and every reference in its docs, phases and tasks is rewritten (D25) | No moved text still uses an old ID; every link resolves | `🟡` |
+| R19.4 | Writes one HISTORY entry with the full old-to-new ID map | Every renumbered ID greps to its map line | `🟡` |
 | R19.5 | Asks the user about each GLOSSARY term the two sets define differently | Merged GLOSSARY has one row per term; each clash was asked once | `⬜` |
 
 ### R20: huh (re-pitch) `⬜`
@@ -286,7 +286,7 @@ _Queued ideas: not investigated yet, to be grilled later._
 |----|-------------|----------------------|--------|
 | N6.1 | Archive writes the HISTORY summary before deleting the phase folder | A failed archive never leaves the folder deleted without a summary | `🔵` |
 | N6.2 | update-jumppoint asks before running, except as implement-phase's last step (R7.6) | User sees the prompt every time outside implement-phase | `🔵` |
-| N6.3 | merge-docs deletes the source doc sets only after its ID-map HISTORY entry is written and confirmed by grep | A failed HISTORY write leaves both sources in place | `⬜` |
+| N6.3 | merge-docs deletes the source doc sets only after its ID-map HISTORY entry is written and confirmed by grep | A failed HISTORY write leaves both sources in place | `🟡` |
 | N6.4 | The push + watch CI + merge mode never merges with CI failing or pending | A red or pending check stops the run with no merge | `⬜` |
 | N6.5 | The attribution check never rewrites a commit already on the remote | Pushed flagged commits are listed and unchanged | `🟡` |
 
