@@ -8,7 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t17`)
 
-- [ ] R19.1's criterion holds: after a fixture run, root `docs/` holds one standard set and the source `docs/` folders are gone
-- [ ] R19.2's criterion holds: a source not in the pack's layout is restructured before the merge
+- [x] R19.1's criterion holds: after a fixture run, root `docs/` holds one standard set and the source `docs/` folders are gone
+- [x] R19.2's criterion holds: a source not in the pack's layout is restructured before the merge
 - [ ] R19.5's criterion holds: each clashing term is asked once and the merged GLOSSARY has one row per term
-- [ ] The live-phase and JUMPPOINT checks are asked before any change (static check)
+- [x] The live-phase and JUMPPOINT checks are asked before any change (static check)
+
+_Unverified:_ R19.5's "asked once" half: the merged GLOSSARY had one row per term in both headless runs (`tests/run-merge-docs.sh`), but in neither transcript did the model print the User clash question before applying the answer preset in the prompt, so `tests/check-merge-docs.py` failed that check. Step 6 now says never to skip the question, even when the answer was given earlier (static test passes). Run 2 used that wording and still skipped it, and the two-run budget was spent. Asking in an interactive session is still unchecked.
