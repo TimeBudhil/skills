@@ -7,8 +7,12 @@ _Last updated: 2026-12-08_
 ## Next
 
 - **Phase 01: Foundation:** `🔵`, blocked by nothing; built, verification pending, as are 02 (State skills) and 04 (Build). Closes R1, R2, R3. 06 is `✅` and archived; PLAN has no later phase. See [PLAN.md § 01](PLAN.md#01-foundation).
-- **Next action:** Verify the `🔵` tasks of phases 01 (3 tasks), 02 (1) and 04 (2) so those phases can be archived; or, if new features are needed, run `grill-requirements` first to work out what they are. Context: [01 phase.md](phases/01-foundation/phase.md), [02 phase.md](phases/02-state-skills/phase.md), [04 phase.md](phases/04-build/phase.md).
-- **After that:** nothing is planned; no phase follows 06.
+- **Next action:** in this order:
+  1. Work out new features: run `grill-requirements` to capture them as R-ids, then `to-plan` for phase 07.
+  2. Promote Stretch items: run `stretch`, hand the picks to `amend`, then `to-plan`.
+  3. Verify the `🔵` tasks of phases 01 (3 tasks), 02 (1) and 04 (2) so those phases can be archived. Context: [01 phase.md](phases/01-foundation/phase.md), [02 phase.md](phases/02-state-skills/phase.md), [04 phase.md](phases/04-build/phase.md).
+  4. Housekeeping: record phase 06's choices without a D-id with `amend` (see HISTORY's phase 06 archive entry), and add `__pycache__/` to `.gitignore`.
+- **After that:** nothing is planned; no phase follows 06 yet.
 
 ## Open questions
 
