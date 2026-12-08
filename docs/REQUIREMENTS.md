@@ -158,13 +158,13 @@ _Last updated: 2026-12-07_
 | R16.3 | Records the verdict: a settled choice becomes a D-id plus a HISTORY line naming the prototype folder; a lesson with no choice is one HISTORY line (D33) | Every finished run leaves one HISTORY entry; a settled choice greps to a D-id | `✅` |
 | R16.4 | The UI branch offers to write or update VISUAL-IDENTITY once the user picks a variant (D34) | The offer is asked; on yes the doc matches its template | `🟡` |
 
-### R17: wireframe `⬜`
+### R17: wireframe `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R17.1 | Builds a low-fidelity prototype of the flows the user lists, spending fewer tokens than prototype: greyscale boxes, labels and links between screens, no styling; in Figma when a Figma MCP is connected, else as HTML in `prototypes/<slug>/` (D29, D32) | Output has no colour, font or image styling; with no Figma tools, a run produces HTML wireframes and doesn't fail | `⬜` |
-| R17.2 | Leaves in docs/ only one HISTORY line with the Figma link or folder path and the flows it settled, then offers grill-requirements | The docs/ diff after a run is one HISTORY entry | `⬜` |
-| R17.3 | Optional: no skill requires it before front-end work | The main flow runs on a front-end project with no wireframe run | `⬜` |
+| R17.1 | Builds a low-fidelity prototype of the flows the user lists, spending fewer tokens than prototype: greyscale boxes, labels and links between screens, no styling; in Figma when a Figma MCP is connected, else as HTML in `prototypes/<slug>/` (D29, D32) | Output has no colour, font or image styling; with no Figma tools, a run produces HTML wireframes and doesn't fail | `🟡` |
+| R17.2 | Leaves in docs/ only one HISTORY line with the Figma link or folder path and the flows it settled, then offers grill-requirements | The docs/ diff after a run is one HISTORY entry | `🟡` |
+| R17.3 | Optional: no skill requires it before front-end work | The main flow runs on a front-end project with no wireframe run | `🟡` |
 
 ### R18: VISUAL-IDENTITY doc `🟡`
 
@@ -199,7 +199,7 @@ _Last updated: 2026-12-07_
 | R21.2 | `docs/flows/INDEX.md` is always written: one line per flow (F-id, kind, file, purpose), or `_None._` | A project with no flows has INDEX.md saying `_None._` | `🟡` |
 | R21.3 | `to-flows` writes or updates one flow from the user's description, a wireframe or a prototype; the user can run it directly (D38) | `/to-flows` alone writes a valid flow file and its INDEX line | `✅` |
 | R21.4 | grill-requirements asks a designated set of flow questions and runs to-flows in a subagent with a brief of the answers, as the offer protocol runs update-jumppoint | After a grill run that named flows, each has a file; the main context loads only the subagent's result line | `🟡` |
-| R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `⬜` |
+| R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `🟡` |
 | R21.6 | to-phase-doc reads the flow steps that cite the phase's R-ids; JUMPPOINT's doc index links INDEX.md | A phase.md whose R-ids appear in a flow cites its F-steps | `🟡` |
 
 ### R22: Attribution check `🟡`
