@@ -2,13 +2,13 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## Next
 
-- **Phase 06: Skill refinements and new skills:** `⬜`, blocked by 01, 02, 04 (all `🔵`: built, verification pending; the user chose to build 06 now). Closes R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.4, R15–R22. See [PLAN.md § 06](PLAN.md#06-skill-refinements-and-new-skills).
-- **Next action:** `implement-phase 06`. Frontier tasks: [01 CONVENTIONS](phases/06-skill-refinements-and-new-skills/tasks/01-conventions-flows-devflow.md), [05 to-plan](phases/06-skill-refinements-and-new-skills/tasks/05-to-plan-one-phase.md), [09 attribution script](phases/06-skill-refinements-and-new-skills/tasks/09-attribution-script.md), [11 stretch](phases/06-skill-refinements-and-new-skills/tasks/11-stretch-skill.md), [13 prototype](phases/06-skill-refinements-and-new-skills/tasks/13-prototype-skill.md), [16 merge-docs script](phases/06-skill-refinements-and-new-skills/tasks/16-merge-docs-script.md). Context: [phases/06-skill-refinements-and-new-skills/phase.md](phases/06-skill-refinements-and-new-skills/phase.md).
-- **After that:** no phase follows 06. Separately, verify the `🔵` tasks of 01, 02 and 04 to archive them.
+- **Phase 01: Foundation:** `🔵`, blocked by nothing; built, verification pending, as are 02 (State skills) and 04 (Build). Closes R1, R2, R3. 06 is `✅` and archived; PLAN has no later phase. See [PLAN.md § 01](PLAN.md#01-foundation).
+- **Next action:** Verify the `🔵` tasks of phases 01 (3 tasks), 02 (1) and 04 (2) so those phases can be archived; or, if new features are needed, run `grill-requirements` first to work out what they are. Context: [01 phase.md](phases/01-foundation/phase.md), [02 phase.md](phases/02-state-skills/phase.md), [04 phase.md](phases/04-build/phase.md).
+- **After that:** nothing is planned; no phase follows 06.
 
 ## Open questions
 
@@ -20,6 +20,7 @@ None blocking.
 - **What to build:** [REQUIREMENTS.md](REQUIREMENTS.md), only the R/N/D ids the phase lists (grep the id). Never the whole file.
 - **Order and dependencies:** [PLAN.md](PLAN.md), only the current phase's section.
 - **Terms:** [GLOSSARY.md](GLOSSARY.md) when writing phase docs or tasks.
+- **Flows:** [flows/INDEX.md](flows/INDEX.md) lists them. Read a flow file only by grepping `docs/flows/` for the phase's R-ids (to-phase-doc does); never whole.
 - **The why behind a decision, or anything from the past:** [HISTORY.md](HISTORY.md), by grep only. Never opened by default.
 
 ## Update rules
@@ -43,5 +44,6 @@ Bump `_Last updated_` in each doc you change.
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Summary, In-Scope R, Stretch S, Out-of-Scope X, Non-functional N, Decisions D, Open Questions O |
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
+| [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._` |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Folders for 01, 02, 04 (`🔵`) and 06 (17 tasks, `⬜`); 03 and 05 archived |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Folders for 01, 02, 04 (`🔵`); 03, 05 and 06 archived |
