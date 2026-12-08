@@ -97,6 +97,24 @@ class DevFlow(unittest.TestCase):
         self.assertIn("last match wins", self.body)
         self.assertRegex(self.body, r"no merge-mode decision.*`by hand`")
 
+    def test_three_places_name_the_same_modes(self):
+        """D49: the modes in § Dev flow, grill-requirements' step 7 grep and phase_git.MODES agree,
+        and grill's grep matches the decision line phase_git reads."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("phase_git", PHASE_GIT)
+        pg = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pg)
+        conv = re.search(r"\*\*Merge mode\.\*\*.*?exactly one of (.*?)\. The last", self.body, re.S).group(1)
+        self.assertEqual(tuple(re.findall(r"`([^`]+)`", conv)), pg.MODES)
+        grill = read(os.path.join(ROOT, "skills", "grill-requirements", "SKILL.md"))
+        pattern = re.search(r"grep -nE '(Merge mode: [^']+)'", grill).group(1)
+        alts = re.search(r"\((.*)\)", pattern).group(1).split("|")
+        self.assertEqual(tuple(a.replace("\\+", "+") for a in alts), pg.MODES)
+        for mode in pg.MODES:
+            line = f"- **D7:** Merge mode: {mode}"
+            self.assertRegex(line, pattern)
+            self.assertEqual(pg.MODE_RE.search(line).group(1), mode)
+
     def test_new_window_warning_in_dev_flow(self):
         self.assertTrue(new_window_warning(self.body))
 

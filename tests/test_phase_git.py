@@ -611,12 +611,16 @@ class Handover(FinishedPhase):
 
     def decide(self, *modes):
         """Record merge-mode decisions in REQUIREMENTS on the phase branch, in order."""
+        self.append_requirements(*(f"- **D{i}:** Merge mode: {mode}" for i, mode in enumerate(modes, 1)))
+
+    def append_requirements(self, *lines):
+        """Append lines under a Decisions heading in REQUIREMENTS on the phase branch."""
         wt = os.path.join(self.tmp.name, "decide")
         git(self.repo, "worktree", "add", "-q", "--detach", wt, INT)
         with open(os.path.join(wt, "docs", "REQUIREMENTS.md"), "a", encoding="utf-8") as f:
             f.write("\n## Decisions\n\n")
-            for i, mode in enumerate(modes, 1):
-                f.write(f"- **D{i}:** Merge mode: {mode}\n")
+            for line in lines:
+                f.write(line + "\n")
         git(wt, "commit", "-qam", "decide merge mode")
         git(self.repo, "update-ref", f"refs/heads/{INT}", git(wt, "rev-parse", "HEAD"))
         git(self.repo, "worktree", "remove", "--force", wt)
@@ -722,6 +726,22 @@ class MergeModes(Handover):
         self.assertIn("push+PR", r.stdout)
         self.assertIn("merge mode: by hand", r.stdout)
         self.assertEqual(self.pushed(), "")
+
+
+    def test_prose_naming_merge_mode_is_not_a_decision(self):
+        """Only a D-id decision line counts: prose such as D49's own wording, a table row or a
+        bullet that only mentions `Merge mode:` is neither read nor reported as malformed."""
+        self.append_requirements(
+            "- **D49:** The merge-mode decision line reads `Merge mode: ` then exactly `by hand`, "
+            "`push + PR` or `push + watch CI + merge`; the last match wins.",
+            "| R3.5 | records Merge mode: push + PR as a D-id | ok | `✅` |",
+            "Merge mode: push + PR",
+            "- **D50:** Merge mode: by hand")
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("ignored", r.stdout)
+        self.assertIn("merge mode: by hand", r.stdout)
+        self.assertEqual(self.gh_calls(), [])
 
 
 class AttributionBeforePush(Handover):

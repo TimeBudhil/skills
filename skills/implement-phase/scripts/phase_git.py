@@ -470,12 +470,14 @@ def land_jumppoint(phase):
 
 
 MODES = ("by hand", "push + PR", "push + watch CI + merge")
-MODE_RE = re.compile(r"Merge mode: (.*?)\s*$", re.M)
+# Only a decision line counts (`- **D<n>:** Merge mode: <mode>`, as grill-requirements writes it),
+# so prose that mentions `Merge mode:` (D49 itself, a table row) is neither read nor reported.
+MODE_RE = re.compile(r"^- \*\*D\d+:\*\* Merge mode: (.*?)\s*$", re.M)
 
 
 def merge_mode(commit):
-    """D24, D49: the last `Merge mode: <mode>` line in REQUIREMENTS at a commit wins;
-    no line means by hand. Returns (mode, ignored lines that name no exact mode)."""
+    """D24, D49: the last `Merge mode: <mode>` decision line in REQUIREMENTS at a commit wins;
+    no such line means by hand. Returns (mode, ignored lines that name no exact mode)."""
     r = git("show", f"{commit}:docs/REQUIREMENTS.md", check=False)
     found = [m.group(1).rstrip(".") for m in MODE_RE.finditer(r.stdout)]
     exact = [m for m in found if m in MODES]
