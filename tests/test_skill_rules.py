@@ -172,6 +172,19 @@ class ImplementPhase(unittest.TestCase):
         self.assertRegex(body, r"red or pending[^.]*no fix")
         self.assertNotRegex(body, r"(?i)fix (the|a) (red |failing )?(CI|build)")
 
+    def test_hand_over_runs_the_attribution_check_and_by_hand_names_it(self):
+        """R22.2, D45, D46: the push modes run the check before the push; by hand names
+        its command; pushed flagged commits are listed, a failed check stops; no hook."""
+        body = dict(steps(self.text))["6"]
+        self.assertRegex(body, r"check_attribution\.py --branch phase/NN-slug --base")
+        self.assertRegex(body, r"before `git push`")
+        self.assertIn("`cleaned", body)
+        self.assertIn("`pushed", body)
+        self.assertRegex(body, r"exits 1 with nothing pushed")
+        conv = section(read(os.path.join(ROOT, "templates", "CONVENTIONS.md")), "Dev flow")
+        self.assertIn("check_attribution.py", conv)
+        self.assertIn("No git hook", conv)
+
 
 class ToTasksCoversGuard(unittest.TestCase):
     """Fix-list item 7: a task covers only IDs of its own phase."""

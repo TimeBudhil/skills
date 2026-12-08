@@ -16,7 +16,8 @@ the integration branch and without two of them taking the same task.
   jumppoint --phase NN                                  open a worktree at the tip for update-jumppoint
   land    --phase NN --jumppoint                        commit its JUMPPOINT on the phase branch, remove worktree
   handover --phase NN [--ci-timeout S]                  act on the merge mode: by hand, push + PR, or
-                                                        push + watch CI + merge (only on green)
+                                                        push + watch CI + merge (only on green); the
+                                                        push modes run check_attribution.py first
 
 Exit codes: 0 done; 1 error; 2 claim refused; 3 land refused (fix and retry), or handover
 stopped (not archived, no JUMPPOINT commit, or CI red or pending: no merge).
@@ -398,9 +399,30 @@ def merge_mode(commit):
     return (exact[-1] if exact else "by hand"), [m for m in found if m not in MODES]
 
 
-def before_push(phase):
-    """Runs on the phase branch before any push. The attribution check (D45, R22.2)
-    goes here."""
+CHECK_ATTRIBUTION = os.path.join(HERE, "check_attribution.py")
+
+
+def attribution_command(phase, base):
+    """The attribution check on the phase's own commits (base..phase branch), as the
+    by-hand report names it and the push modes run it."""
+    return ["python3", CHECK_ATTRIBUTION, "--branch", phase.integration, "--base", base]
+
+
+def before_push(phase, base):
+    """R22.2, D45, D46: run the attribution check on the phase branch before any push.
+    Flagged unpushed commits are cleaned in place; the push then sends the cleaned branch.
+    Exit 2 (flagged commits already on the remote) doesn't stop the push: they're only
+    listed (N6.5), and stopping can't remove them without rewriting remote history.
+    Exit 1 (the check failed) stops before anything is pushed."""
+    cmd = [sys.executable, *attribution_command(phase, base)[1:]]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode not in (0, 2):
+        raise RuntimeError(f"attribution check failed; nothing pushed: {(r.stderr or r.stdout).strip()}")
+    for line in r.stdout.strip().splitlines():
+        print(f"attribution: {line}")
+    if r.returncode == 2:
+        print("attribution: the commits listed as pushed are already on the remote; "
+              "left as they are (never rewritten, N6.5)")
 
 
 def gh(*args, timeout=None):
@@ -426,9 +448,12 @@ def cmd_handover(phase, a):
         print(f"ignored `Merge mode: {line}`: not one of {', '.join(MODES)}")
     print(f"merge mode: {mode}")
     if mode == "by hand":
-        print(f"nothing pushed; push {phase.integration} and merge it into {base} yourself")
+        print(f"nothing pushed; before you push, run the attribution check: "
+              f"{' '.join(attribution_command(phase, base))}")
+        print(f"then push {phase.integration} and merge it into {base} yourself")
         return
-    before_push(phase)
+    before_push(phase, base)
+    tip = phase.tip()
     r = git("push", "-u", "origin", phase.integration, check=False)
     if r.returncode:
         raise RuntimeError(f"git push: {r.stderr.strip()}")

@@ -8,6 +8,6 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t10`)
 
-- [ ] R22.2's criterion holds: a push-mode run on a fixture with a flagged commit calls the script before `git push` and the pushed branch has no flagged unpushed commit (unit)
-- [ ] The by-hand report names the script command
-- [ ] No git hook is installed (static check)
+- [x] R22.2's criterion holds: a push-mode run on a fixture with a flagged commit calls the script before `git push` and the pushed branch has no flagged unpushed commit (unit)
+- [x] The by-hand report names the script command
+- [x] No git hook is installed (static check)
