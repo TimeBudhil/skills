@@ -158,13 +158,13 @@ _Last updated: 2026-12-07_
 | R16.3 | Records the verdict: a settled choice becomes a D-id plus a HISTORY line naming the prototype folder; a lesson with no choice is one HISTORY line (D33) | Every finished run leaves one HISTORY entry; a settled choice greps to a D-id | `✅` |
 | R16.4 | The UI branch offers to write or update VISUAL-IDENTITY once the user picks a variant (D34) | The offer is asked; on yes the doc matches its template | `🟡` |
 
-### R17: wireframe `🟡`
+### R17: wireframe `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R17.1 | Builds a low-fidelity prototype of the flows the user lists, spending fewer tokens than prototype: greyscale boxes, labels and links between screens, no styling; in Figma when a Figma MCP is connected, else as HTML in `prototypes/<slug>/` (D29, D32) | Output has no colour, font or image styling; with no Figma tools, a run produces HTML wireframes and doesn't fail | `🟡` |
-| R17.2 | Leaves in docs/ only one HISTORY line with the Figma link or folder path and the flows it settled, then offers grill-requirements | The docs/ diff after a run is one HISTORY entry | `🟡` |
-| R17.3 | Optional: no skill requires it before front-end work | The main flow runs on a front-end project with no wireframe run | `🟡` |
+| R17.1 | Builds a low-fidelity prototype of the flows the user lists, spending fewer tokens than prototype: greyscale boxes, labels and links between screens, no styling; in Figma when a Figma MCP is connected, else as HTML in `prototypes/<slug>/` (D29, D32) | Output has no colour, font or image styling; with no Figma tools, a run produces HTML wireframes and doesn't fail | `✅` |
+| R17.2 | Leaves in docs/ only one HISTORY line with the Figma link or folder path and the flows it settled, then offers grill-requirements | The docs/ diff after a run is one HISTORY entry | `✅` |
+| R17.3 | Optional: no skill requires it before front-end work | The main flow runs on a front-end project with no wireframe run | `✅` |
 
 ### R18: VISUAL-IDENTITY doc `🟡`
 
@@ -174,15 +174,15 @@ _Last updated: 2026-12-07_
 | R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `🟡` |
 | R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `🟡` |
 
-### R19: merge-docs `🟡`
+### R19: merge-docs `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R19.1 | Merges two doc sets (e.g. a monorepo's `backend/docs` and `frontend/docs`) into one set at the repo root `docs/` (D35) | After a run, root `docs/` holds one standard set and the source `docs/` folders are gone | `🟡` |
-| R19.2 | Runs restructure first on any source set not in the pack's layout | A source with non-standard docs is restructured before the merge | `🟡` |
+| R19.1 | Merges two doc sets (e.g. a monorepo's `backend/docs` and `frontend/docs`) into one set at the repo root `docs/` (D35) | After a run, root `docs/` holds one standard set and the source `docs/` folders are gone | `🔵` |
+| R19.2 | Runs restructure first on any source set not in the pack's layout | A source with non-standard docs is restructured before the merge | `🔵` |
 | R19.3 | One set keeps its IDs; the other's move to the next free numbers, and every reference in its docs, phases and tasks is rewritten (D25) | No moved text still uses an old ID; every link resolves | `✅` |
 | R19.4 | Writes one HISTORY entry with the full old-to-new ID map | Every renumbered ID greps to its map line | `✅` |
-| R19.5 | Asks the user about each GLOSSARY term the two sets define differently | Merged GLOSSARY has one row per term; each clash was asked once | `🟡` |
+| R19.5 | Asks the user about each GLOSSARY term the two sets define differently | Merged GLOSSARY has one row per term; each clash was asked once | `🔵` |
 
 ### R20: huh (re-pitch) `✅`
 
@@ -202,12 +202,12 @@ _Last updated: 2026-12-07_
 | R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `🟡` |
 | R21.6 | to-phase-doc reads the flow steps that cite the phase's R-ids; JUMPPOINT's doc index links INDEX.md | A phase.md whose R-ids appear in a flow cites its F-steps | `🟡` |
 
-### R22: Attribution check `🟡`
+### R22: Attribution check `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R22.1 | A script flags commits whose author or committer is Claude/Anthropic, or whose message has a `Co-Authored-By: Claude` trailer or a "Generated with Claude Code" line (D44) | On a fixture branch with one of each, it flags exactly those commits | `✅` |
-| R22.2 | The script runs on demand, and implement-phase calls it on the phase branch before pushing in the push + PR and push + watch CI + merge modes; no git hook (D45) | A push-mode run on a fixture with a flagged commit calls the script before `git push` | `⬜` |
+| R22.2 | The script runs on demand, and implement-phase calls it on the phase branch before pushing in the push + PR and push + watch CI + merge modes; no git hook (D45) | A push-mode run on a fixture with a flagged commit calls the script before `git push` | `✅` |
 | R22.3 | On a hit, it strips the attribution from unpushed commits (drops the trailer and line, resets author and committer to the user's git identity); pushed commits are only listed (D46) | After a run, the branch's unpushed commits have no flagged commit | `✅` |
 
 ## Stretch

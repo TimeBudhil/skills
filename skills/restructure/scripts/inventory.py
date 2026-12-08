@@ -15,8 +15,8 @@ Prints one line per section, files sorted by path, sections in file order:
 
 With --layout, says whether the project is already in the standard set (a
 re-run): prints `standard` when docs/REQUIREMENTS.md, docs/GLOSSARY.md and
-docs/HISTORY.md exist and every source doc is a standard doc or under
-docs/phases/; else `not standard`, then one `missing: <path>` or
+docs/HISTORY.md exist and every source doc is a standard doc, under
+docs/phases/ or a flow file under docs/flows/; else `not standard`, then one `missing: <path>` or
 `outside: <path>` line per reason.
 """
 import os
@@ -54,12 +54,13 @@ def sections(text):
 STANDARD = ("REQUIREMENTS.md", "GLOSSARY.md", "HISTORY.md", "PLAN.md", "JUMPPOINT.md")
 REQUIRED = ("REQUIREMENTS.md", "GLOSSARY.md", "HISTORY.md")
 PHASE_FILE = re.compile(r"^docs/phases/\d\d-[a-z0-9]+(-[a-z0-9]+)*/(phase\.md|tasks/\d\d-[a-z0-9]+(-[a-z0-9]+)*\.md)$")
+FLOW_FILE = re.compile(r"^docs/flows/(INDEX|[a-z0-9]+(-[a-z0-9]+)*)\.md$")  # CONVENTIONS § Layout (D36)
 
 
 def layout(root):
     reasons = [f"missing: docs/{d}" for d in REQUIRED if not os.path.isfile(os.path.join(root, "docs", d))]
     reasons += [f"outside: {p}" for p in sorted(source_docs(root))
-                if p not in {f"docs/{d}" for d in STANDARD} and not PHASE_FILE.match(p)]
+                if p not in {f"docs/{d}" for d in STANDARD} and not PHASE_FILE.match(p) and not FLOW_FILE.match(p)]
     print("\n".join(["not standard"] + reasons) if reasons else "standard")
 
 

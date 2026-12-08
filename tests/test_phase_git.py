@@ -1,6 +1,7 @@
 """implement-phase's git helper (phase 04 tasks 03 and 04: R7.1 subset, R7.2, R7.3;
 phase 06 task 07: R7.6 JUMPPOINT on the phase branch, R7.7 and N6.4 merge modes;
-phase 06 task 08: R7.8 unmerged blockers, R7.9 parallel phases, R2.9 dev-flow override),
+phase 06 task 08: R7.8 unmerged blockers, R7.9 parallel phases, R2.9 dev-flow override;
+phase 06 task 10: R22.2 the attribution check before the push),
 tested at the D20 seam: run the script on the calc fixture from
 tests/make-implement-phase-fixture.sh and check only the docs and branches it leaves.
 
@@ -591,9 +592,9 @@ class JumppointOnPhaseBranch(FinishedPhase):
         self.assertEqual(git(self.repo, "rev-parse", INT), before)
 
 
-class MergeModes(FinishedPhase):
-    """R7.7, D24, D41, D49, N6.4: `handover` acts on the project's merge mode, read from
-    REQUIREMENTS on the phase branch (last `Merge mode:` line wins; none means by hand)."""
+class Handover(FinishedPhase):
+    """The finished, archived phase with JUMPPOINT committed, a stub `gh` on PATH and
+    helpers to record merge-mode decisions and read what reached the remote."""
 
     def setUp(self):
         super().setUp()
@@ -635,6 +636,12 @@ class MergeModes(FinishedPhase):
     def assert_main_unmoved(self):
         self.assertEqual(git(self.remote, "rev-parse", "main"), git(self.repo, "rev-parse", "fixture-base^{commit}"))
         self.assertEqual(git(self.repo, "rev-parse", "main"), git(self.repo, "rev-parse", "fixture-base^{commit}"))
+
+
+
+class MergeModes(Handover):
+    """R7.7, D24, D41, D49, N6.4: `handover` acts on the project's merge mode, read from
+    REQUIREMENTS on the phase branch (last `Merge mode:` line wins; none means by hand)."""
 
     def test_no_decision_is_by_hand_and_pushes_nothing(self):
         r = self.handover()
@@ -715,6 +722,103 @@ class MergeModes(FinishedPhase):
         self.assertIn("push+PR", r.stdout)
         self.assertIn("merge mode: by hand", r.stdout)
         self.assertEqual(self.pushed(), "")
+
+
+class AttributionBeforePush(Handover):
+    """R22.2, D45, D46, N6.5: in the push modes handover runs the attribution check on the
+    phase branch before `git push`; by hand it names the command for the user to run."""
+
+    TRAILER = "Co-Authored-By: Claude <noreply@anthropic.com>"
+
+    def flagged_commit(self, subject="tweak add"):
+        """One unpushed commit on the phase branch carrying a Claude trailer."""
+        wt = os.path.join(self.tmp.name, "flag")
+        git(self.repo, "worktree", "add", "-q", "--detach", wt, INT)
+        with open(os.path.join(wt, "flag.txt"), "a") as f:
+            f.write(subject + "\n")
+        git(wt, "add", "flag.txt")
+        git(wt, "commit", "-qm", f"{subject}\n\n{self.TRAILER}")
+        git(self.repo, "update-ref", f"refs/heads/{INT}", git(wt, "rev-parse", "HEAD"))
+        git(self.repo, "worktree", "remove", "--force", wt)
+        return git(self.repo, "rev-parse", INT)
+
+    def remote_messages(self):
+        return git(self.remote, "log", "--format=%an <%ae>%n%B", f"refs/heads/{INT}")
+
+    def test_push_mode_cleans_the_flagged_commit_before_pushing(self):
+        self.decide("push + PR")
+        flagged = self.flagged_commit()
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(f"cleaned {flagged}", r.stdout)
+        self.assertLess(r.stdout.index("cleaned"), r.stdout.index("pushed phase/"), "check runs before the push")
+        self.assertNotIn("Co-Authored-By", self.remote_messages())
+        self.assertEqual(self.pushed(), git(self.repo, "rev-parse", INT))
+        self.assertNotEqual(self.pushed(), flagged)
+        self.assertEqual(git(self.repo, "log", "-1", "--format=%s", INT), "tweak add")
+
+    def test_auto_mode_cleans_too(self):
+        self.decide("push + watch CI + merge")
+        self.flagged_commit()
+        r = self.handover("green")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("cleaned", r.stdout)
+        self.assertNotIn("Co-Authored-By", self.remote_messages())
+
+    def test_clean_branch_reports_clean_and_pushes(self):
+        self.decide("push + PR")
+        before = git(self.repo, "rev-parse", INT)
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("attribution: clean", r.stdout)
+        self.assertEqual(self.pushed(), before, "a clean branch is pushed unchanged")
+
+    def test_pushed_flagged_commits_are_listed_and_the_push_goes_on(self):
+        """N6.5: commits already on the remote are only listed; blocking would not remove
+        them, so the push of the (clean) new commits goes ahead."""
+        self.decide("push + PR")
+        flagged = self.flagged_commit()
+        git(self.repo, "push", "-q", "origin", INT)
+        self.flagged_commit("tweak again")
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(f"pushed {flagged}", r.stdout)
+        self.assertIn("already on the remote", r.stdout)
+        self.assertIn("cleaned", r.stdout)
+        self.assertEqual(self.pushed(), git(self.repo, "rev-parse", INT))
+        self.assertEqual(git(self.remote, "log", "-1", "--format=%B", INT).strip(), "tweak again")
+        self.assertEqual(self.gh_calls(), [["pr", "create"]])
+
+    def test_a_failed_check_stops_before_the_push(self):
+        self.decide("push + PR")
+        flagged = self.flagged_commit()
+        git(self.repo, "config", "--unset", "user.name")
+        git(self.repo, "config", "--unset", "user.email")
+        env = dict(self.env, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        r = run(self.repo, "handover", "--phase", "01", env=env)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("attribution", r.stderr)
+        self.assertEqual(self.pushed(), "", "nothing pushed")
+        self.assertEqual(self.gh_calls(), [])
+        self.assertEqual(git(self.repo, "rev-parse", INT), flagged)
+
+    def test_by_hand_names_the_check_command_and_runs_nothing(self):
+        self.decide("by hand")
+        flagged = self.flagged_commit()
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertRegex(r.stdout, r"check_attribution\.py --branch phase/01-calc --base main")
+        self.assertEqual(git(self.repo, "rev-parse", INT), flagged, "by hand rewrites nothing")
+        self.assertEqual(self.pushed(), "")
+
+    def test_no_git_hook_is_installed(self):
+        """D45: the check is a script, never a git hook."""
+        self.decide("push + PR")
+        self.flagged_commit()
+        self.handover()
+        hooks = os.path.join(self.repo, ".git", "hooks")
+        self.assertEqual([h for h in os.listdir(hooks) if not h.endswith(".sample")], [])
+        self.assertEqual(git(self.repo, "config", "--get", "core.hooksPath"), "")
 
 
 class HandoverGuards(FinishedPhase):

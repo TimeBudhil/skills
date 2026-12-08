@@ -33,7 +33,7 @@ python3 "$P" land    --phase NN --fixes           # merge the review fixes back,
 python3 "$P" archive --phase NN --choices "…" "…" # HISTORY entry, confirm it, delete the folder, collapse PLAN: one commit
 python3 "$P" jumppoint --phase NN                 # open the jumppoint worktree at the tip; prints `jumppoint worktree …`
 python3 "$P" land    --phase NN --jumppoint       # commit its JUMPPOINT on the integration branch, remove that worktree
-python3 "$P" handover --phase NN                  # act on the merge mode: by hand, push + PR, or push + watch CI + merge
+python3 "$P" handover --phase NN                  # act on the merge mode: by hand, push + PR, or push + watch CI + merge (attribution check first)
 ```
 
 - The integration branch is `phase/NN-slug`, made from the default branch on the first claim. Parallel phases (PLAN names neither in the other's Blocked by) each branch from the default branch and merge in any order (D43). When a phase in PLAN's Blocked by is built on its own phase branch but not on the default branch, the first claim asks instead (exit 4, see step 2.3); `status` names that blocker before any claim. The script commits to it from throwaway checkouts and publishes with a compare-and-swap, so it never needs the branch checked out and **never commits on the default branch**. Don't check the integration branch out yourself, and don't commit to it by hand.
@@ -121,13 +121,14 @@ Done when land printed `committed docs/JUMPPOINT.md on phase/NN-slug`.
 
 Run `handover --phase NN`. It reads the project's merge-mode decision from REQUIREMENTS on the integration branch (`Merge mode: ` lines, the last match wins, D49) and acts on it (`CONVENTIONS.md` § Dev flow, D24):
 
-- **`by hand`:** stops; nothing is pushed. No merge-mode decision means `by hand` too. Tell the user to push `phase/NN-slug` and merge it into the default branch.
+- **`by hand`:** stops; nothing is pushed and the attribution check isn't run. No merge-mode decision means `by hand` too. Tell the user to run the attribution check command it prints (`python3 …/check_attribution.py --branch phase/NN-slug --base <default branch>`) before pushing, then push `phase/NN-slug` and merge it into the default branch.
+- **Attribution check, in both push modes** (R22.2, D45, D46): before `git push`, handover runs `check_attribution.py` on the integration branch's own commits. Its `attribution:` lines say what happened: `clean`; `cleaned <old> -> <new> (…)` for an unpushed commit whose Claude trailer, "Generated with Claude Code" line or Claude author or committer was stripped (the cleaned branch is what gets pushed); `pushed <hash> (…)` for a flagged commit already on the remote, which is only listed and never rewritten (N6.5) and doesn't stop the push, since stopping can't remove it. Show the user every `cleaned` and `pushed` line. If the check itself fails, handover exits 1 with nothing pushed: show the error.
 - **`push + PR`:** pushes the integration branch to `origin` and opens a PR into the default branch with `gh`; it prints the PR. Give the user the link; the user merges it.
 - **`push + watch CI + merge`:** as `push + PR`, then watches the PR's CI and merges it only when every check is green. On red or pending CI it stops (exit 3) with the failure shown and no merge: show the user its output as is. Red CI is the user's to handle (D41, N6.4): on red or pending, attempt no fix, commit nothing, and don't run handover again.
 
 It refuses (exit 3) before the archive or before JUMPPOINT is committed: finish step 4 or 5 first. A line it printed as `ignored` names a malformed merge-mode decision: tell the user to fix it with amend.
 
-Done when handover printed its mode and stopped, opened the PR, or merged it, or stopped on CI and you showed the user why.
+Done when handover printed its mode and stopped (by hand: you gave the user the attribution check command), or printed its `attribution:` lines and opened the PR, or merged it, or stopped on CI and you showed the user why.
 
 ### 7. Hand over
 
