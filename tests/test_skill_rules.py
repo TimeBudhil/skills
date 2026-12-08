@@ -216,6 +216,16 @@ class ImplementPhase(unittest.TestCase):
         self.assertIn("check_attribution.py", conv)
         self.assertIn("No git hook", conv)
 
+    def test_hand_over_points_to_the_attribution_rules_instead_of_restating_them(self):
+        """What the check flags and how it cleans live in README § Attribution check and
+        CONVENTIONS § Dev flow; step 6 says only what to do with its output."""
+        body = dict(steps(self.text))["6"]
+        self.assertIn("README § Attribution check", body)
+        self.assertIn("§ Dev flow", body)
+        for restated in ("Generated with Claude Code", "trailer", "never rewritten"):
+            with self.subTest(restated=restated):
+                self.assertNotIn(restated, body)
+
 
 class ToTasksCoversGuard(unittest.TestCase):
     """Fix-list item 7: a task covers only IDs of its own phase."""
@@ -335,7 +345,9 @@ class GrillMergeModeAndFlows(unittest.TestCase):
         self.assertGreater(int(n), int(n_write), "flows are written after REQUIREMENTS, so cited ids exist")
         self.assertRegex(body, r"(?i)one subagent")
         self.assertIn("to-flows", body)
-        self.assertIn("new | update F<n>", body)  # to-flows' brief format
+        # to-flows owns the brief format; grill points to it instead of copying it.
+        self.assertIn("skills/to-flows/SKILL.md` § Two ways in", body)
+        self.assertNotIn("steps: <action>", body)
         self.assertRegex(body, r"(?i)exactly one line")
         self.assertRegex(body, r"(?i)show (the user )?that line as is")
         self.assertRegex(body, r"(?i)(never|don't) read .*flow files")
