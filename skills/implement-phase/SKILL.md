@@ -24,6 +24,8 @@ Every branch, claim and worktree move goes through one script, run from the proj
 P="${CLAUDE_PLUGIN_ROOT}/skills/implement-phase/scripts/phase_git.py"
 python3 "$P" status  --phase NN [--tasks 02,04]   # each target: frontier, waiting on…, claimed by <branch> (live | stale: …), done
 python3 "$P" claim   --phase NN --task NN         # claim a frontier task; prints `claimed NN branch … worktree …`
+python3 "$P" claim   --phase NN --task NN --stack # first claim only: start the phase branch from its unmerged blocker's branch
+python3 "$P" claim   --phase NN --task NN --base B # first claim only: start it from B, when a dev-flow override says so
 python3 "$P" land    --phase NN --task NN         # merge its branch, set 🔵/✅ from its checklist, remove its worktree
 python3 "$P" cleanup --phase NN --tasks 01,02     # remove your tasks' leftover worktrees
 python3 "$P" fix     --phase NN                   # open the review-fixes worktree; prints `fixes branch … worktree …`
@@ -34,10 +36,10 @@ python3 "$P" land    --phase NN --jumppoint       # commit its JUMPPOINT on the 
 python3 "$P" handover --phase NN                  # act on the merge mode: by hand, push + PR, or push + watch CI + merge
 ```
 
-- The integration branch is `phase/NN-slug`, made from the default branch on the first claim. The script commits to it from throwaway checkouts and publishes with a compare-and-swap, so it never needs the branch checked out and **never commits on the default branch**. Don't check the integration branch out yourself, and don't commit to it by hand.
+- The integration branch is `phase/NN-slug`, made from the default branch on the first claim. Parallel phases (PLAN names neither in the other's Blocked by) each branch from the default branch and merge in any order (D43). When a phase in PLAN's Blocked by is built on its own phase branch but not on the default branch, the first claim asks instead (exit 4, see step 2.3); `status` names that blocker before any claim. The script commits to it from throwaway checkouts and publishes with a compare-and-swap, so it never needs the branch checked out and **never commits on the default branch**. Don't check the integration branch out yourself, and don't commit to it by hand.
 - A claim moves the task to `🟡` with its task branch `phase/NN-slug-tNN` through the `update-status` skill's script, commits that on the integration branch before any work, and opens the worktree `.worktrees/NN-slug-tNN` on the task branch. Exactly one window wins a claim; the others get exit 2.
 - **Your tasks** are the ones whose `claim` printed `claimed NN …` in this run, and only those. Every other `🟡` task belongs to another window, even when its worktree sits next to yours: never brief an implementer for it, land it, or clean it up.
-- Exit 2 (claim refused) or 3 (land refused, or handover stopped) prints why. Exit 1 is an error: stop and show it to the user.
+- Exit 2 (claim refused) or 3 (land refused, or handover stopped) prints why. Exit 4 means the claim needs the user's answer (an unmerged blocker, step 2.3). Exit 1 is an error: stop and show it to the user.
 
 ## Arguments
 
@@ -50,6 +52,8 @@ python3 "$P" handover --phase NN                  # act on the merge mode: by ha
 ### 1. Read the graph
 
 If the working tree has uncommitted changes, stop and ask the user what to do with them. Run `status --phase NN [--tasks …]` and read the docs above.
+
+**Dev-flow override** (`CONVENTIONS.md` § Dev flow, D39): if the project has a `docs/flows/dev-*.md` (`status` prints each as `dev flow override: …`), read it whole before going on, and follow it where it differs from § Dev flow; the default steps it doesn't cover still apply. Where it changes a git step the script takes, pass the matching option (a phase branch that starts from another branch: `claim … --base <branch>` on the first claim); a step the script can't take as the override says: tell the user and stop before that step.
 
 **Stale flags** (CONVENTIONS § Stale flags): grep the phase doc and the targets' task files for `**Stale:**`. For each flag, grep HISTORY for the entry it names, show the user the entry and the doc it flags, and reconcile that doc with it (edit only what the entry changed), with the user's yes. Then delete the flag line and commit the doc on your current branch. A flag the user wants kept stays, and its task isn't started this run.
 
@@ -65,6 +69,7 @@ Repeat until no target is frontier and no implementer is running:
    - **waiting on:** not startable yet. **done:** nothing to do.
 2. **Check each frontier target for an unrecorded decision.** If building it needs a choice that neither the phase doc, the task, nor a D-id records, ask the user with AskUserQuestion, giving your recommended option. Don't guess. Put the answer in the implementer's brief and list it in the final report as a decision to record.
 3. **Claim** every frontier target: `claim --phase NN --task NN`. A refusal (exit 2) means another window got there first: it is not your task. Skip it and tell the user the script's message.
+   - **Exit 4, unmerged blocker** (only on the phase's first claim, D42): a blocking phase is built on its phase branch but not on main. Ask the user each time, with AskUserQuestion, showing the script's message: **wait** (claim nothing; stop the run and report that the phase waits on the blocker's merge) or **stack** (claim again with `--stack`: the phase branch starts from the blocker's branch, so its PR carries the blocker's commits until that merges). Never pick for the user, and don't reuse an answer from an earlier run.
 4. **Brief one implementer subagent per task you just claimed** (use the worktree and branch its `claimed` line printed), all in one message, in the background (Agent tool, `run_in_background: true`), so independent tasks build at once. Brief with pointers, not copied text:
 
    > Build phase NN task NN of this project. Work only in the worktree `<worktree>` (branch `<branch>`); `cd` there first and confirm `git branch --show-current` prints `<branch>`. Read `docs/phases/NN-slug/phase.md` and `docs/phases/NN-slug/tasks/<file>` there, whole, and `${CLAUDE_PLUGIN_ROOT}/templates/TASK.md` for the checklist rules. Call the Skill tool with `budhilthijm-skills:tdd` to build the task (if that skill isn't installed, read `${CLAUDE_PLUGIN_ROOT}/skills/tdd/SKILL.md` and follow it); commit on `<branch>` only. Fixtures: <fixtures>. Headless runs: at most <headless-run budget>, only for checklist items that need one. Then run each checklist item's check: tick (`- [x]`) only an item whose check ran and passed; for each item left unticked add an `_Unverified:_` line under the checklist saying why it couldn't run. A check that ran and failed means the build isn't done: fix it. Don't change the Status line. Before reporting, `git merge phase/NN-slug` into your branch, rerun the tests and commit. If you need a decision nobody recorded, stop and report the question instead of guessing. Report in three lines: what you built, which items are ticked, and anything unverified. <decisions from 2.2, if any>

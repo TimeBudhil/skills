@@ -91,7 +91,7 @@ When the user answers a skill's question by typing `/huh`, `/wait-what` or `?` i
 
 The pack's default git and CI flow (D39). implement-phase follows it; its steps go through implement-phase's script (`skills/implement-phase/scripts/phase_git.py`), named by command below.
 
-1. **Phase branch.** The first `claim` of a phase makes its integration branch `phase/NN-slug` from the default branch (main). Parallel phases each branch from main and merge in any order (D43).
+1. **Phase branch.** The first `claim` of a phase makes its integration branch `phase/NN-slug` from the default branch (main). Parallel phases each branch from main and merge in any order (D43). When a blocking phase is built but not on main, the first `claim` asks each time: wait, or stack (`claim --stack`, the phase branch starts from the blocker's branch) (D42, D43).
 2. **Task branches in worktrees.** Each `claim` commits the claim on the phase branch, then opens the task branch `phase/NN-slug-tNN` in the worktree `.worktrees/NN-slug-tNN`; `status` reads the graph at the phase branch's tip (D10).
 3. **Land.** `land` merges a finished task branch into the phase branch, sets its tag and removes its worktree; `cleanup` removes the run's leftover worktrees (D10).
 4. **Review, fix, archive.** When every task is `✅`: review-phase reviews the phase branch, `fix` opens the review-fixes worktree, `land --fixes` merges it back, and `archive` writes the HISTORY entry and deletes the phase folder in one commit (D17).
