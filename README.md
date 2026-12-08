@@ -62,6 +62,16 @@ Every doc lives in the project's `docs/`. Its template, with the full rules, is 
 | `phase.md` | One phase's problem, solution, user stories and decisions (`phases/NN-slug/phase.md`) | to-phase-doc | to-tasks, implement-phase, whole |
 | `tasks/NN-slug.md` | One vertical slice: what to build, blockers, covered IDs, status, checklist | to-tasks; update-status edits Status | implement-phase and its implementers |
 
+## Attribution check
+
+Flags commits on a branch whose author or committer is Claude/Anthropic, or whose message has a `Co-Authored-By: Claude` trailer or a "Generated with Claude Code" line. Unpushed flagged commits are rewritten: those lines are dropped and author and committer are reset to your `git config user.name` and `user.email`, with every file left as it was. Commits already on a remote are only listed, never rewritten. Run it from the project, with `<pack>` being this plugin's folder:
+
+```sh
+python3 <pack>/skills/implement-phase/scripts/check_attribution.py [--branch NAME] [--base REV]
+```
+
+It checks the current branch by default (`--base main` limits it to commits since `main`). Exit code 0 means no flagged commit is left, 2 means flagged commits remain on the remote (listed), 1 is an error.
+
 ## NOTICE
 
 Parts of this pack are adapted from Matt Pocock's skills plugin (mattpocock-skills), used under the MIT License, Copyright (c) 2026 Matt Pocock. The plugin layout follows his; to-phase-doc, to-tasks, implement-phase, tdd and review-phase are adapted from his to-spec, to-tickets, implement-spec, tdd and code-review skills, and each adapted skill names its source at the top. His copyright and permission notice are kept in `LICENSE`.
