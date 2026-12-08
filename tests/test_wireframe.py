@@ -73,8 +73,17 @@ class Offers(unittest.TestCase):
     def test_grill_requirements_offer(self):
         self.assertRegex(self.text, r"(?i)offer grill-requirements")
 
-    def test_jumppoint_offer_protocol(self):
-        self.assertIn("§ Offer protocol", self.text)
+    def test_no_jumppoint_offer(self):
+        """R17.2: a run leaves exactly one HISTORY entry in docs/, so wireframe makes no
+        JUMPPOINT offer of its own (user decision, phase 06 review)."""
+        self.assertNotIn("§ Offer protocol", self.text)
+        self.assertNotRegex(self.text, r"run update-jumppoint|update JUMPPOINT now")
+        self.assertNotRegex(self.text, r"(?m)^### \d+\. Offer JUMPPOINT")
+
+    def test_conventions_names_the_exception(self):
+        body = read(os.path.join(ROOT, "templates", "CONVENTIONS.md")).split("## Offer protocol", 1)[1]
+        body = body.split("\n## ", 1)[0]
+        self.assertRegex(body, r"wireframe's exception.*R17\.2")
 
     def test_free_text_pointer(self):
         self.assertIn("§ Free-text answers", self.text)
