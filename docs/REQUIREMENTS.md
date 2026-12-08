@@ -184,12 +184,12 @@ _Last updated: 2026-12-07_
 | R19.4 | Writes one HISTORY entry with the full old-to-new ID map | Every renumbered ID greps to its map line | `🟡` |
 | R19.5 | Asks the user about each GLOSSARY term the two sets define differently | Merged GLOSSARY has one row per term; each clash was asked once | `⬜` |
 
-### R20: huh (re-pitch) `⬜`
+### R20: huh (re-pitch) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R20.1 | A `huh` skill re-pitches the last message in plain words with its context and GLOSSARY terms; adapted from Pocock's wait-what under MIT (D26) | `/huh` after any message gives a re-pitch using GLOSSARY terms; README NOTICE lists the source | `⬜` |
-| R20.2 | CONVENTIONS rule: when a free-text answer to a skill's question is `/huh`, `/wait-what` or `?`, the skill re-pitches that question (what prompted it, each option's consequence) and asks it again | Answering `?` to any pack skill's question re-asks it with more context, not a guess | `⬜` |
+| R20.1 | A `huh` skill re-pitches the last message in plain words with its context and GLOSSARY terms; adapted from Pocock's wait-what under MIT (D26) | `/huh` after any message gives a re-pitch using GLOSSARY terms; README NOTICE lists the source | `🟡` |
+| R20.2 | CONVENTIONS rule: when a free-text answer to a skill's question is `/huh`, `/wait-what` or `?`, the skill re-pitches that question (what prompted it, each option's consequence) and asks it again | Answering `?` to any pack skill's question re-asks it with more context, not a guess | `🟡` |
 
 ### R21: to-flows and flow docs `⬜`
 
