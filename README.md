@@ -48,6 +48,7 @@ Status: `✅` built in this version, `⬜` planned.
 | `restructure` | Map a project's existing docs into the standard set, then offer grill-requirements | The project's existing docs | The doc set, HISTORY, one line in CLAUDE.md | `✅` |
 | `tdd` | Build one task test-first (red, green, refactor) | The task file, GLOSSARY, code | Tests and code | `✅` |
 | `review-phase` | Review a phase's branch against its phase doc, tasks, R rows and code standards | The branch diff, `phase.md`, task files, R rows | A findings report (no docs) | `✅` |
+| `prototype` | Answer one logic or UI question with throwaway code in a gitignored `prototypes/` folder; the logic branch is the proof-of-concept flow | GLOSSARY, REQUIREMENTS (by ID), code | Prototype code (ignored), `.gitignore`; a D-id in REQUIREMENTS and one HISTORY entry | `✅` |
 
 ## Docs
 
@@ -75,7 +76,7 @@ It checks the current branch by default (`--base main` limits it to commits sinc
 
 ## NOTICE
 
-Parts of this pack are adapted from Matt Pocock's skills plugin (mattpocock-skills), used under the MIT License, Copyright (c) 2026 Matt Pocock. The plugin layout follows his; to-phase-doc, to-tasks, implement-phase, tdd and review-phase are adapted from his to-spec, to-tickets, implement-spec, tdd and code-review skills, and each adapted skill names its source at the top. His copyright and permission notice are kept in `LICENSE`.
+Parts of this pack are adapted from Matt Pocock's skills plugin (mattpocock-skills), used under the MIT License, Copyright (c) 2026 Matt Pocock. The plugin layout follows his; to-phase-doc, to-tasks, implement-phase, tdd, review-phase and prototype are adapted from his to-spec, to-tickets, implement-spec, tdd, code-review and prototype skills, and each adapted skill names its source at the top. His copyright and permission notice are kept in `LICENSE`.
 
 ## License
 
