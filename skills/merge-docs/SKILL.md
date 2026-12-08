@@ -62,9 +62,9 @@ Done when `inventory.py --layout <subproject>` prints `standard` for both source
 
 ### 4. Ask which set keeps its IDs
 
-Count each set's IDs: `grep -rhoE '\b[RNSXDOF][0-9]+(\.[0-9]+)*\b' <set> | sort -u | wc -l`, plus its phase folders. Ask which set keeps its IDs (with `AskUserQuestion` if it's available), the larger one first with "(Recommended)" and both counts in the options (D50). The other set's IDs and phase numbers move.
+Count each set's IDs: `grep -rhoE '\b[RNSXDOF][0-9]+(\.[0-9]+)*\b' <set> | sort -u | wc -l`, plus its phase folders. Ask which set keeps its IDs (with `AskUserQuestion` if it's available), the larger one first with "(Recommended)" and both counts in the options (D50). The other set's IDs and phase numbers move. Never skip the question, even when the user gave the answer earlier: ask it here, then take the answer.
 
-Done when the user has picked the kept set.
+Done when the question was asked and the user has picked the kept set.
 
 ### 5. Merge
 
@@ -88,9 +88,9 @@ List the terms with more than one row in the merged GLOSSARY:
 awk -F'|' '/^\| / && $2 !~ /^ *Term *$/ {gsub(/^ +| +$/, "", $2); print $2}' docs/GLOSSARY.md | sort -f | uniq -di
 ```
 
-Ask one question per term, one term at a time (with `AskUserQuestion` if it's available): show both rows and offer to keep the first meaning, keep the second, write one meaning that covers both, or split it into two named terms (say `User (API)` and `User (web)`). Then edit GLOSSARY so it has one row per term, by the rules in `${CLAUDE_PLUGIN_ROOT}/templates/GLOSSARY.md`. Ask each term once; don't batch them into one question.
+Ask one question per term, one term at a time (with `AskUserQuestion` if it's available): show both rows and offer to keep the first meaning, keep the second, write one meaning that covers both, or split it into two named terms (say `User (API)` and `User (web)`). Then edit GLOSSARY so it has one row per term, by the rules in `${CLAUDE_PLUGIN_ROOT}/templates/GLOSSARY.md`. Ask each term once; don't batch them into one question. Never skip a question, even when the user gave an answer earlier (say "keep the backend meaning"): show the term's two rows and ask it here, then take the answer.
 
-Done when the command above prints nothing.
+Done when each clashing term was asked in its own question and the command above prints nothing.
 
 ### 7. Report
 

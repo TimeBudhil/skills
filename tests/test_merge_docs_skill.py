@@ -135,6 +135,14 @@ class SkillRules(unittest.TestCase):
         self.assertRegex(body, r"(?i)one row per term")
         self.assertGreater(step, self.first_step(r"merge_docs\.py\" --root"))
 
+    def test_questions_are_asked_even_when_answered_earlier(self):
+        """R19.5's 'asked once' and D50: a headless run with answers given up front skipped the
+        clash question, so the keep and clash steps say never to skip it."""
+        for pattern in (r"(?i)which set keeps its IDs", r"uniq -d"):
+            body = dict(self.steps)[str(self.first_step(pattern))]
+            with self.subTest(step=pattern):
+                self.assertRegex(body, r"(?i)never skip (the|a|this) question[^.]*even when the user (gave|answered)")
+
     def test_refreshes_jumppoint_through_the_offer_protocol(self):
         last = self.steps[-1][1]
         self.assertIn("§ Offer protocol", last)
