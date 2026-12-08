@@ -60,6 +60,7 @@ def static():
     pack = set(os.listdir(os.path.join(ROOT, "skills")))
     refs = set(re.findall(r'Skill tool with `?"?(?:[a-z-]*skills:)?([a-z-]+)', text))
     refs |= set(re.findall(r"`/([a-z-]+)`", text))
+    refs -= {"wait-what"}  # a free-text answer token (CONVENTIONS § Free-text answers), not a skill
     refs |= set(re.findall(r"the `([a-z-]+)` skill", text))
     check(refs - pack == set() and {"update-status", "tdd", "review-phase"} <= refs,
           f"calls update-status and tdd, and only pack skills (N3.2): {sorted(refs)}")
