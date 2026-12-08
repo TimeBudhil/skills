@@ -156,6 +156,26 @@ class SkillRules(unittest.TestCase):
         self.assertNotRegex(self.text, r"(?i)read (docs/)?HISTORY(\.md)? whole")
         self.assertRegex(self.text, r"(?i)never read .*HISTORY")
 
+    def test_id_count_grep_leaves_history_out(self):
+        """N1.2: the ID-count grep scans the set but not its HISTORY."""
+        greps = re.findall(r"`(grep -r[^`]*\[RNSXDOF\][^`]*)`", self.text)
+        self.assertTrue(greps)
+        for g in greps:
+            self.assertIn("--exclude=HISTORY.md", g)
+
+    def test_hands_restructure_its_documented_mode(self):
+        """Restructure is told to run in its merge-docs mode, not to skip steps by number."""
+        body = dict(self.steps)[str(self.first_step(r"Skill tool.*restructure|restructure.*Skill tool"))]
+        self.assertNotRegex(body, r"steps? \d+ (to|–|-) ?\d+")
+        self.assertIn("§ Run by merge-docs", body)
+        rs = read(os.path.join(ROOT, "skills", "restructure", "SKILL.md"))
+        m = re.search(r"^## Run by merge-docs\n(.*?)(?=^## |\Z)", rs, re.M | re.S)
+        self.assertIsNotNone(m, "restructure has no `## Run by merge-docs` section")
+        titles = re.findall(r"^### \d+\. (.+)$", rs, re.M)
+        for title in titles[titles.index("Check") + 1:]:
+            with self.subTest(title=title):
+                self.assertIn(title, m.group(1))
+
 
 if __name__ == "__main__":
     unittest.main()

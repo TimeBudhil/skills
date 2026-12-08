@@ -5,7 +5,7 @@ description: Move a project's existing docs (notes, specs, roadmaps, reports, a 
 
 # Restructure
 
-Move a project's existing docs into the standard set: `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md`, `docs/HISTORY.md` and, when the sources hold a roadmap or an active spec, `docs/PLAN.md` and its phase folders. You inventory the sources, propose where each section goes, the user approves, then you write the docs, archive every section that fits nowhere to HISTORY and remove the moved files. Every run ends the same way: the JUMPPOINT line in CLAUDE.md (only offered on a re-run), the grill-requirements follow-up, the JUMPPOINT offer.
+Move a project's existing docs into the standard set: `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md`, `docs/HISTORY.md` and, when the sources hold a roadmap or an active spec, `docs/PLAN.md` and its phase folders. You inventory the sources, propose where each section goes, the user approves, then you write the docs, archive every section that fits nowhere to HISTORY and remove the moved files. Every run ends the same way: the JUMPPOINT line in CLAUDE.md (only offered on a re-run), the grill-requirements follow-up, the JUMPPOINT offer. A run by merge-docs is the one exception (§ Run by merge-docs).
 
 It moves docs only. It never changes code and never edits a README; its one change to CLAUDE.md is the JUMPPOINT line (step 7). It moves content without rewriting it beyond fitting the templates; grill-requirements makes it consistent afterwards.
 
@@ -27,6 +27,10 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/restructure/scripts/inventory.py" .
 It prints one line per section, `<path>:<line> § <heading>`. That list is what the mapping must cover: every line in it ends up placed or archived, exactly once.
 
 **Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
+## Run by merge-docs
+
+When merge-docs runs this skill on a doc set it's about to merge, it says so in its call. Run steps 1 to 6 as usual, through Check, then stop and report to merge-docs: skip Add the CLAUDE.md line, Follow up with grill-requirements and Offer JUMPPOINT. merge-docs makes the one JUMPPOINT offer for the merged set, and the CLAUDE.md line and the grill-requirements follow-up belong to the merged project, not to one source.
 
 ## Process
 

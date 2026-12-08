@@ -12,7 +12,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/merge-docs/scripts/merge_docs.py" --root .
   --keep <set that keeps its IDs> --move <set whose IDs move> [--rename-branches]
 ```
 
-- **What it does:** builds the merged set in a staging folder (same-named docs merged by `## ` section, the kept text first; HISTORY gets the moved entries), appends one HISTORY entry with the full old-to-new map, confirms it by grep, and only then renames branches (with `--rename-branches`), puts the set at `docs/` and deletes both sources (N6.3).
+- **What it does:** builds the merged set in a staging folder (same-named docs merged by `## ` section, the kept text first; HISTORY gets both sets' entries interleaved by date, the moved ones with their new IDs, as CONVENTIONS § HISTORY entries' merge-docs exception sets), appends one HISTORY entry with the full old-to-new map, confirms it by grep, and only then renames branches (with `--rename-branches`), puts the set at `docs/` and deletes both sources (N6.3).
 - **What it prints:** `merged into <root>/docs: …`, then one `old -> new` line per renumbered ID, phase and branch.
 - **What it leaves to you:** JUMPPOINT is the kept set's, unchanged, so it's stale after the merge (step 8 refreshes it). GLOSSARY rows are merged as they are, so a term the two sets define differently has two rows (step 6).
 - **Exit 1** is a refusal (a source with no `REQUIREMENTS.md`, a root `docs/` that is neither source, both sets with the same phase folder under `--rename-branches`, a failed HISTORY write) and leaves both sources in place. Show it to the user.
@@ -24,7 +24,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/merge-docs/scripts/merge_docs.py" --root .
 - **REQUIREMENTS:** never read it whole (N1.3); to count IDs, grep (step 4).
 - **HISTORY:** never read HISTORY, in a source or the merged set (N1.2); the script appends and confirms its entry, and you grep it only for the map heading.
 - **The merged GLOSSARY:** only its clashing rows, by grep (step 6).
-- **IDs, layout, HISTORY entry shape:** `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md`.
+- **IDs, layout, HISTORY entry shape:** `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md`. If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.
 
 **Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
 
@@ -56,13 +56,13 @@ Done when every finding was shown and every question answered, and still nothing
 
 ### 3. Restructure a source not in the layout
 
-For each source the user agreed to restructure, run the `restructure` skill (the Skill tool) with that subproject folder as its project root (`cd <subproject>` for its commands), through its step 6 (Check). Tell it the set is about to be merged, so it skips its steps 7 to 9 (the CLAUDE.md line, the grill-requirements follow-up and the JUMPPOINT offer): step 8 of this skill makes the one offer for the merged set. If the user declined a restructure in step 2, stop here and say `/merge-docs` runs again once the set is in the layout.
+For each source the user agreed to restructure, run the `restructure` skill (the Skill tool) with that subproject folder as its project root (`cd <subproject>` for its commands), in its merge-docs mode: tell it the set is about to be merged, so it follows `${CLAUDE_PLUGIN_ROOT}/skills/restructure/SKILL.md` § Run by merge-docs and stops after its Check. This skill's Offer JUMPPOINT step makes the one offer for the merged set. If the user declined a restructure in step 2, stop here and say `/merge-docs` runs again once the set is in the layout.
 
 Done when `inventory.py --layout <subproject>` prints `standard` for both sources.
 
 ### 4. Ask which set keeps its IDs
 
-Count each set's IDs: `grep -rhoE '\b[RNSXDOF][0-9]+(\.[0-9]+)*\b' <set> | sort -u | wc -l`, plus its phase folders. Ask which set keeps its IDs (with `AskUserQuestion` if it's available), the larger one first with "(Recommended)" and both counts in the options (D50). The other set's IDs and phase numbers move. Never skip the question, even when the user gave the answer earlier: ask it here, then take the answer.
+Count each set's IDs: `grep -rhoE --exclude=HISTORY.md '\b[RNSXDOF][0-9]+(\.[0-9]+)*\b' <set> | sort -u | wc -l` (HISTORY left out, N1.2), plus its phase folders. Ask which set keeps its IDs (with `AskUserQuestion` if it's available), the larger one first with "(Recommended)" and both counts in the options (D50). The other set's IDs and phase numbers move. Never skip the question, even when the user gave the answer earlier: ask it here, then take the answer.
 
 Done when the question was asked and the user has picked the kept set.
 

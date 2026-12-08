@@ -350,5 +350,16 @@ class ReadmeSkillStatus(unittest.TestCase):
         self.assertFalse([l for l in rows if l.rstrip().endswith("`⬜` |")])
 
 
+class PluginRootFallback(unittest.TestCase):
+    def test_phase_06_skills_share_one_plugin_root_fallback(self):
+        """One wording for an empty ${CLAUDE_PLUGIN_ROOT} in the skills phase 06 added."""
+        wording = "If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md."
+        for name in ("prototype", "wireframe", "to-flows", "stretch", "merge-docs"):
+            with self.subTest(skill=name):
+                text = skill(name)
+                self.assertIn(wording, text)
+                self.assertNotIn("checkout path in its place", text)
+
+
 if __name__ == "__main__":
     unittest.main()
