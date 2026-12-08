@@ -6,9 +6,9 @@
 
 **Covers:** R16.1, R16.2, R16.3
 
-**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t13`)
+**Status:** `✅` verified (branch `phase/06-skill-refinements-and-new-skills`)
 
-- [ ] R16.1's criterion holds: the SKILL names its origin, README NOTICE lists it, no "issue" wording is left
-- [ ] R16.2's criterion holds: after a fixture run, `git status` shows no prototype files and .gitignore lists each prototypes folder used
-- [ ] R16.3's criterion holds: a finished run leaves one HISTORY entry; a settled choice greps to a D-id
-- [ ] The logic branch is described as the proof-of-concept flow
+- [x] R16.1's criterion holds: the SKILL names its origin, README NOTICE lists it, no "issue" wording is left
+- [x] R16.2's criterion holds: after a fixture run, `git status` shows no prototype files and .gitignore lists each prototypes folder used
+- [x] R16.3's criterion holds: a finished run leaves one HISTORY entry; a settled choice greps to a D-id
+- [x] The logic branch is described as the proof-of-concept flow

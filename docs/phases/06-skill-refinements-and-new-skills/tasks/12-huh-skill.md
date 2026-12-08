@@ -6,7 +6,7 @@
 
 **Covers:** R20.1, R20.2 [SKILL pointers]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t12`)
 
 - [ ] R20.1's criterion holds: the SKILL names its origin and README NOTICE lists it
 - [ ] The SKILL tells the agent to use GLOSSARY terms and give context (static check)

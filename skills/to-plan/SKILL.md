@@ -44,6 +44,11 @@ Done when you have the list of In-Scope capabilities (with children), the N-ids,
 
 ### 2. Propose phases
 
+First, before grouping any R-ids, ask the user one question: "one phase or several?" (D31; with `AskUserQuestion` if it's available, "Several" first). Ask it on every run, re-runs included.
+
+- On **one**, every In-Scope R-id goes into a single new phase (on a re-run, every In-Scope R-id not in a frozen phase; frozen phases stay as they are). Every N-id goes in it too, it's blocked by `none` (or by the frozen phases it needs), and its **Done when** is the project's end-to-end check. Skip the cutting rules below and propose that one phase.
+- On **several**, cut the phases by the rules below.
+
 Cut the In-Scope R-ids into phases:
 
 - **Unit:** a phase closes whole capabilities (`R4`). Split a capability across phases only by its children (`R4.1, R4.2` here, `R4.3` later), never list a capability and its children both.
