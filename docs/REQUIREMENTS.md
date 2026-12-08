@@ -40,7 +40,7 @@ _Last updated: 2026-12-07_
 | R2.6 | HISTORY.md is append-only, newest at bottom; entry = date, IDs, what changed, why, alternatives rejected | No skill edits or deletes an existing entry | `🔵` |
 | R2.7 | Phase folders are committed; when a phase is done, a summary goes to HISTORY and the folder is deleted | After archive, the folder is gone and HISTORY has its summary naming the R-ids closed | `✅` |
 | R2.8 | CONVENTIONS adds the F prefix (flow `F1`, step `F1.1`, unique across all flow files) and `docs/flows/` to the layout (D36, D37) | CONVENTIONS' ID table has an F row; a fresh project after a grill run has `docs/flows/INDEX.md` | `✅` |
-| R2.9 | CONVENTIONS § Dev flow holds the pack's default dev flow as F-style steps: phase branch from main, task branches in worktrees, land, review, archive and JUMPPOINT on the phase branch, merge mode, then the user merges and opens a new window; a project's `docs/flows/dev-*.md` overrides it (D39, D40, D43) | Every git step implement-phase takes is a step in § Dev flow; with an override file present, skills follow the override | `⬜` |
+| R2.9 | CONVENTIONS § Dev flow holds the pack's default dev flow as F-style steps: phase branch from main, task branches in worktrees, land, review, archive and JUMPPOINT on the phase branch, merge mode, then the user merges and opens a new window; a project's `docs/flows/dev-*.md` overrides it (D39, D40, D43) | Every git step implement-phase takes is a step in § Dev flow; with an override file present, skills follow the override | `🟡` |
 | R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged (D40) | Both carry the warning | `✅` |
 
 ### R3: grill-requirements (main starting point) `🟡`
@@ -88,8 +88,8 @@ _Last updated: 2026-12-07_
 | R7.5 | When the phase is done, archives it (R2.7) | See R2.7 | `🔵` |
 | R7.6 | Its last step always runs update-jumppoint and commits JUMPPOINT on the phase branch, in place of the offer (D30) | After a phase, `git diff <default>..phase/NN-slug` includes JUMPPOINT; merging it leaves no JUMPPOINT change behind | `✅` |
 | R7.7 | Hands the finished phase to main by the project's merge-mode D-id: by hand (stop), push + PR, or push + watch CI + merge on green; no D-id means by hand (D24) | Each mode on a fixture repo does exactly its steps; a red CI run stops with the failure shown, and no fix is attempted (D41) | `✅` |
-| R7.8 | When a phase it builds is blocked by a phase that is built but not merged to main, asks each time: wait, or branch from the unmerged phase branch (D42) | The question is asked; on "stack", `phase/NN-slug` starts from the blocker's branch | `⬜` |
-| R7.9 | Phases PLAN marks parallel each get their own branch from main and can merge in any order (D43) | Two parallel phases on a fixture each branch from main | `⬜` |
+| R7.8 | When a phase it builds is blocked by a phase that is built but not merged to main, asks each time: wait, or branch from the unmerged phase branch (D42) | The question is asked; on "stack", `phase/NN-slug` starts from the blocker's branch | `🟡` |
+| R7.9 | Phases PLAN marks parallel each get their own branch from main and can merge in any order (D43) | Two parallel phases on a fixture each branch from main | `🟡` |
 
 ### R8: update-status `✅`
 
