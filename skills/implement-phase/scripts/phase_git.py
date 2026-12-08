@@ -487,10 +487,10 @@ def merge_mode(commit):
 CHECK_ATTRIBUTION = os.path.join(HERE, "check_attribution.py")
 
 
-def attribution_command(phase, base):
-    """The attribution check on the phase's own commits (base..phase branch), as the
-    by-hand report names it and the push modes run it."""
-    return ["python3", CHECK_ATTRIBUTION, "--branch", phase.integration, "--base", base]
+def attribution_command(phase, base, python="python3"):
+    """The attribution check on the phase's own commits (base..phase branch). The by-hand
+    report prints it with `python3`; the push modes run it with this script's own interpreter."""
+    return [python, CHECK_ATTRIBUTION, "--branch", phase.integration, "--base", base]
 
 
 def before_push(phase, base):
@@ -499,8 +499,7 @@ def before_push(phase, base):
     Exit 2 (flagged commits already on the remote) doesn't stop the push: they're only
     listed (N6.5), and stopping can't remove them without rewriting remote history.
     Exit 1 (the check failed) stops before anything is pushed."""
-    cmd = [sys.executable, *attribution_command(phase, base)[1:]]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(attribution_command(phase, base, python=sys.executable), capture_output=True, text=True)
     if r.returncode not in (0, 2):
         raise RuntimeError(f"attribution check failed; nothing pushed: {(r.stderr or r.stdout).strip()}")
     for line in r.stdout.strip().splitlines():
