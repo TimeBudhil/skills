@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Builds a throwaway project for a prototype run (phase 06 task 13): git-initialised,
 # with docs/REQUIREMENTS.md (two decisions), docs/HISTORY.md, docs/GLOSSARY.md, no .gitignore.
-# Usage: bash tests/make-prototype-fixture.sh <dir>
+# With --web (phase 06 task 14), also a tiny static web app: app/index.html lists the tasks,
+# served by `npm run dev` (python's http.server on app/), for a UI prototype run.
+# Usage: bash tests/make-prototype-fixture.sh <dir> [--web]
 set -eu
 F=$1
+WEB=${2:-}
 mkdir -p "$F/docs"
 cd "$F"
 git init -q
@@ -65,6 +68,44 @@ _Last updated: 2026-12-01_
 |---|---|---|
 | Task | One item on the list, open, done or archived | todo |
 EOF
+
+if [ "$WEB" = --web ]; then
+  mkdir -p app
+  cat > package.json <<'EOF2'
+{
+  "name": "tasklist",
+  "private": true,
+  "scripts": { "dev": "python3 -m http.server 5173 -d app" }
+}
+EOF2
+  cat > app/index.html <<'EOF2'
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tasklist</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <header><h1>Tasklist</h1></header>
+  <main><ul id="tasks"></ul></main>
+  <script src="tasks.js"></script>
+  <script>
+    document.getElementById('tasks').innerHTML =
+      TASKS.map(t => `<li class="${t.state}">${t.title} <small>${t.state}</small></li>`).join('');
+  </script>
+</body>
+</html>
+EOF2
+  cat > app/tasks.js <<'EOF2'
+// In-memory tasks (D1). Shared by every page.
+const TASKS = [
+  { title: 'Buy milk', state: 'open' },
+  { title: 'Call the plumber', state: 'open' },
+  { title: 'File taxes', state: 'done' },
+  { title: 'Old shopping list', state: 'archived' },
+];
+EOF2
+  cat > app/style.css <<'EOF2'
+body { font-family: sans-serif; margin: 2rem; }
+EOF2
+fi
 
 git add -A
 git commit -qm "fixture: tasklist docs"

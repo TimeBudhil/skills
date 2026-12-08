@@ -5,7 +5,7 @@ description: Build a throwaway prototype in a gitignored prototypes/ folder to a
 
 # Prototype
 
-_Adapted from Matt Pocock's `prototype` skill (MIT; see README § NOTICE and LICENSE). Kept: the two branches ([LOGIC.md](LOGIC.md) and [UI.md](UI.md)) and the rules that apply to both. Replaced: keeping the prototype on a separate git branch becomes a gitignored prototypes folder (D32), and capturing the answer on a tracker becomes the verdict in REQUIREMENTS and HISTORY (D33). Added: the logic branch named as the proof-of-concept flow (D28), numbered steps with done-when checks, and the JUMPPOINT offer._
+_Adapted from Matt Pocock's `prototype` skill (MIT; see README § NOTICE and LICENSE). Kept: the two branches ([LOGIC.md](LOGIC.md) and [UI.md](UI.md)) and the rules that apply to both. Replaced: keeping the prototype on a separate git branch becomes a gitignored prototypes folder (D32), and capturing the answer on a tracker becomes the verdict in REQUIREMENTS and HISTORY (D33). Added: the logic branch named as the proof-of-concept flow (D28), numbered steps with done-when checks, the VISUAL-IDENTITY offer after a UI pick (D34), the to-flows offer (D38) and the JUMPPOINT offer._
 
 A prototype is **throwaway code that answers a question**. The question decides the shape. A proof of concept ("can this work at all?") is a logic prototype; there is no separate spike skill.
 
@@ -14,7 +14,9 @@ A prototype is **throwaway code that answers a question**. The question decides 
 - **Formats:** `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` owns the next free ID (§ IDs), the HISTORY entry shape (§ HISTORY entries) and the offer protocol (§ Offer protocol). If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.
 - **Vocabulary:** `docs/GLOSSARY.md`, if it exists, so the prototype's labels and the verdict use the project's terms.
 - **Decisions:** grep `docs/REQUIREMENTS.md` for the D-ids that touch the question (never read it whole).
-- **Writes:** code only inside a prototypes folder; `.gitignore`; then, for the verdict, one HISTORY entry and, when a choice was settled, one D line in REQUIREMENTS § Decisions. Nothing else in `docs/`.
+- **Writes:** code only inside a prototypes folder; `.gitignore`; then, for the verdict, one HISTORY entry and, when a choice was settled, one D line in REQUIREMENTS § Decisions; on a yes to step 6's offer, `docs/VISUAL-IDENTITY.md`. Nothing else in `docs/` (to-flows writes `docs/flows/` itself, on a yes to step 7's offer).
+
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
 
 ## Rules that apply to both branches
 
@@ -67,7 +69,21 @@ If real code already exists and the user wants the validated logic or winning va
 
 Done when HISTORY has exactly one new entry naming the prototype folder, and for a settled choice `grep -n '^- \*\*<D-id>:' docs/REQUIREMENTS.md` finds the decision.
 
-### 6. Offer JUMPPOINT
+### 6. Offer VISUAL-IDENTITY (UI branch only)
+
+Only when the run took the UI branch and the user picked a variant (or a mix of variants) in step 4. VISUAL-IDENTITY is optional (D34): skip this step for a logic run, or when no variant was picked, and never stop because the file is missing. Ask the user one question (with `AskUserQuestion` if it's available): "write the picked look to `docs/VISUAL-IDENTITY.md` now?", or "update" when the file already exists. On no, leave the file as it is.
+
+On a yes, read `${CLAUDE_PLUGIN_ROOT}/templates/VISUAL-IDENTITY.md` and write the doc from its skeleton: every fixed heading, in order; the Principles, Tokens and Layout the picked variant uses, read from its file in `prototypes/<slug>/`; and under How it was picked, the prototype folder, the variant chosen and the D-id (or HISTORY entry) from step 5. When the file exists, replace only the sections the pick changes and bump `_Last updated_`. Then run `wc -l docs/VISUAL-IDENTITY.md`: at most 60 lines (N1.6), or cut it until it is.
+
+Done when the offer was asked after the pick (or the step was skipped for a logic run or no pick) and, on a yes, the doc has every template heading in order, names the D-id, and `wc -l` prints 60 or less.
+
+### 7. Offer to-flows (when a flow was settled)
+
+Only when the run settled a flow: the user agreed the order of screens or states a user (or the system) goes through to reach an end state, for example the steps of a guided walkthrough or the screens a variant links. Otherwise skip this step. Ask the user one question (with `AskUserQuestion` if it's available): "write this flow to `docs/flows/` with to-flows now?" On no, stop here. On a yes, run the to-flows skill with the prototype's `prototypes/<slug>/` folder as its source (its Alone way in). Don't write `docs/flows/` yourself.
+
+Done when the step was skipped because no flow was settled, or the offer was asked and, on a yes, to-flows has run.
+
+### 8. Offer JUMPPOINT
 
 Follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Never write `docs/JUMPPOINT.md` yourself.
 

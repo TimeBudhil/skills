@@ -106,6 +106,10 @@ Once a variant has won, record the verdict (which variant and why) the way the [
 
 The full set of variants and the switcher stay in the ignored `prototypes/<slug>/` folder as the primary source; nothing from it is committed, since variant components and the switcher left in tracked code rot fast and confuse the next reader.
 
+### 7. Offer VISUAL-IDENTITY
+
+Once the pick is recorded, offer to write or update `docs/VISUAL-IDENTITY.md` from the picked variant, the way the [SKILL](SKILL.md) step 6 describes: one question, and only on a yes the doc is written from its template, at most 60 lines. The doc is optional; on no, nothing is written.
+
 ## Anti-patterns
 
 - **Variants that differ only in colour or copy.** That's a tweak, not a prototype. Real variants disagree about structure.
