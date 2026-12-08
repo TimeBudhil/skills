@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t01`)
 
-- [ ] CONVENTIONS' ID table has an F row and Layout names `docs/flows/` (R2.8's criterion, static check)
-- [ ] § Dev flow names every git step implement-phase's script takes today, plus the JUMPPOINT, attribution and merge-mode steps (static check)
-- [ ] § Dev flow states the override rule and the exact `Merge mode: ` wording with its three values
-- [ ] README and § Dev flow both carry the new-window warning (R2.10's criterion)
-- [ ] CONVENTIONS has the `/huh`, `/wait-what`, `?` free-text rule
-- [ ] § Offer protocol states the implement-phase exception and the two-step relay; existing offer checks still pass
+- [x] CONVENTIONS' ID table has an F row and Layout names `docs/flows/` (R2.8's criterion, static check)
+- [x] § Dev flow names every git step implement-phase's script takes today, plus the JUMPPOINT, attribution and merge-mode steps (static check)
+- [x] § Dev flow states the override rule and the exact `Merge mode: ` wording with its three values
+- [x] README and § Dev flow both carry the new-window warning (R2.10's criterion)
+- [x] CONVENTIONS has the `/huh`, `/wait-what`, `?` free-text rule
+- [x] § Offer protocol states the implement-phase exception and the two-step relay; existing offer checks still pass
