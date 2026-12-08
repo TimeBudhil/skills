@@ -96,7 +96,7 @@ def flows(log, docs, n, root):
             read_flows.append(c["name"] + " after the subagent: " + inp[:100])
     check(len(agents) == 1, f"main session started one subagent for to-flows (found {len(agents)})")
     check(not read_flows, f"main session never read a flow file ({read_flows or 'none'})")
-    results = []
+    results, launch_outputs = [], set()
     for e in evs:
         if e.get("type") != "user" or e.get("parent_tool_use_id") is not None:
             continue
@@ -106,6 +106,22 @@ def flows(log, docs, n, root):
                 body = c.get("content")
                 texts = [x.get("text", "") for x in body] if isinstance(body, list) else [body or ""]
                 results.append(report_text(texts[0] if texts else ""))
+                launched = re.search(r"output_file: (\S+)", texts[0] if texts else "")
+                if launched:
+                    launch_outputs.add(launched.group(1))
+    # A backgrounded subagent's tool result is only a launch notice; its reply arrives as a
+    # task notification, which is all the main session sees of it.
+    results = [r for r in results if not r.startswith("Async agent launched")]
+    outputs = set(launch_outputs)
+    for e in evs:
+        if e.get("subtype") == "task_notification" and e.get("tool_use_id") in agents:
+            results.append((e.get("summary") or "").strip())
+            outputs.add(e.get("output_file", ""))
+        if e.get("subtype") == "task_started" and e.get("tool_use_id") in agents and e.get("output_file"):
+            outputs.add(e["output_file"])
+    peeked = [c["name"] for c in main_tool_uses(evs)
+              if c["name"] != "Agent" and any(o and o in json.dumps(c.get("input", {})) for o in outputs)]
+    check(not peeked, f"main session never opened the subagent's output file ({peeked or 'none'})")
     report = results[0] if results else ""
     check(bool(report) and "\n" not in report and report.startswith("flows:"),
           f"subagent's result is one `flows:` line: {report[:160]!r}")
