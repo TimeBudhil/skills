@@ -45,6 +45,8 @@ Write down the plan in one line, at the top of the switcher file in `prototypes/
 
 This works whether the user is here to push back or not.
 
+Done when the one-line plan, with N between 1 and 5, heads the switcher file.
+
 ### 2. Generate radically different variants
 
 Draft each variant, one file each in `prototypes/<slug>/`. Hold each one to:
@@ -54,6 +56,8 @@ Draft each variant, one file each in `prototypes/<slug>/`. Hold each one to:
 - A clear exported component name, e.g. `VariantA`, `VariantB`, `VariantC`.
 
 Variants must be **structurally different**: different layout, different information hierarchy, different primary affordance, not just different colours. Three slightly-tweaked card grids isn't a UI prototype, it's wallpaper. If two drafts come out too similar, redo one with explicit "do not use a card grid" guidance.
+
+Done when each of the N variants is its own file in `prototypes/<slug>/`, and no two share a layout.
 
 ### 3. Wire them together
 
@@ -76,6 +80,8 @@ For sub-shape A: the existing page's data fetching runs above the switcher (impo
 
 For sub-shape B: the throwaway route mounts the same switcher on its own.
 
+Done when the throwaway route renders each variant by its `?variant=` key.
+
 ### 4. Build the floating switcher
 
 A small fixed-position bar at the bottom-centre of the screen with three pieces:
@@ -93,9 +99,13 @@ Behaviour:
 
 Put the switcher in `prototypes/<slug>/` with the variants, so the whole prototype is one ignored folder.
 
+Done when the arrows and the `←`/`→` keys cycle the variants through the URL, and the bar is hidden in production builds.
+
 ### 5. Hand it over
 
 Surface the URL (and the `?variant=` keys). The user will flip through whenever they get to it. The interesting feedback is usually **"I want the header from B with the sidebar from C"**, which is the actual design they want.
+
+Done when the user has the URL and the variant keys.
 
 ### 6. Record the verdict
 
@@ -106,9 +116,13 @@ Once a variant has won, record the verdict (which variant and why) the way the [
 
 The full set of variants and the switcher stay in the ignored `prototypes/<slug>/` folder as the primary source; nothing from it is committed, since variant components and the switcher left in tracked code rot fast and confuse the next reader.
 
+Done when the verdict is recorded as the SKILL's step 5 describes.
+
 ### 7. Offer VISUAL-IDENTITY
 
 Once the pick is recorded, offer to write or update `docs/VISUAL-IDENTITY.md` from the picked variant, the way the [SKILL](SKILL.md) step 6 describes: one question, and only on a yes the doc is written from its template, at most 60 lines. The doc is optional; on no, nothing is written.
+
+Done when the user answered and, on a yes, `docs/VISUAL-IDENTITY.md` matches its template in at most 60 lines.
 
 ## Anti-patterns
 

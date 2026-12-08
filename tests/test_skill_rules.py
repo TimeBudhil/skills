@@ -63,6 +63,17 @@ class EveryStepHasDoneWhen(unittest.TestCase):
                     self.assertIn("Done when", body)
 
 
+    def test_every_step_of_prototype_branches_has_done_when(self):
+        """prototype's LOGIC.md and UI.md are numbered steps too."""
+        for branch in ("LOGIC.md", "UI.md"):
+            text = read(os.path.join(ROOT, "skills", "prototype", branch))
+            found = steps(text)
+            self.assertTrue(found, f"{branch} has no numbered steps")
+            for num, body in found:
+                with self.subTest(branch=branch, step=num):
+                    self.assertIn("Done when", body)
+
+
 class PointersNotRestatements(unittest.TestCase):
     """CONVENTIONS preamble: skills point to its rules and never restate them."""
 
