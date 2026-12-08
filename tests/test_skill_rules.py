@@ -194,6 +194,38 @@ class CrossSkillImports(unittest.TestCase):
         self.assertIn("update_status.STATUSES", text)
 
 
+class UpdateJumppointRelay(unittest.TestCase):
+    """R9.4, D23, D48: update-jumppoint proposes a next step from the project's state and
+    lets the user write it; in a subagent, through the two-step relay of CONVENTIONS."""
+
+    def setUp(self):
+        self.text = skill("update-jumppoint")
+
+    def test_state_to_proposal_rules(self):
+        body = self.text
+        # Each project state names the skill it proposes.
+        for state, proposal in [
+            (r"no `docs/REQUIREMENTS\.md`", "grill-requirements"),
+            (r"no PLAN", "to-plan"),
+            (r"no folder under `docs/phases/`", "to-phase-doc"),
+            (r"no `tasks/`", "to-tasks"),
+            (r"frontier tasks", "implement-phase"),
+            (r"every phase .*`✅`", "grill-requirements"),
+        ]:
+            with self.subTest(state=state):
+                self.assertRegex(body, rf"(?m)^\s*- .*{state}.*`{proposal}`")
+        self.assertIn("no fixed default", body)
+
+    def test_two_step_relay(self):
+        body = self.text
+        self.assertIn("§ Offer protocol", body)
+        # Subagent: proposal first, nothing written yet; then writes the answer, not the proposal.
+        self.assertRegex(body, r"(?i)in a subagent.*reply with .*proposal.*before writing")
+        self.assertRegex(body, r"(?i)write.*the user's (answer|next step).*not the proposal")
+        self.assertRegex(body, r"(?i)by hand.*ask")
+        self.assertIn("Proposed next step:", body)
+
+
 class ReadmeSkillStatus(unittest.TestCase):
     """P2: the README skills table shows every skill as built, none as planned (`⬜`)."""
 
