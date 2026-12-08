@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t04`)
 
-- [ ] R3.5's criterion holds: a first run in an empty folder leaves exactly one `Merge mode:` decision
-- [ ] A re-run with the decision present doesn't ask about merge mode
-- [ ] R21.4's criterion holds: a run that named flows leaves one flow file per flow; the main context loads only the subagent's result line
-- [ ] R21.2's criterion holds: an empty-folder run with no flows leaves INDEX.md saying `_None._`
-- [ ] Existing grill-requirements checks still pass
+- [x] R3.5's criterion holds: a first run in an empty folder leaves exactly one `Merge mode:` decision
+- [x] A re-run with the decision present doesn't ask about merge mode
+- [x] R21.4's criterion holds: a run that named flows leaves one flow file per flow; the main context loads only the subagent's result line
+- [x] R21.2's criterion holds: an empty-folder run with no flows leaves INDEX.md saying `_None._`
+- [x] Existing grill-requirements checks still pass
