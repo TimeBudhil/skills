@@ -31,6 +31,8 @@ awk '/^## (Decisions|Open Questions)$/{p=1;print;next} /^## /{p=0} p' docs/REQUI
 
 If one specific child's meaning is unclear for ordering, grep that one ID (`grep -n 'R4.3' docs/REQUIREMENTS.md`). An R heading or row whose text is `_Retired …_` isn't planned.
 
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
 ## Process
 
 ### 1. Check what exists

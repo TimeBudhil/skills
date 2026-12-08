@@ -41,6 +41,8 @@ Work in **rounds**. Each round asks every question you can ask now without guess
 
 Facts are your job; decisions are the user's. Anything you can learn by reading the codebase, look up yourself; never ask the user for it.
 
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
 ## Process
 
 ### 1. Check what exists

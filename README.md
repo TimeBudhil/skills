@@ -47,11 +47,13 @@ Status: `✅` built in this version, `⬜` planned.
 | `update-jumppoint` | Rewrite JUMPPOINT: rules, doc index, next phase, blocking open questions; offered by every writing skill | CONVENTIONS, PLAN, REQUIREMENTS (by ID), `phase.md` meta lines | JUMPPOINT | `✅` |
 | `gather-jumppoint` | Load just enough context for the next task in a fresh window; read-only | JUMPPOINT, then only the files and IDs it links | Nothing | `✅` |
 | `amend` | Change a requirement or decision in place, keep its ID, and update or flag affected phases and tasks | REQUIREMENTS (by ID), PLAN, phase docs, task files | REQUIREMENTS, HISTORY, unstarted phase and task docs | `✅` |
+| `to-flows` | Write or update one flow file from a description, wireframe or prototype, with its INDEX line; runs alone or in a subagent from a brief | `flows/INDEX.md`, the flow being updated, GLOSSARY, REQUIREMENTS (by ID) | A `flows/<kind>-<slug>.md` file and its `flows/INDEX.md` line | `✅` |
 | `stretch` | List the live Stretch items with their why stretch; hand each one the user picks to amend as a Stretch to In-Scope move; read-only | REQUIREMENTS' Stretch section (by script) | Nothing (amend writes promotions) | `✅` |
 | `restructure` | Map a project's existing docs into the standard set, then offer grill-requirements | The project's existing docs | The doc set, HISTORY, one line in CLAUDE.md | `✅` |
 | `tdd` | Build one task test-first (red, green, refactor) | The task file, GLOSSARY, code | Tests and code | `✅` |
 | `review-phase` | Review a phase's branch against its phase doc, tasks, R rows and code standards | The branch diff, `phase.md`, task files, R rows | A findings report (no docs) | `✅` |
 | `prototype` | Answer one logic or UI question with throwaway code in a gitignored `prototypes/` folder; the logic branch is the proof-of-concept flow | GLOSSARY, REQUIREMENTS (by ID), code | Prototype code (ignored), `.gitignore`; a D-id in REQUIREMENTS and one HISTORY entry | `✅` |
+| `huh` | Re-pitch the last message in plain words, with its context and GLOSSARY terms | The last message, GLOSSARY | Nothing | `✅` |
 
 ## Docs
 
@@ -79,7 +81,7 @@ It checks the current branch by default (`--base main` limits it to commits sinc
 
 ## NOTICE
 
-Parts of this pack are adapted from Matt Pocock's skills plugin (mattpocock-skills), used under the MIT License, Copyright (c) 2026 Matt Pocock. The plugin layout follows his; to-phase-doc, to-tasks, implement-phase, tdd, review-phase and prototype are adapted from his to-spec, to-tickets, implement-spec, tdd, code-review and prototype skills, and each adapted skill names its source at the top. His copyright and permission notice are kept in `LICENSE`.
+Parts of this pack are adapted from Matt Pocock's skills plugin (mattpocock-skills), used under the MIT License, Copyright (c) 2026 Matt Pocock. The plugin layout follows his; to-phase-doc, to-tasks, implement-phase, tdd, review-phase, prototype and huh are adapted from his to-spec, to-tickets, implement-spec, tdd, code-review, prototype and wait-what skills, and each adapted skill names its source at the top. His copyright and permission notice are kept in `LICENSE`.
 
 ## License
 

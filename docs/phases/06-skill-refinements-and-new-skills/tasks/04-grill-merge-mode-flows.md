@@ -6,7 +6,7 @@
 
 **Covers:** R3.5, R21.4, R21.2 [empty project]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t04`)
 
 - [ ] R3.5's criterion holds: a first run in an empty folder leaves exactly one `Merge mode:` decision
 - [ ] A re-run with the decision present doesn't ask about merge mode
