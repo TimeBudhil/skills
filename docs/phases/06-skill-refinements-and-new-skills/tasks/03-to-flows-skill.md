@@ -6,7 +6,7 @@
 
 **Covers:** R21.1, R21.2, R21.3
 
-**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t03`)
+**Status:** `✅` verified (branch `phase/06-skill-refinements-and-new-skills`)
 
 - [x] R21.3's criterion holds: `/to-flows` alone on a fixture writes a valid flow file and its INDEX line
 - [x] R21.1's criterion holds: the file matches the FLOW template and `grep F<n>.<m> docs/` finds the step

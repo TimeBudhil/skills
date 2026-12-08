@@ -195,9 +195,9 @@ _Last updated: 2026-12-07_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R21.1 | The pack ships a FLOW template; each flow is `docs/flows/<kind>-<slug>.md` (kind `user`, `dev` or another word) with an F-id and numbered F-steps, each step naming the R or D ids it relies on (D36, D37) | Every flow file matches the template; `grep F2.3 docs/` finds the step and its uses | `🟡` |
+| R21.1 | The pack ships a FLOW template; each flow is `docs/flows/<kind>-<slug>.md` (kind `user`, `dev` or another word) with an F-id and numbered F-steps, each step naming the R or D ids it relies on (D36, D37) | Every flow file matches the template; `grep F2.3 docs/` finds the step and its uses | `✅` |
 | R21.2 | `docs/flows/INDEX.md` is always written: one line per flow (F-id, kind, file, purpose), or `_None._` | A project with no flows has INDEX.md saying `_None._` | `⬜` |
-| R21.3 | `to-flows` writes or updates one flow from the user's description, a wireframe or a prototype; the user can run it directly (D38) | `/to-flows` alone writes a valid flow file and its INDEX line | `🟡` |
+| R21.3 | `to-flows` writes or updates one flow from the user's description, a wireframe or a prototype; the user can run it directly (D38) | `/to-flows` alone writes a valid flow file and its INDEX line | `✅` |
 | R21.4 | grill-requirements asks a designated set of flow questions and runs to-flows in a subagent with a brief of the answers, as the offer protocol runs update-jumppoint | After a grill run that named flows, each has a file; the main context loads only the subagent's result line | `⬜` |
 | R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `⬜` |
 | R21.6 | to-phase-doc reads the flow steps that cite the phase's R-ids; JUMPPOINT's doc index links INDEX.md | A phase.md whose R-ids appear in a flow cites its F-steps | `⬜` |
