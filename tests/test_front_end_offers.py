@@ -97,10 +97,12 @@ class ToFlowsOffer(unittest.TestCase):
 
 
 class NoSkillRequiresVisualIdentity(unittest.TestCase):
-    """R18.2, D34: VISUAL-IDENTITY is optional. Every SKILL.md line that names it is an offer
-    or a conditional read, and none stops or fails without it."""
+    """R18.2, D34: VISUAL-IDENTITY is optional. Every SKILL.md line that names it is an offer,
+    a conditional read or a statement that the skill doesn't write it, and none stops or fails
+    without it."""
 
-    CONDITIONAL = re.compile(r"(?i)\boffer|when it exists|if it exists|only when|optional|on a yes|on yes")
+    CONDITIONAL = re.compile(r"(?i)\boffer|when it exists|if it exists|only when|optional|on a yes|on yes"
+                             r"|\bno VISUAL-IDENTITY")  # a skill that never writes it
     REQUIRED = re.compile(r"(?i)\b(requires?|must (have|exist)|stops?|refuses?|fails?)\b[^.]*VISUAL-IDENTITY"
                           r"|VISUAL-IDENTITY[^.]*(is required|must exist)")
 
