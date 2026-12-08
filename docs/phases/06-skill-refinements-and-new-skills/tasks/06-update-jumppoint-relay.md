@@ -8,6 +8,6 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t06`)
 
-- [ ] The SKILL lists the state-to-proposal rules and the two-step relay (static check)
-- [ ] R9.4's criterion holds: on a fixture, the run states a proposal before writing, and the written Next matches the given answer when it differs from the proposal
-- [ ] JUMPPOINT stays within 100 lines and existing update-jumppoint checks pass (N1.1)
+- [x] The SKILL lists the state-to-proposal rules and the two-step relay (static check: `tests/test_skill_rules.py` UpdateJumppointRelay)
+- [x] R9.4's criterion holds: on a fixture, the run states a proposal before writing, and the written Next matches the given answer when it differs from the proposal (fixture: `tests/make-jumppoint-relay-fixture.sh`, `tests/run-jumppoint-relay.sh`, `tests/check-jumppoint-relay.py`)
+- [x] JUMPPOINT stays within 100 lines and existing update-jumppoint checks pass (N1.1; `tests/check-jumppoint.py` on the fixture's JUMPPOINT, 47 lines)
