@@ -77,7 +77,7 @@ Every skill that writes docs ends with this step, after its own docs are written
 2. **On no:** stop. Don't read, write or touch `docs/JUMPPOINT.md`; it stays unchanged. Say `/update-jumppoint` refreshes it anytime.
 3. **On yes:** start one subagent (the Agent tool) with this one-line brief, and do nothing else with JUMPPOINT yourself:
 
-   > Run the update-jumppoint skill on this project's docs/ and reply with exactly one line: the file's line count and the next phase it names, or the error.
+   > Run the update-jumppoint skill on this project's docs/ as the offer protocol's relay: reply first with only your proposed next step, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count and the next step it names, or the error.
 
 4. **Relay, in two steps** (D48). The subagent first replies with one line: its proposed next step, worked out from the project's state. Ask the user to write the next step, with the proposal as the suggested answer. Send the answer back to the same subagent (SendMessage), which writes JUMPPOINT with the answer, not the proposal, when they differ, and replies with its one line. Show the user that line as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
 
