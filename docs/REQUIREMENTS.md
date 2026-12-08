@@ -174,14 +174,14 @@ _Last updated: 2026-12-07_
 | R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `⬜` |
 | R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `⬜` |
 
-### R19: merge-docs `⬜`
+### R19: merge-docs `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R19.1 | Merges two doc sets (e.g. a monorepo's `backend/docs` and `frontend/docs`) into one set at the repo root `docs/` (D35) | After a run, root `docs/` holds one standard set and the source `docs/` folders are gone | `⬜` |
 | R19.2 | Runs restructure first on any source set not in the pack's layout | A source with non-standard docs is restructured before the merge | `⬜` |
-| R19.3 | One set keeps its IDs; the other's move to the next free numbers, and every reference in its docs, phases and tasks is rewritten (D25) | No moved text still uses an old ID; every link resolves | `⬜` |
-| R19.4 | Writes one HISTORY entry with the full old-to-new ID map | Every renumbered ID greps to its map line | `⬜` |
+| R19.3 | One set keeps its IDs; the other's move to the next free numbers, and every reference in its docs, phases and tasks is rewritten (D25) | No moved text still uses an old ID; every link resolves | `🟡` |
+| R19.4 | Writes one HISTORY entry with the full old-to-new ID map | Every renumbered ID greps to its map line | `🟡` |
 | R19.5 | Asks the user about each GLOSSARY term the two sets define differently | Merged GLOSSARY has one row per term; each clash was asked once | `⬜` |
 
 ### R20: huh (re-pitch) `⬜`
@@ -286,7 +286,7 @@ _Queued ideas: not investigated yet, to be grilled later._
 |----|-------------|----------------------|--------|
 | N6.1 | Archive writes the HISTORY summary before deleting the phase folder | A failed archive never leaves the folder deleted without a summary | `🔵` |
 | N6.2 | update-jumppoint asks before running, except as implement-phase's last step (R7.6) | User sees the prompt every time outside implement-phase | `🔵` |
-| N6.3 | merge-docs deletes the source doc sets only after its ID-map HISTORY entry is written and confirmed by grep | A failed HISTORY write leaves both sources in place | `⬜` |
+| N6.3 | merge-docs deletes the source doc sets only after its ID-map HISTORY entry is written and confirmed by grep | A failed HISTORY write leaves both sources in place | `🟡` |
 | N6.4 | The push + watch CI + merge mode never merges with CI failing or pending | A red or pending check stops the run with no merge | `⬜` |
 | N6.5 | The attribution check never rewrites a commit already on the remote | Pushed flagged commits are listed and unchanged | `🟡` |
 
