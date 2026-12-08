@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t02`)
 
-- [ ] R18.1's criterion holds: VISUAL-IDENTITY template exists with fixed headings and a budget rule of at most 60 lines
-- [ ] FLOW template has fixed headings, the F-id and step rules, and the file naming rule
-- [ ] FLOWS-INDEX template has the one-line-per-flow format and the `_None._` rule
-- [ ] JUMPPOINT template's doc index has rows for flows/INDEX.md and (conditionally) VISUAL-IDENTITY.md
-- [ ] Static rule checks pass for the three new templates
+- [x] R18.1's criterion holds: VISUAL-IDENTITY template exists with fixed headings and a budget rule of at most 60 lines
+- [x] FLOW template has fixed headings, the F-id and step rules, and the file naming rule
+- [x] FLOWS-INDEX template has the one-line-per-flow format and the `_None._` rule
+- [x] JUMPPOINT template's doc index has rows for flows/INDEX.md and (conditionally) VISUAL-IDENTITY.md
+- [x] Static rule checks pass for the three new templates

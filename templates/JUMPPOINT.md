@@ -10,7 +10,7 @@
 - **Read rules and Update rules** are generated from `CONVENTIONS.md` and the other templates' Rules headers (who reads what, and how). Don't invent rules here that aren't there.
 - **Next** names exactly one phase (the lowest-numbered one not `✅` whose blockers are all `✅`), links its PLAN section and phase doc, and names the next action: its frontier tasks, or the skill to run if it has no phase doc or tasks yet.
 - **Open questions** lists only the O-ids that block the phase under Next, each linked to REQUIREMENTS. When none do, it says so in one line.
-- **The docs** has one row per doc in the standard set, plus one for the phases folder.
+- **The docs** has one row per doc in the standard set, plus one for the phases folder and one for flows/INDEX.md (R21.6). Add the VISUAL-IDENTITY.md row only when it exists in docs/ (R18.3); otherwise leave it out.
 
 ## Skeleton
 
@@ -61,5 +61,7 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
+| [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
+| [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md) | Principles, tokens, layout, how it was picked (≤ 60 lines). Only when it exists |
 | `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. <which phases have folders now> |
 ```
