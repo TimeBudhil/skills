@@ -161,6 +161,26 @@ class ImplementPhase(unittest.TestCase):
         self.assertRegex(body, r"[Dd]on't ask[^.]*update JUMPPOINT now\?")
         self.assertIn("never on the default branch", body)
 
+    def test_unmerged_blocker_asks_wait_or_stack(self):
+        """R7.8, D42: the first claim's exit 4 is asked each time: wait, or claim with --stack."""
+        body = dict(steps(self.text))["2"]
+        self.assertIn("Exit 4", body)
+        self.assertRegex(body, r"[Ww]ait[^.]*stack|stack[^.]*[Ww]ait")
+        self.assertIn("--stack", body)
+        self.assertIn("each time", body)
+        self.assertIn("Exit 4", section(self.text, "The script"))
+
+    def test_parallel_phases_branch_from_main(self):
+        """R7.9, D43."""
+        self.assertRegex(section(self.text, "The script"), r"[Pp]arallel phases[^.]*from the default branch")
+
+    def test_follows_a_dev_flow_override(self):
+        """R2.9, D39: read docs/flows/dev-*.md first and follow it where it differs."""
+        body = dict(steps(self.text))["1"]
+        self.assertIn("docs/flows/dev-*.md", body)
+        self.assertRegex(body, r"follow (it|the override) where it differs")
+        self.assertIn("--base", body)
+
     def test_hands_over_by_merge_mode(self):
         """R7.7, D24, D41, D49, N6.4: handover acts on the merge mode; red or pending CI stops."""
         body = dict(steps(self.text))["6"]

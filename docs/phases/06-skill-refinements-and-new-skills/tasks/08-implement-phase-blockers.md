@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t08`)
 
-- [ ] R7.8's criterion holds: with an unmerged blocker the question is asked; on stack, the phase branch starts from the blocker's branch (unit)
-- [ ] R7.9's criterion holds: two parallel phases on a fixture each branch from main (unit)
-- [ ] With a dev-flow override fixture, the run follows the override (R2.9's criterion)
-- [ ] Existing implement-phase script tests still pass
+- [x] R7.8's criterion holds: with an unmerged blocker the question is asked; on stack, the phase branch starts from the blocker's branch (unit)
+- [x] R7.9's criterion holds: two parallel phases on a fixture each branch from main (unit)
+- [x] With a dev-flow override fixture, the run follows the override (R2.9's criterion)
+- [x] Existing implement-phase script tests still pass

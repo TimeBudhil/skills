@@ -1,5 +1,6 @@
 """implement-phase's git helper (phase 04 tasks 03 and 04: R7.1 subset, R7.2, R7.3;
 phase 06 task 07: R7.6 JUMPPOINT on the phase branch, R7.7 and N6.4 merge modes;
+phase 06 task 08: R7.8 unmerged blockers, R7.9 parallel phases, R2.9 dev-flow override;
 phase 06 task 10: R22.2 the attribution check before the push),
 tested at the D20 seam: run the script on the calc fixture from
 tests/make-implement-phase-fixture.sh and check only the docs and branches it leaves.
@@ -326,6 +327,205 @@ class Fixes(Base):
         self.assertTrue(status_at(self.repo, INT, "01").startswith("`⬜`"))
         self.assertFalse(os.path.exists(wt))
         self.assertEqual(git(self.repo, "branch", "--list", f"{INT}-fixes"), "")
+
+
+UPDATE_STATUS = os.path.join(ROOT, "skills", "update-status", "scripts", "update_status.py")
+
+
+def make_two_phases(root, blocked_by="none", override=None):
+    """Phase 06 task 08 fixture: phases 01-base and 02-next, one task each, both written on
+    main (tagged `fixture-base`). PLAN's Blocked by for 02 is `blocked_by`. `override` is
+    the text of a docs/flows/dev-develop.md, if any."""
+    os.makedirs(root)
+    sh = lambda *a: subprocess.run(["git", "-C", root, *a], check=True, capture_output=True)
+    sh("init", "-q", "-b", "main")
+    sh("config", "user.email", "fixture@example.invalid")
+    sh("config", "user.name", "fixture")
+    files = {
+        "docs/PLAN.md": "# Plan\n\n| # | Phase | R-ids | N-ids checked here | Blocked by | Status |\n"
+                        "|---|---|---|---|---|---|\n| 01 | Base | R1 | | none | `⬜` |\n"
+                        f"| 02 | Next | R2 | | {blocked_by} | `⬜` |\n\n## 01: Base\n\n- **Goal:** base.\n\n"
+                        "## 02: Next\n\n- **Goal:** next.\n",
+        "docs/REQUIREMENTS.md": "# Requirements\n\n## In Scope\n\n### R1: Base `⬜`\n\n"
+                                "| ID | Behaviour | Acceptance | Status |\n|---|---|---|---|\n"
+                                "| R1.1 | base | base | `⬜` |\n\n### R2: Next `⬜`\n\n"
+                                "| ID | Behaviour | Acceptance | Status |\n|---|---|---|---|\n"
+                                "| R2.1 | next | next | `⬜` |\n",
+        "docs/HISTORY.md": "# History\n",
+    }
+    for num, slug, name in (("01", "base", "Base"), ("02", "next", "Next")):
+        files[f"docs/phases/{num}-{slug}/phase.md"] = (
+            f"# Phase {num}: {name}\n\n_Written 2026-01-01 · closes R{int(num)} · checks none · "
+            f"decisions none · blocked by: {blocked_by if num == '02' else 'none'} · status `⬜`_\n")
+        files[f"docs/phases/{num}-{slug}/tasks/01-one.md"] = (
+            f"# 01: One\n\n**What to build:** {slug}.\n\n**Blocked by:** None (can start immediately)\n\n"
+            f"**Covers:** R{int(num)}.1\n\n**Status:** `⬜` ready\n\n- [ ] {slug} works\n")
+    if override:
+        files["docs/flows/dev-develop.md"] = override
+    for path, text in files.items():
+        os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+        with open(os.path.join(root, path), "w", encoding="utf-8") as f:
+            f.write(text)
+    sh("add", "-A")
+    sh("commit", "-qm", "fixture: two phases")
+    sh("tag", "fixture-base")
+
+
+def build_phase_branch(root, num, slug, status="verified", archive=False):
+    """Phase `num` built on its own branch `phase/<num>-<slug>`, not merged to main."""
+    branch = f"phase/{num}-{slug}"
+    sh = lambda *a: subprocess.run(["git", "-C", root, *a], check=True, capture_output=True)
+    sh("checkout", "-q", "-b", branch)
+    with open(os.path.join(root, f"p{num}.txt"), "w") as f:
+        f.write(f"phase {num} code\n")
+    subprocess.run([sys.executable, UPDATE_STATUS, "--docs", "docs", "--phase", num, "--task", "01",
+                    "--status", status, "--branch", branch], cwd=root, check=True, capture_output=True)
+    sh("add", "-A")
+    sh("commit", "-qm", f"phase {num} built")
+    sh("checkout", "-q", "main")
+    if archive:
+        r = run(root, "archive", "--phase", num)
+        assert r.returncode == 0, r.stdout + r.stderr
+    return branch
+
+
+class TwoPhases(unittest.TestCase):
+    """Phase 06 task 08: where a phase branch starts on its first claim (R7.8, R7.9, R2.9)."""
+    blocked_by = "none"
+    override = None
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = os.path.join(self.tmp.name, "proj")
+        make_two_phases(self.repo, self.blocked_by, self.override)
+
+    def claim(self, phase, *extra):
+        return run(self.repo, "claim", "--phase", phase, "--task", "01", *extra)
+
+
+class UnmergedBlocker(TwoPhases):
+    """R7.8, D42: 02 is blocked by 01, which is built on phase/01-base but not on main."""
+    blocked_by = "01"
+
+    def setUp(self):
+        super().setUp()
+        self.blocker = build_phase_branch(self.repo, "01", "base")
+
+    def test_first_claim_asks_wait_or_stack_and_creates_nothing(self):
+        r = self.claim("02")
+        self.assertEqual(r.returncode, 4, r.stdout + r.stderr)
+        self.assertIn("phase/01-base", r.stdout)
+        self.assertRegex(r.stdout, r"(?i)wait.*stack")
+        self.assertEqual(git(self.repo, "branch", "--list", "phase/02-*"), "", "no branch made before the answer")
+
+    def test_status_names_the_question_before_any_claim(self):
+        r = run(self.repo, "status", "--phase", "02")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertRegex(r.stdout, r"blocker 01 built, not on main \(phase/01-base\)")
+
+    def test_stack_starts_the_phase_branch_from_the_blockers_branch(self):
+        blocker_tip = git(self.repo, "rev-parse", self.blocker)
+        r = self.claim("02", "--stack")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "phase/02-next~1"), blocker_tip,
+                         "the claim commit sits right on the blocker's tip")
+        self.assertEqual(git(self.repo, "rev-parse", "main"), git(self.repo, "rev-parse", "fixture-base"))
+
+    def test_asked_again_on_a_later_run_until_the_branch_exists(self):
+        self.assertEqual(self.claim("02").returncode, 4)
+        self.assertEqual(self.claim("02").returncode, 4, "asked each time, not remembered")
+
+    def test_once_the_phase_branch_exists_no_question(self):
+        self.assertEqual(self.claim("02", "--stack").returncode, 0)
+        r = run(self.repo, "status", "--phase", "02")
+        self.assertNotIn("blocker 01", r.stdout)
+
+
+class ArchivedUnmergedBlocker(TwoPhases):
+    """R7.8: an archived blocker (folder gone on its branch) is built too."""
+    blocked_by = "01"
+
+    def test_archived_blocker_asks_and_stacks(self):
+        blocker = build_phase_branch(self.repo, "01", "base", archive=True)
+        self.assertEqual(self.claim("02").returncode, 4)
+        r = self.claim("02", "--stack")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "phase/02-next~1"), git(self.repo, "rev-parse", blocker))
+
+
+class MergedOrUnbuiltBlocker(TwoPhases):
+    blocked_by = "01"
+
+    def test_merged_blocker_branches_from_main_without_asking(self):
+        blocker = build_phase_branch(self.repo, "01", "base")
+        git(self.repo, "merge", "-q", "--no-ff", "-m", "merge 01", blocker)
+        r = self.claim("02")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "phase/02-next~1"), git(self.repo, "rev-parse", "main"))
+
+    def test_blocker_in_progress_is_not_built_so_no_question(self):
+        build_phase_branch(self.repo, "01", "base", status="in-progress")
+        r = self.claim("02")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "phase/02-next~1"), git(self.repo, "rev-parse", "main"))
+
+    def test_stack_with_no_unmerged_blocker_is_refused(self):
+        r = self.claim("02", "--stack")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("no built, unmerged blocker", r.stdout)
+
+
+class ParallelPhases(TwoPhases):
+    """R7.9, D43: 01 and 02 aren't blocked by each other; each branches from main."""
+
+    def test_two_parallel_phases_each_branch_from_main(self):
+        main = git(self.repo, "rev-parse", "main")
+        self.assertEqual(self.claim("01").returncode, 0)
+        wt = os.path.join(self.repo, ".worktrees", "01-base-t01")
+        with open(os.path.join(wt, "p01.txt"), "w") as f:
+            f.write("01 work\n")
+        git(wt, "add", "-A")
+        git(wt, "commit", "-qm", "01 work")
+        r = self.claim("02")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "phase/01-base~1"), main)
+        self.assertEqual(git(self.repo, "rev-parse", "phase/02-next~1"), main)
+        self.assertNotIn("p01.txt", git(self.repo, "ls-tree", "--name-only", "phase/02-next"))
+
+    def test_built_unmerged_phase_that_isnt_a_blocker_asks_nothing(self):
+        build_phase_branch(self.repo, "01", "base")
+        r = self.claim("02")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "phase/02-next~1"), git(self.repo, "rev-parse", "main"))
+
+
+class DevFlowOverride(TwoPhases):
+    """R2.9, D39: an override that starts phase branches from `develop`; the skill passes
+    it as `claim --base develop`, and status names the override file to read."""
+    override = ("# F1: Dev flow (develop)\n\n1. **Phase branch.** The first claim of a phase makes "
+                "`phase/NN-slug` from `develop`, not main.\n")
+
+    def setUp(self):
+        super().setUp()
+        git(self.repo, "branch", "develop")
+        git(self.repo, "checkout", "-q", "develop")
+        git(self.repo, "commit", "-q", "--allow-empty", "-m", "develop only")
+        git(self.repo, "checkout", "-q", "main")
+
+    def test_status_names_the_override_file(self):
+        r = run(self.repo, "status", "--phase", "01")
+        self.assertIn("dev flow override: docs/flows/dev-develop.md", r.stdout)
+
+    def test_base_starts_the_phase_branch_from_the_named_branch(self):
+        r = self.claim("01", "--base", "develop")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "phase/01-base~1"), git(self.repo, "rev-parse", "develop"))
+
+    def test_unknown_base_is_an_error(self):
+        r = self.claim("01", "--base", "nope")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(git(self.repo, "branch", "--list", "phase/01-*"), "")
 
 
 class FinishedPhase(Base):
