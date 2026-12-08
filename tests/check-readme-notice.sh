@@ -40,7 +40,7 @@ done
 for t in templates/*.md; do
   d=$(basename "$t" .md)
   [ "$d" = CONVENTIONS ] && continue
-  case "$d" in PHASE) d=phase.md ;; TASK) d='tasks/NN-slug.md' ;; *) d="$d.md" ;; esac
+  case "$d" in PHASE) d=phase.md ;; TASK) d='tasks/NN-slug.md' ;; FLOW) d='flows/<kind>-<slug>.md' ;; FLOWS-INDEX) d='flows/INDEX.md' ;; *) d="$d.md" ;; esac
   grep -F "| \`$d\`" "$readme" | grep -q . && pass "doc row: $d" || bad "doc row: $d"
 done
 
