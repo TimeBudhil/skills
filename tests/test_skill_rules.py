@@ -110,6 +110,24 @@ class ToPlanReadIsBounded(unittest.TestCase):
         self.assertIn("^## (Decisions|Open Questions)", text)
 
 
+class ToPlanAsksOneOrSeveral(unittest.TestCase):
+    """R4.4 (D31): to-plan asks "one phase or several?" before grouping any R-ids."""
+
+    def setUp(self):
+        self.step2 = dict(steps(skill("to-plan")))["2"]
+
+    def test_question_comes_before_grouping(self):
+        ask = self.step2.find("one phase or several?")
+        self.assertNotEqual(ask, -1, "step 2 doesn't ask 'one phase or several?'")
+        self.assertLess(ask, self.step2.find("- **Unit:**"), "the question must come before the grouping rules")
+
+    def test_one_puts_every_in_scope_r_id_in_a_single_new_phase(self):
+        self.assertRegex(self.step2, r"On \*\*one\*\*[^\n]*every In-Scope R-id[^\n]*single new phase")
+
+    def test_several_plans_as_before(self):
+        self.assertRegex(self.step2, r"On \*\*several\*\*")
+
+
 class ImplementPhase(unittest.TestCase):
     """Fix-list items 1, 2, 3 and 9."""
 
