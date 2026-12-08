@@ -6,7 +6,7 @@
 
 **Covers:** R4.4
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t05`)
 
 - [ ] The SKILL asks the question before step 2's grouping (static check)
 - [ ] R4.4's criterion holds: on a fixture, answering "one" gives PLAN a single phase holding every In-Scope R-id

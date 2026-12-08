@@ -60,7 +60,7 @@ _Last updated: 2026-12-07_
 | R4.1 | Groups R-ids into ordered phases with dependencies, defining phase boundaries, in PLAN.md | Every In-Scope R-id is in exactly one phase; no task text in PLAN | `✅` |
 | R4.2 | Marks which phases can run in parallel | Each phase lists "blocked by" phases or "none" | `✅` |
 | R4.3 | Re-run keeps numbers and contents of started or done phases | A re-run after a requirements change only adds or edits unstarted phases | `✅` |
-| R4.4 | Asks "one phase or several?" before grouping any R-ids (D31) | The question comes before PLAN is written; on "one", PLAN has a single phase holding every In-Scope R-id | `⬜` |
+| R4.4 | Asks "one phase or several?" before grouping any R-ids (D31) | The question comes before PLAN is written; on "one", PLAN has a single phase holding every In-Scope R-id | `🟡` |
 
 ### R5: to-phase-doc `✅`
 
