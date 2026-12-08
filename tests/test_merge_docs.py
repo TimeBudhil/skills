@@ -78,7 +78,7 @@ class Fixture(unittest.TestCase):
     def moved_files(self):
         """The merged files that hold only moved text."""
         out = []
-        for d in ("phases/04-screens", "flows/login.md"):
+        for d in ("phases/04-screens", "flows/user-login.md"):
             p = os.path.join(self.docs, d)
             if os.path.isfile(p):
                 out.append(p)
@@ -128,8 +128,8 @@ class RenumberTest(Fixture):
         self.assertIn("- **D6:** Email magic links. No passwords to leak. Rejected: passwords (D7).", hist)
         self.assertIn("- **D1:** Postgres. Team knows it.", hist)
         flows = read(self.docs, "flows", "INDEX.md")
-        self.assertIn("- [F1: Checkout](checkout.md)", flows)
-        self.assertIn("- [F3: Login](login.md)", flows)
+        self.assertIn("- [F1: Checkout](user-checkout.md)", flows)
+        self.assertIn("- [F3: Login](user-login.md)", flows)
 
     def test_every_relative_link_in_the_merged_set_resolves(self):
         self.merge()
@@ -161,6 +161,78 @@ class RenumberTest(Fixture):
                 "--move", "frontend/docs", "--date", DATE)
         self.assertNotEqual(r.returncode, 0)
         self.assertTrue(os.path.isdir(os.path.join(self.repo, "frontend", "docs")))
+
+
+NONE_INDEX = "# Shop: Flows\n\n_Last updated: 2026-12-01_\n\n## Flows\n\n_None._\n"
+F_INDEX = ("# Shop: Flows\n\n_Last updated: 2026-12-01_\n\n## Flows\n\n"
+           "- **F1** · user · [user-{name}.md](user-{name}.md) · Do {name}\n")
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+class FlowsIndexTest(Fixture):
+    """R21.2, D36: the merged set always has docs/flows/INDEX.md; `_None._` never sits
+    beside a flow line; same-named flow files stay two files."""
+
+    def index(self):
+        return read(self.docs, "flows", "INDEX.md")
+
+    def test_both_none_leaves_one_none(self):
+        write(os.path.join(self.repo, "backend/docs/flows/INDEX.md"), NONE_INDEX)
+        write(os.path.join(self.repo, "frontend/docs/flows/INDEX.md"), NONE_INDEX)
+        self.merge()
+        self.assertEqual(self.index().count("_None._"), 1)
+
+    def test_none_beside_flow_lines_is_dropped(self):
+        write(os.path.join(self.repo, "backend/docs/flows/INDEX.md"), NONE_INDEX)
+        write(os.path.join(self.repo, "frontend/docs/flows/INDEX.md"), F_INDEX.format(name="login"))
+        self.merge()
+        self.assertNotIn("_None._", self.index())
+        self.assertIn("**F3** · user · [user-login.md]", self.index())
+
+    def test_none_in_the_moved_set_is_dropped_too(self):
+        write(os.path.join(self.repo, "backend/docs/flows/INDEX.md"), F_INDEX.format(name="login"))
+        write(os.path.join(self.repo, "frontend/docs/flows/INDEX.md"), NONE_INDEX)
+        self.merge()
+        self.assertNotIn("_None._", self.index())
+
+    def test_neither_set_has_an_index_still_writes_one(self):
+        shutil.rmtree(os.path.join(self.repo, "backend/docs/flows"))
+        shutil.rmtree(os.path.join(self.repo, "frontend/docs/flows"))
+        self.merge()
+        text = self.index()
+        self.assertIn("## Flows", text)
+        self.assertIn("_None._", text)
+        self.assertRegex(text, r"(?m)^_Last updated: \d{4}-\d\d-\d\d_$")
+
+    def test_same_named_flow_files_are_not_section_merged(self):
+        write(os.path.join(self.repo, "backend/docs/flows/user-pay.md"),
+              "# F1: Pay\n\n## Kind\n\nuser\n\n## Steps\n\n1. **F1.1:** Kept step. (R1)\n")
+        write(os.path.join(self.repo, "backend/docs/flows/INDEX.md"), F_INDEX.format(name="pay"))
+        write(os.path.join(self.repo, "frontend/docs/flows/user-pay.md"),
+              "# F1: Pay\n\n## Kind\n\nuser\n\n## Steps\n\n1. **F1.1:** Moved step. (R2)\n")
+        write(os.path.join(self.repo, "frontend/docs/flows/INDEX.md"), F_INDEX.format(name="pay"))
+        self.merge()
+        kept = read(self.docs, "flows", "user-pay.md")
+        self.assertIn("Kept step", kept)
+        self.assertNotIn("Moved step", kept)
+        self.assertEqual(kept.count("## Steps"), 1)
+        moved = [f for f in os.listdir(os.path.join(self.docs, "flows"))
+                 if f not in ("INDEX.md", "user-pay.md") and "Moved step" in
+                 read(self.docs, "flows", f)]
+        self.assertEqual(len(moved), 1)
+        self.assertRegex(moved[0], r"^user-pay[a-z0-9-]*\.md$")
+        self.assertIn("# F3: Pay", read(self.docs, "flows", moved[0]))
+        self.assertIn(f"[{moved[0]}]({moved[0]})", self.index())
+        self.assertIn("[user-pay.md](user-pay.md)", self.index())
+
+    def test_a_flow_file_name_free_of_clash_keeps_its_name(self):
+        self.merge()
+        self.assertTrue(os.path.isfile(os.path.join(self.docs, "flows", "user-login.md")))
 
 
 class MapEntryTest(Fixture):

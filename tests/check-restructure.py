@@ -94,20 +94,21 @@ def skeleton_h2(templates, name):
 
 STANDARD = {"REQUIREMENTS.md", "PLAN.md", "GLOSSARY.md", "HISTORY.md", "JUMPPOINT.md"}
 PHASE_FILE = re.compile(r"^phases/\d\d-[a-z0-9]+(-[a-z0-9]+)*/(phase\.md|tasks/\d\d-[a-z0-9]+(-[a-z0-9]+)*\.md)$")
+FLOW_FILE = re.compile(r"^flows/(INDEX|[a-z]+-[a-z0-9]+(-[a-z0-9]+)*)\.md$")
 
 
 def check_layout(after, templates, sources):
     docs = os.path.join(after, "docs")
     present = {p[len("docs/"):] for p in files(after) if p.startswith("docs/")}
     for p in sorted(present):
-        if p not in STANDARD and not PHASE_FILE.match(p):
+        if p not in STANDARD and not PHASE_FILE.match(p) and not FLOW_FILE.match(p):
             fail(f"docs/{p} is not in the standard layout")
-    for need in ("REQUIREMENTS.md", "GLOSSARY.md", "HISTORY.md"):
+    for need in ("REQUIREMENTS.md", "GLOSSARY.md", "HISTORY.md", "flows/INDEX.md"):
         if need not in present:
             fail(f"docs/{need} missing")
     for s in sources:
         if os.path.exists(os.path.join(after, s)) and not (s.startswith("docs/") and s[5:] in present
-                                                           and (s[5:] in STANDARD or PHASE_FILE.match(s[5:]))):
+                                                           and (s[5:] in STANDARD or PHASE_FILE.match(s[5:]) or FLOW_FILE.match(s[5:]))):
             fail(f"source doc {s} left in place")
 
     def h(name):

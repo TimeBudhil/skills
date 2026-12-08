@@ -201,6 +201,8 @@ class ImplementPhase(unittest.TestCase):
                 self.assertIn(mode, body)
         self.assertRegex(body, r"[Nn]o merge-mode decision[^.]*by hand")
         self.assertRegex(body, r"red or pending[^.]*no fix")
+        self.assertIn("`- **D<n>:** Merge mode:` decision lines", body)
+        self.assertRegex(body, r"last one wins")
         self.assertNotRegex(body, r"(?i)fix (the|a) (red |failing )?(CI|build)")
 
     def test_hand_over_runs_the_attribution_check_and_by_hand_names_it(self):
@@ -325,6 +327,9 @@ class GrillMergeModeAndFlows(unittest.TestCase):
         for mode in self.MODES:
             self.assertIn(mode, body)
         self.assertRegex(body, r"`by hand` \(Recommended\)")
+        # What each mode does is CONVENTIONS' to say, not restated here.
+        self.assertRegex(body, r"§ Dev flow")
+        self.assertNotRegex(body, r"(?i)opens a PR|watches CI|pushes the phase branch|you push and merge")
         # Asked only when grep finds no merge-mode decision line.
         self.assertIn("grep", body)
         self.assertRegex(body, r"Merge mode: ")

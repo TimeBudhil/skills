@@ -19,6 +19,7 @@ Output: one line per flagged commit, `cleaned <old> -> <new> (<reasons>) <subjec
 Exit codes: 0 no flagged commit left; 1 error; 2 flagged commits remain on the remote.
 """
 import argparse
+import collections
 import os
 import re
 import subprocess
@@ -27,7 +28,11 @@ import sys
 CLAUDE_ID = re.compile(r"claude|anthropic", re.I)
 TRAILER = re.compile(r"^\s*co-authored-by:\s*.*(claude|anthropic)", re.I)
 GENERATED = re.compile(r"generated with \[?claude code", re.I)
-FIELDS = ["%H", "%P", "%T", "%an", "%ae", "%ad", "%cn", "%ce", "%cd", "%B"]
+# One commit as `git log` reports it; each field is read from the format code beside it.
+Commit = collections.namedtuple("Commit", [
+    "hash", "parents", "tree", "author_name", "author_email", "author_date",
+    "committer_name", "committer_email", "committer_date", "message"])
+FORMAT = ["%H", "%P", "%T", "%an", "%ae", "%ad", "%cn", "%ce", "%cd", "%B"]
 
 
 class Error(Exception):
@@ -44,25 +49,25 @@ def git(*args, env=None, stdin=None):
 def commits(rev_range):
     """The range's commits, parents before children."""
     out = git("log", "--reverse", "--topo-order", "--date=raw",
-              "--format=" + "%x1f".join(FIELDS) + "%x1e", *rev_range)
+              "--format=" + "%x1f".join(FORMAT) + "%x1e", *rev_range)
     rows = []
     for rec in out.split("\x1e"):
         rec = rec.lstrip("\n")
         if not rec:
             continue
-        h, p, t, an, ae, ad, cn, ce, cd, msg = rec.split("\x1f")
-        rows.append(dict(hash=h, parents=p.split(), tree=t, an=an, ae=ae, ad=ad,
-                         cn=cn, ce=ce, cd=cd, message=msg))
+        fields = rec.split("\x1f")
+        fields[1] = fields[1].split()
+        rows.append(Commit(*fields))
     return rows
 
 
 def reasons(c):
     found = []
-    if CLAUDE_ID.search(c["an"] + " " + c["ae"]):
+    if CLAUDE_ID.search(c.author_name + " " + c.author_email):
         found.append("author")
-    if CLAUDE_ID.search(c["cn"] + " " + c["ce"]):
+    if CLAUDE_ID.search(c.committer_name + " " + c.committer_email):
         found.append("committer")
-    lines = c["message"].splitlines()
+    lines = c.message.splitlines()
     if any(TRAILER.search(l) for l in lines):
         found.append("trailer")
     if any(GENERATED.search(l) for l in lines):
@@ -78,7 +83,7 @@ def strip_message(message):
 
 
 def subject(c):
-    return (c["message"].splitlines() or [""])[0]
+    return (c.message.splitlines() or [""])[0]
 
 
 def user_identity():
@@ -101,37 +106,37 @@ def main(argv=None):
         ref = f"refs/heads/{branch}"
         tip = git("rev-parse", "--verify", ref).strip()
         scan = commits([f"{args.base}..{tip}" if args.base else tip])
-        unpushed = {c["hash"] for c in commits([tip, "--not", "--remotes"])}
+        unpushed = {c.hash for c in commits([tip, "--not", "--remotes"])}
         identity = None
         mapping = {}  # old hash -> new hash, for every recreated commit
         report = []
         remain = False
         for c in scan:
             why = reasons(c)
-            moved = any(p in mapping for p in c["parents"])
-            if c["hash"] not in unpushed:
+            moved = any(p in mapping for p in c.parents)
+            if c.hash not in unpushed:
                 if why:
                     remain = True
-                    report.append(f"pushed {c['hash']} ({', '.join(why)}) {subject(c)}")
+                    report.append(f"pushed {c.hash} ({', '.join(why)}) {subject(c)}")
                 continue
             if not why and not moved:
                 continue
-            env = dict(os.environ, GIT_AUTHOR_NAME=c["an"], GIT_AUTHOR_EMAIL=c["ae"],
-                       GIT_AUTHOR_DATE=c["ad"], GIT_COMMITTER_NAME=c["cn"],
-                       GIT_COMMITTER_EMAIL=c["ce"], GIT_COMMITTER_DATE=c["cd"])
-            message = c["message"]
+            env = dict(os.environ, GIT_AUTHOR_NAME=c.author_name, GIT_AUTHOR_EMAIL=c.author_email,
+                       GIT_AUTHOR_DATE=c.author_date, GIT_COMMITTER_NAME=c.committer_name,
+                       GIT_COMMITTER_EMAIL=c.committer_email, GIT_COMMITTER_DATE=c.committer_date)
+            message = c.message
             if why:
                 identity = identity or user_identity()
                 env.update(GIT_AUTHOR_NAME=identity[0], GIT_AUTHOR_EMAIL=identity[1],
                            GIT_COMMITTER_NAME=identity[0], GIT_COMMITTER_EMAIL=identity[1])
                 message = strip_message(message)
             parents = []
-            for p in c["parents"]:
+            for p in c.parents:
                 parents += ["-p", mapping.get(p, p)]
-            new = git("commit-tree", c["tree"], *parents, env=env, stdin=message).strip()
-            mapping[c["hash"]] = new
+            new = git("commit-tree", c.tree, *parents, env=env, stdin=message).strip()
+            mapping[c.hash] = new
             if why:
-                report.append(f"cleaned {c['hash']} -> {new} ({', '.join(why)}) {subject(c)}")
+                report.append(f"cleaned {c.hash} -> {new} ({', '.join(why)}) {subject(c)}")
         if tip in mapping:
             git("update-ref", "-m", "check_attribution: strip Claude attribution",
                 ref, mapping[tip], tip)

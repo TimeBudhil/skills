@@ -114,6 +114,10 @@ class Phase:
     def task_branch(self, task):
         return f"{self.integration}-t{task}"
 
+    def title(self):
+        """`Phase 01: Add Calc` from the slug `01-add-calc`; nothing is parsed from a commit."""
+        return f"Phase {self.num}: {self.slug[len(self.num) + 1:].replace('-', ' ').title()}"
+
     def fixes_branch(self):
         return f"{self.integration}-fixes"
 
@@ -542,9 +546,9 @@ def cmd_handover(phase, a):
     if r.returncode:
         raise RuntimeError(f"git push: {r.stderr.strip()}")
     print(f"pushed {phase.integration} to origin")
-    title = out("log", "-1", "--format=%s", "--grep", "^archive: phase", tip).replace("archive: phase", "Phase", 1)
+    title = phase.title()
     r = gh("pr", "create", "--base", base, "--head", phase.integration,
-           "--title", title or phase.integration,
+           "--title", title,
            "--body", f"Phase {phase.num}: code, archive and JUMPPOINT, built on {phase.integration}.")
     if r.returncode:
         raise RuntimeError(f"gh pr create: {(r.stderr or r.stdout).strip()}")
@@ -564,11 +568,17 @@ def cmd_handover(phase, a):
     print(f"CI green; merged {pr}")
 
 
+LAND_KINDS = {"fixes": land_fixes, "jumppoint": land_jumppoint}  # `land --fixes`, `land --jumppoint`
+
+
+def land_kind(a):
+    """What `land` was asked to land: the review fixes, the JUMPPOINT worktree, or a task."""
+    return next((k for k in LAND_KINDS if getattr(a, k)), "task")
+
+
 def cmd_land(phase, a):
-    if a.fixes:
-        return land_fixes(phase)
-    if a.jumppoint:
-        return land_jumppoint(phase)
+    if land_kind(a) in LAND_KINDS:
+        return LAND_KINDS[land_kind(a)](phase)
     task = a.task.zfill(2)
     branch = phase.task_branch(task)
     wt_task = phase.worktree(task)
@@ -662,7 +672,7 @@ def main(argv=None):
     p.add_argument("--idle-hours", type=float, default=24,
                    help="a claim whose branch has no commit for this long is stale (default 24)")
     a = p.parse_args(argv)
-    if a.command in ("claim", "land") and not a.task and not a.fixes and not a.jumppoint:
+    if (a.command == "claim" or a.command == "land" and land_kind(a) == "task") and not a.task:
         p.error(f"{a.command} needs --task")
     os.chdir(toplevel())
     try:

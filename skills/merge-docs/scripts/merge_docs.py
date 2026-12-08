@@ -11,7 +11,10 @@ the full old-to-new map, confirm it by grep, and only then rename branches, put 
 set at <root>/docs and delete the sources. Any failure before that leaves the sources.
 
 Same-named files are merged by `## ` section: the kept text first, the moved text
-after it, rows of a matching table appended to it. HISTORY gets both sets' entries
+after it, rows of a matching table appended to it. The exception is a flow file
+(docs/flows/<kind>-<slug>.md, D37): a same-named one from the moved set stays its own file,
+renamed with a numeric suffix. flows/INDEX.md is always written (D36): `_None._` is dropped
+beside flow lines, and a set with no INDEX gets one saying `_None._`. HISTORY gets both sets' entries
 interleaved by date (newest at the bottom), then the map entry. JUMPPOINT is the kept set's (the skill refreshes it after).
 GLOSSARY rows are merged as they are; clashing terms are the skill's to ask (R19.5).
 
@@ -29,7 +32,7 @@ import sys
 import tempfile
 
 PREFIXES = "RNSXDOF"
-ID_RE = re.compile(r"\b([RNSXDOF])(\d+)((?:\.\d+)*)\b")
+ID_RE = re.compile(rf"\b([{PREFIXES}])(\d+)((?:\.\d+)*)\b")
 # Contexts a two-digit phase number appears in.
 PHASE_PATH_RE = re.compile(r"(?<=\bphases/)(\d\d)(?=-)")
 PHASE_LIST_RE = re.compile(
@@ -214,8 +217,8 @@ def merge_body(kept, moved):
         if i < len(k_lines):
             out.append(l)
     rest = "\n".join(l for i, l in enumerate(m_lines) if i not in drop).strip("\n")
-    paras = re.split(r"\n\s*\n", "\n".join(out))
-    extra = [p for p in re.split(r"\n\s*\n", rest) if p.strip() and p not in paras]
+    paras = [p.strip() for p in re.split(r"\n\s*\n", "\n".join(out))]
+    extra = [p for p in re.split(r"\n\s*\n", rest) if p.strip() and p.strip() not in paras]
     body = "\n".join(out).rstrip("\n")
     for p in extra:
         # A moved list continues a kept list without a blank line between them.
@@ -286,7 +289,7 @@ def ranges(numbers, name=str):
     return out
 
 
-def touched(id_map, phase_map):
+def history_heading_ids(id_map, phase_map):
     """The heading's IDs: the moved set's new top-level IDs per prefix, then its new phases."""
     parts = []
     for p in PREFIXES:
@@ -302,7 +305,7 @@ def map_entry(date, keep, move, id_map, phase_map, branch_map):
     """The ID-map entry, in CONVENTIONS § HISTORY entries' shape: one line per renumbered
     ID, phase and branch, each starting with its new name so a grep for either finds it."""
     lines = [f"\n## {date}: merge-docs merged {move} into docs/ with {keep}, IDs renumbered "
-             f"({touched(id_map, phase_map)})\n\n",
+             f"({history_heading_ids(id_map, phase_map)})\n\n",
              f"- **Kept IDs:** {keep} kept its IDs; {move}'s IDs and phase numbers moved to the next "
              f"free numbers above them, so the merged set has no clashing ID.\n"]
     lines += [f"- **{id_map[old]}:** was {old} in {move}, moved to the next free number.\n"
@@ -320,6 +323,53 @@ def confirm(path, entry):
     missing = [l for l in entry.strip("\n").splitlines() if l and l not in have]
     if missing:
         raise MergeError(f"HISTORY entry not confirmed; missing {missing[0]!r}")
+
+
+# ---------- flows (D36, D37) ----------
+
+FLOW_REL = re.compile(r"^flows" + re.escape(os.sep) + r"(?!INDEX\.md$)[^" + re.escape(os.sep) + r"]+\.md$")
+FLOWS_INDEX = "flows" + os.sep + "INDEX.md"
+FLOW_LINE = re.compile(r"^[-*] .*\bF\d+\b")
+
+
+def flow_renames(merged, moved_rels):
+    """{old rel: new rel} for each moved flow file whose name a kept file already has:
+    `<kind>-<slug>.md` becomes `<kind>-<slug>-2.md`, or the next free number."""
+    taken, out = set(merged) | set(moved_rels), {}
+    for rel in sorted(moved_rels):
+        if FLOW_REL.match(rel) and rel in merged:
+            stem, n = rel[:-3], 2
+            while f"{stem}-{n}.md" in taken:
+                n += 1
+            out[rel] = f"{stem}-{n}.md"
+            taken.add(out[rel])
+    return out
+
+
+def relink_flows(rel, text, renames):
+    """Point a moved doc's links at the renamed flow files: `flows/old.md` everywhere, and
+    the bare `old.md` inside the flows folder (INDEX and its flow files)."""
+    for old, new in renames.items():
+        o, n = os.path.basename(old), os.path.basename(new)
+        text = re.sub(rf"(?<![\w-])flows/{re.escape(o)}", f"flows/{n}", text)
+        if rel.startswith("flows" + os.sep):
+            text = re.sub(rf"(?<![\w/.-]){re.escape(o)}(?![\w-])", n, text)
+    return text
+
+
+def tidy_index(text):
+    """`_None._` says there are no flows: drop it once a flow line is listed (FLOWS-INDEX)."""
+    lines = text.split("\n")
+    if any(FLOW_LINE.match(l) for l in lines):
+        lines = [l for l in lines if l.strip() != "_None._"]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines))
+
+
+def empty_index(kept, date):
+    """FLOWS-INDEX's skeleton with no flows, titled like the kept set's REQUIREMENTS."""
+    m = re.match(r"# (.+?)(?::[^:]*)?\n", kept.get("REQUIREMENTS.md", ""))
+    name = m.group(1).strip() if m else "Project"
+    return f"# {name}: Flows\n\n_Last updated: {date}_\n\n## Flows\n\n_None._\n"
 
 
 # ---------- git ----------
@@ -384,14 +434,18 @@ def merge(root, keep, move, date=None, rename_branches=False):
     branch_map = branch_renames(root, kept, moved, phase_map) if rename_branches else {}
 
     merged = dict(kept)
+    renames = flow_renames(merged, moved)
     for rel, text in moved.items():
-        new_rel, text = rename_path(rel, phase_map), rewrite(rel, text, id_map, phase_map, branch_map)
+        text = relink_flows(rel, rewrite(rel, text, id_map, phase_map, branch_map), renames)
+        new_rel = renames.get(rel) or rename_path(rel, phase_map)
         if new_rel not in merged:
             merged[new_rel] = text
         elif rel == "HISTORY.md":
             merged[rel] = merge_history(merged[rel], text)
         elif rel != "JUMPPOINT.md":
             merged[new_rel] = merge_md(merged[new_rel], text)
+
+    merged[FLOWS_INDEX] = tidy_index(merged.get(FLOWS_INDEX) or empty_index(kept, date))
 
     entry = map_entry(date, keep, move, id_map, phase_map, branch_map)
     stage = tempfile.mkdtemp(prefix=".merge-docs-", dir=root)

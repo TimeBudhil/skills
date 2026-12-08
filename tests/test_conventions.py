@@ -107,13 +107,27 @@ class DevFlow(unittest.TestCase):
         conv = re.search(r"\*\*Merge mode\.\*\*.*?exactly one of (.*?)\. The last", self.body, re.S).group(1)
         self.assertEqual(tuple(re.findall(r"`([^`]+)`", conv)), pg.MODES)
         grill = read(os.path.join(ROOT, "skills", "grill-requirements", "SKILL.md"))
-        pattern = re.search(r"grep -nE '(Merge mode: [^']+)'", grill).group(1)
+        pattern = re.search(r"grep -nE '([^']*Merge mode: [^']+)'", grill).group(1)
         alts = re.search(r"\((.*)\)", pattern).group(1).split("|")
         self.assertEqual(tuple(a.replace("\\+", "+") for a in alts), pg.MODES)
         for mode in pg.MODES:
             line = f"- **D7:** Merge mode: {mode}"
             self.assertRegex(line, pattern)
             self.assertEqual(pg.MODE_RE.search(line).group(1), mode)
+
+    def test_grill_grep_matches_only_decision_lines(self):
+        """The existing-decision grep is phase_git's MODE_RE: a D-id line, not prose."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("phase_git", PHASE_GIT)
+        pg = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pg)
+        grill = read(os.path.join(ROOT, "skills", "grill-requirements", "SKILL.md"))
+        pattern = re.search(r"grep -nE '([^']+)' docs/REQUIREMENTS\.md", grill).group(1)
+        pattern = pattern.replace("[0-9]", r"\d")
+        self.assertTrue(pattern.startswith(pg.MODE_RE.pattern.split("(")[0]), pattern)
+        self.assertRegex("- **D7:** Merge mode: push + PR", pattern)
+        self.assertNotRegex("| D49 | Merge mode: by hand | prose |", pattern)
+        self.assertNotRegex("See Merge mode: by hand in § Dev flow", pattern)
 
     def test_new_window_warning_in_dev_flow(self):
         self.assertTrue(new_window_warning(self.body))
