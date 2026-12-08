@@ -174,15 +174,15 @@ _Last updated: 2026-12-07_
 | R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `🟡` |
 | R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `🟡` |
 
-### R19: merge-docs `🟡`
+### R19: merge-docs `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R19.1 | Merges two doc sets (e.g. a monorepo's `backend/docs` and `frontend/docs`) into one set at the repo root `docs/` (D35) | After a run, root `docs/` holds one standard set and the source `docs/` folders are gone | `🟡` |
-| R19.2 | Runs restructure first on any source set not in the pack's layout | A source with non-standard docs is restructured before the merge | `🟡` |
+| R19.1 | Merges two doc sets (e.g. a monorepo's `backend/docs` and `frontend/docs`) into one set at the repo root `docs/` (D35) | After a run, root `docs/` holds one standard set and the source `docs/` folders are gone | `🔵` |
+| R19.2 | Runs restructure first on any source set not in the pack's layout | A source with non-standard docs is restructured before the merge | `🔵` |
 | R19.3 | One set keeps its IDs; the other's move to the next free numbers, and every reference in its docs, phases and tasks is rewritten (D25) | No moved text still uses an old ID; every link resolves | `✅` |
 | R19.4 | Writes one HISTORY entry with the full old-to-new ID map | Every renumbered ID greps to its map line | `✅` |
-| R19.5 | Asks the user about each GLOSSARY term the two sets define differently | Merged GLOSSARY has one row per term; each clash was asked once | `🟡` |
+| R19.5 | Asks the user about each GLOSSARY term the two sets define differently | Merged GLOSSARY has one row per term; each clash was asked once | `🔵` |
 
 ### R20: huh (re-pitch) `✅`
 

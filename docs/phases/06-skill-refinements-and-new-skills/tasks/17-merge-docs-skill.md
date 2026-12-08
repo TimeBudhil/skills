@@ -6,7 +6,7 @@
 
 **Covers:** R19.1, R19.2, R19.5
 
-**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t17`)
+**Status:** `🔵` built, not verified (branch `phase/06-skill-refinements-and-new-skills`)
 
 - [x] R19.1's criterion holds: after a fixture run, root `docs/` holds one standard set and the source `docs/` folders are gone
 - [x] R19.2's criterion holds: a source not in the pack's layout is restructured before the merge
