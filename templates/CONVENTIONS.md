@@ -29,6 +29,7 @@ Shared rules for every doc the pack writes. Templates and skills point here and 
 - **Retiring R, N, S, X or D:** the line or row stays where it is; its text becomes `_Retired YYYY-MM-DD: <reason, or the ID that replaces it>._` and its old text goes to HISTORY. Moving an item between buckets gives it a new ID in the new bucket and retires the old one.
 - **Closing an O:** an answered or dropped open question is removed from REQUIREMENTS; its answer (often a new D) goes to HISTORY under the O-id. Its number is never reused.
 - References between docs use the bare ID (`R3.2`, `D4`), so a grep for the ID finds every use.
+- **merge-docs' exception** (D25): merging two doc sets is the one time IDs are renumbered. The moved set's IDs and phase numbers move to the next free ones above the kept set's, everywhere in that set, HISTORY included, and one HISTORY entry maps every old ID to its new one, so an old ID is still traced.
 
 ## Status tags
 
@@ -57,6 +58,7 @@ HISTORY.md is append-only, newest at the bottom. A skill appends without reading
 
 - Every D-id has an entry line that starts with its `**<ID>`, so a grep for the ID finds its why. A revised decision gets a new entry, so the latest why is the last match.
 - An entry is never edited after it's written. A later change gets a new entry.
+- **merge-docs' exception** (D25): a merge rewrites the moved set's entries with their new IDs (§ IDs) and interleaves both sets' entries by date, so newest stays at the bottom; its ID-map entry comes last, with one line per renumbered ID, `- **<new ID>:** was <old ID> in <set>…`. For a renumbered D-id that map line is the last match; its why is the match before it.
 
 ## Archiving a phase
 

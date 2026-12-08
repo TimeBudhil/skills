@@ -136,6 +136,22 @@ class FreeTextRepitch(unittest.TestCase):
         self.assertIn("ask it again", body)
 
 
+class MergeDocsExceptions(unittest.TestCase):
+    """D25, R19.3: merge-docs renumbers the moved set's IDs, its HISTORY included, which
+    § IDs and § HISTORY entries name as an explicit exception."""
+
+    def test_ids_section_names_the_exception(self):
+        body = section(read(CONVENTIONS), "IDs")
+        self.assertRegex(body, r"merge-docs' exception\*\* \(D25\)")
+        self.assertRegex(body, r"HISTORY included")
+
+    def test_history_section_names_the_exception(self):
+        body = section(read(CONVENTIONS), "HISTORY entries")
+        self.assertRegex(body, r"merge-docs' exception\*\* \(D25\)")
+        self.assertRegex(body, r"by date")
+        self.assertRegex(body, r"newest (stays )?at the bottom")
+
+
 class OfferProtocolExceptions(unittest.TestCase):
     """D30: implement-phase's exception; D48: the two-step relay."""
 

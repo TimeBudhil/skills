@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAKE = os.path.join(ROOT, "tests", "make-merge-docs-fixture.sh")
@@ -163,23 +164,60 @@ class RenumberTest(Fixture):
 
 
 class MapEntryTest(Fixture):
-    """R19.4: every renumbered ID greps to its map line."""
+    """R19.4: every renumbered ID greps to its map line, and the map entry has
+    CONVENTIONS § HISTORY entries' shape."""
+
+    HEADING = (f"## {DATE}: merge-docs merged frontend/docs into docs/ with backend/docs, "
+               "IDs renumbered (R4–R5, N2, S3, X2, D5–D7, O2, F3, phases 03–04)")
 
     def test_every_renumbered_id_greps_to_its_map_line(self):
         self.merge()
         hist = read(self.docs, "HISTORY.md")
         self.assertEqual(hist.count(f"## {DATE}: merge-docs"), 1)
-        self.assertRegex(hist, rf"\n\n## {DATE}: merge-docs[^\n]*\n\n- \*\*Kept IDs:")
+        self.assertRegex(hist, rf"\n\n## {DATE}: merge-docs[^\n]*\n\n- \*\*Kept IDs:\*\* ")
+        entry = self.history_map_entry()
         for old, new in ID_MAP.items():
-            hits = [l for l in hist.splitlines() if re.search(rf"\b{re.escape(old)} → {re.escape(new)}\b", l)]
+            hits = [l for l in entry.splitlines() if l.startswith(f"- **{new}:** was {old} in frontend/docs")]
             self.assertEqual(len(hits), 1, f"{old} → {new}: {hits}")
+            self.assertRegex(hits[0], rf"\b{re.escape(old)}\b")
         for old, new in PHASE_MAP.items():
-            self.assertIn(f"- **phase {old} → phase {new}**", hist)
+            self.assertIn(f"- **Phase {new}:** was phase {old} in frontend/docs", entry)
 
     def test_the_map_has_no_line_for_an_id_that_did_not_move(self):
         self.merge()
-        pairs = re.findall(r"^- \*\*([RNSXDOF][\d.]+) → ", self.history_map_entry(), re.M)
+        pairs = re.findall(r"^- \*\*[RNSXDOF][\d.]+:\*\* was ([RNSXDOF][\d.]+) ", self.history_map_entry(), re.M)
         self.assertEqual(sorted(pairs), sorted(ID_MAP))
+
+    def test_entry_has_the_history_entry_shape(self):
+        """Heading `## YYYY-MM-DD: <what happened> (<IDs touched>)`; every line `- **<label>:** <text>`."""
+        self.merge()
+        entry = self.history_map_entry().strip("\n").split("\n")
+        self.assertEqual(entry[0], self.HEADING)
+        self.assertEqual(entry[1], "")
+        for line in entry[2:]:
+            self.assertRegex(line, r"^- \*\*[^*]+:\*\* \S")
+
+    def test_entry_names_no_pack_decision(self):
+        """The project's own D-ids are what a bare `D25` means in its HISTORY, so the map entry
+        cites none of the pack's decisions."""
+        self.merge()
+        entry = self.history_map_entry()
+        self.assertNotRegex(entry, r"\bD(25|50|51)\b")
+
+
+class HistoryOrderTest(Fixture):
+    """CONVENTIONS § HISTORY entries, merge-docs' exception (D25): the merged HISTORY keeps
+    newest at the bottom, both sets' entries interleaved by date, the map entry last."""
+
+    def test_entries_are_in_date_order_with_the_map_last(self):
+        self.merge()
+        hist = read(self.docs, "HISTORY.md")
+        dates = re.findall(r"(?m)^## (\d{4}-\d\d-\d\d):", hist)
+        self.assertEqual(dates, ["2026-10-01", "2026-10-02", "2026-10-15", "2026-10-20",
+                                 "2026-10-25", DATE])
+        self.assertTrue(hist.startswith("# Shop backend: History\n"))
+        self.assertEqual(hist.count("Append-only, newest at bottom."), 1)
+        self.assertTrue(re.findall(r"(?m)^## .*", hist)[-1].startswith(f"## {DATE}: merge-docs"))
 
 
 class PhaseTest(Fixture):
@@ -210,7 +248,7 @@ class PhaseTest(Fixture):
         self.assertTrue(set(BRANCH_MAP) <= self.branches())
         task = read(self.docs, "phases", "04-screens", "tasks", "01-login.md")
         self.assertIn("(branch `phase/02-screens-t01`)", task)
-        self.assertNotIn("branch phase/", self.history_map_entry())
+        self.assertNotIn("**Branch ", self.history_map_entry())
 
     def test_with_the_flag_moved_phase_branches_are_renamed_and_kept_ones_stay(self):
         self.merge("--rename-branches")
@@ -225,7 +263,7 @@ class PhaseTest(Fixture):
         self.assertIn("(branch `phase/04-screens-t01`)", task)
         entry = self.history_map_entry()
         for old, new in BRANCH_MAP.items():
-            self.assertIn(f"- **branch {old} → {new}**", entry)
+            self.assertIn(f"- **Branch {new}:** was {old}", entry)
 
     def test_with_the_flag_a_phase_folder_in_both_sets_is_refused(self):
         b = os.path.join(self.repo, "backend", "docs", "phases")
@@ -252,16 +290,29 @@ class SafeDeleteTest(Fixture):
         def broken(path, text):
             raise OSError("disk full")
         mod = load_module()
-        with self.assertRaises(mod.MergeError):
-            mod.merge(self.repo, "backend/docs", "frontend/docs", date=DATE,
-                      rename_branches=True, append=broken)
+        with mock.patch.object(mod, "append_text", broken), self.assertRaises(mod.MergeError):
+            mod.merge(self.repo, "backend/docs", "frontend/docs", date=DATE, rename_branches=True)
         self.assert_untouched()
 
     def test_a_history_write_that_silently_drops_the_entry_leaves_both_sources(self):
         mod = load_module()
-        with self.assertRaises(mod.MergeError):
-            mod.merge(self.repo, "backend/docs", "frontend/docs", date=DATE,
-                      rename_branches=True, append=lambda path, text: None)
+        with mock.patch.object(mod, "append_text", lambda path, text: None), self.assertRaises(mod.MergeError):
+            mod.merge(self.repo, "backend/docs", "frontend/docs", date=DATE, rename_branches=True)
+        self.assert_untouched()
+
+    def test_a_failed_later_branch_rename_undoes_the_earlier_ones(self):
+        """D51, N6.3: when one rename fails, the renames before it are rolled back, so the
+        branches are as they were and both sources remain."""
+        git = ["git", "-C", self.repo]
+        run(*git, "branch", "phase/04-screens-t01", "phase/02-api")  # the second rename's target
+        r = run(sys.executable, SCRIPT, "--root", self.repo, "--keep", "backend/docs",
+                "--move", "frontend/docs", "--date", DATE, "--rename-branches")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("phase/02-screens-t01", r.stderr)
+        names = self.branches()
+        self.assertTrue(set(BRANCH_MAP) <= names, names)
+        self.assertNotIn("phase/04-screens", names)
+        run(*git, "branch", "-D", "phase/04-screens-t01")
         self.assert_untouched()
 
 
