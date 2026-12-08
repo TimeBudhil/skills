@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t15`)
 
-- [ ] R17.1's criterion holds: output has no colour, font or image styling; with no Figma tools a run writes HTML and doesn't fail
-- [ ] R17.2's criterion holds: the docs/ diff after a run is one HISTORY entry
-- [ ] R17.3's criterion holds: no SKILL.md requires a wireframe run (static check)
-- [ ] The SKILL states the to-flows and grill-requirements offers
+- [x] R17.1's criterion holds: output has no colour, font or image styling; with no Figma tools a run writes HTML and doesn't fail
+- [x] R17.2's criterion holds: the docs/ diff after a run is one HISTORY entry
+- [x] R17.3's criterion holds: no SKILL.md requires a wireframe run (static check)
+- [x] The SKILL states the to-flows and grill-requirements offers
