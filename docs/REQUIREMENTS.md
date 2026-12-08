@@ -43,7 +43,7 @@ _Last updated: 2026-12-07_
 | R2.9 | CONVENTIONS § Dev flow holds the pack's default dev flow as F-style steps: phase branch from main, task branches in worktrees, land, review, archive and JUMPPOINT on the phase branch, merge mode, then the user merges and opens a new window; a project's `docs/flows/dev-*.md` overrides it (D39, D40, D43) | Every git step implement-phase takes is a step in § Dev flow; with an override file present, skills follow the override | `🟡` |
 | R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged (D40) | Both carry the warning | `✅` |
 
-### R3: grill-requirements (main starting point) `🟡`
+### R3: grill-requirements (main starting point) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -51,7 +51,7 @@ _Last updated: 2026-12-07_
 | R3.2 | Reads JUMPPOINT, REQUIREMENTS and code when they exist; update mode keeps IDs stable | Re-run changes only gaps and requested moves; existing IDs unchanged | `✅` |
 | R3.3 | Writes REQUIREMENTS (incl. Decisions and Open Questions), GLOSSARY and HISTORY | All three exist after a first run; each D has its why in HISTORY | `🔵` |
 | R3.4 | Keeps the current interview rules: four buckets, two-level IDs, acceptance criteria, rounds via AskUserQuestion with a recommended option | Output passes the template; every In-Scope/N child has a criterion | `✅` |
-| R3.5 | When the project has no merge-mode D-id, asks once how a finished phase reaches main (by hand, push + PR, or push + watch CI + merge; default by hand) and records it as a D-id (D24) | A first run on a new project leaves exactly one merge-mode D-id | `🟡` |
+| R3.5 | When the project has no merge-mode D-id, asks once how a finished phase reaches main (by hand, push + PR, or push + watch CI + merge; default by hand) and records it as a D-id (D24) | A first run on a new project leaves exactly one merge-mode D-id | `✅` |
 
 ### R4: to-plan `✅`
 
@@ -196,9 +196,9 @@ _Last updated: 2026-12-07_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R21.1 | The pack ships a FLOW template; each flow is `docs/flows/<kind>-<slug>.md` (kind `user`, `dev` or another word) with an F-id and numbered F-steps, each step naming the R or D ids it relies on (D36, D37) | Every flow file matches the template; `grep F2.3 docs/` finds the step and its uses | `✅` |
-| R21.2 | `docs/flows/INDEX.md` is always written: one line per flow (F-id, kind, file, purpose), or `_None._` | A project with no flows has INDEX.md saying `_None._` | `🟡` |
+| R21.2 | `docs/flows/INDEX.md` is always written: one line per flow (F-id, kind, file, purpose), or `_None._` | A project with no flows has INDEX.md saying `_None._` | `✅` |
 | R21.3 | `to-flows` writes or updates one flow from the user's description, a wireframe or a prototype; the user can run it directly (D38) | `/to-flows` alone writes a valid flow file and its INDEX line | `✅` |
-| R21.4 | grill-requirements asks a designated set of flow questions and runs to-flows in a subagent with a brief of the answers, as the offer protocol runs update-jumppoint | After a grill run that named flows, each has a file; the main context loads only the subagent's result line | `🟡` |
+| R21.4 | grill-requirements asks a designated set of flow questions and runs to-flows in a subagent with a brief of the answers, as the offer protocol runs update-jumppoint | After a grill run that named flows, each has a file; the main context loads only the subagent's result line | `✅` |
 | R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `🟡` |
 | R21.6 | to-phase-doc reads the flow steps that cite the phase's R-ids; JUMPPOINT's doc index links INDEX.md | A phase.md whose R-ids appear in a flow cites its F-steps | `🟡` |
 
