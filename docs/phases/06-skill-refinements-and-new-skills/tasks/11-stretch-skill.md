@@ -6,7 +6,7 @@
 
 **Covers:** R15.1, R15.2
 
-**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t11`)
+**Status:** `✅` verified (branch `phase/06-skill-refinements-and-new-skills`)
 
 - [x] R15.1's criterion holds: on a fixture, output names every non-retired S-id and no file changes
 - [x] The SKILL reads REQUIREMENTS only by grep or section (no-whole-read check passes)
