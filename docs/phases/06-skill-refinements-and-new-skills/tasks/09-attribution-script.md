@@ -6,7 +6,7 @@
 
 **Covers:** R22.1, R22.3, N6.5
 
-**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t09`)
+**Status:** `✅` verified (branch `phase/06-skill-refinements-and-new-skills`)
 
 - [x] R22.1's criterion holds: on a fixture with one commit of each kind, exactly the planted commits are flagged (unit)
 - [x] R22.3's criterion holds: after a run, no unpushed commit is flagged and commit contents are unchanged apart from attribution (unit)
