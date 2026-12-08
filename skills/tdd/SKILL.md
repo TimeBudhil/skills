@@ -18,6 +18,8 @@ Build **one task** red → green → refactor. The tests go through the seam the
 
 If the phase doc names no seam, or the task needs one it doesn't name, stop and ask the user. No test is written at an unagreed seam.
 
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
 ## What a good test is
 
 Tests verify behaviour through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification: "user can checkout with valid cart" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.

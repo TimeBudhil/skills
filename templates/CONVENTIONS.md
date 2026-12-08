@@ -6,6 +6,7 @@ Shared rules for every doc the pack writes. Templates and skills point here and 
 
 - Every doc lives in the project's `docs/` folder, with an UPPERCASE name: `docs/JUMPPOINT.md`, `docs/REQUIREMENTS.md`, `docs/PLAN.md`, `docs/GLOSSARY.md`, `docs/HISTORY.md`.
 - Each phase has a folder `docs/phases/NN-slug/` holding `phase.md`, and its tasks in `docs/phases/NN-slug/tasks/NN-slug.md`.
+- Flows live one per file in `docs/flows/<kind>-<slug>.md`, listed in `docs/flows/INDEX.md`, which is always written (D36).
 - `NN` is two digits. `slug` is lowercase words joined by hyphens.
 - Each doc's format is its template in this folder (`templates/<DOC>.md`). A skill writes a doc only from its template.
 
@@ -21,12 +22,14 @@ Shared rules for every doc the pack writes. Templates and skills point here and 
 | `O` | Open question | REQUIREMENTS | none |
 | phase `NN` | A phase | PLAN, `docs/phases/NN-slug/` | Matches its PLAN number |
 | task `NN` | A task within one phase | `docs/phases/NN-slug/tasks/` | Numbered within its phase |
+| `F` | Flow | `docs/flows/<kind>-<slug>.md`, one flow per file | `F1.1`, `F1.2`, …: one step each; F-ids are unique across all flow files (D37) |
 
 - **Never renumber, never reuse.** An ID keeps its number for life, even when items around it move or go.
 - **Next free ID:** one more than the highest ever used with that prefix (children: within their parent). Count retired IDs too: grep REQUIREMENTS and HISTORY for the prefix.
 - **Retiring R, N, S, X or D:** the line or row stays where it is; its text becomes `_Retired YYYY-MM-DD: <reason, or the ID that replaces it>._` and its old text goes to HISTORY. Moving an item between buckets gives it a new ID in the new bucket and retires the old one.
 - **Closing an O:** an answered or dropped open question is removed from REQUIREMENTS; its answer (often a new D) goes to HISTORY under the O-id. Its number is never reused.
 - References between docs use the bare ID (`R3.2`, `D4`), so a grep for the ID finds every use.
+- **merge-docs' exception** (D25): merging two doc sets is the one time IDs are renumbered. The moved set's IDs and phase numbers move to the next free ones above the kept set's, everywhere in that set, HISTORY included, and one HISTORY entry maps every old ID to its new one, so an old ID is still traced.
 
 ## Status tags
 
@@ -55,6 +58,7 @@ HISTORY.md is append-only, newest at the bottom. A skill appends without reading
 
 - Every D-id has an entry line that starts with its `**<ID>`, so a grep for the ID finds its why. A revised decision gets a new entry, so the latest why is the last match.
 - An entry is never edited after it's written. A later change gets a new entry.
+- **merge-docs' exception** (D25): a merge rewrites the moved set's entries with their new IDs (§ IDs) and interleaves both sets' entries by date, so newest stays at the bottom; its ID-map entry comes last, with one line per renumbered ID, `- **<new ID>:** was <old ID> in <set>…`. For a renumbered D-id that map line is the last match; its why is the match before it.
 
 ## Archiving a phase
 
@@ -75,9 +79,35 @@ Every skill that writes docs ends with this step, after its own docs are written
 2. **On no:** stop. Don't read, write or touch `docs/JUMPPOINT.md`; it stays unchanged. Say `/update-jumppoint` refreshes it anytime.
 3. **On yes:** start one subagent (the Agent tool) with this one-line brief, and do nothing else with JUMPPOINT yourself:
 
-   > Run the update-jumppoint skill on this project's docs/ and reply with exactly one line: the file's line count and the next phase it names, or the error.
+   > Run the update-jumppoint skill on this project's docs/ as the offer protocol's relay: reply first with only your proposed next step, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count and the next step it names, or the error.
 
-4. **Relay.** Show the user the subagent's one-line result as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
+4. **Relay, in two steps** (D48). The subagent first replies with one line: its proposed next step, worked out from the project's state. Ask the user to write the next step, with the proposal as the suggested answer. Send the answer back to the same subagent (SendMessage), which writes JUMPPOINT with the answer, not the proposal, when they differ, and replies with its one line. Show the user that line as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
+
+**wireframe's exception** (R17.2): wireframe makes no offer, so a run leaves exactly one HISTORY entry in `docs/`. A skill it hands over to (grill-requirements, to-flows) still makes its own.
+
+**implement-phase's exception** (D30): at the end of a phase, implement-phase doesn't ask step 1's question. It always runs update-jumppoint with the relay above and commits JUMPPOINT on the phase branch through its script, never on the default branch, so one merge carries the code, the archive and the next step (§ Dev flow).
+
+## Free-text answers
+
+When the user answers a skill's question by typing `/huh`, `/wait-what` or `?` in the free-text box, that is not an answer (D26). Don't guess one. Re-pitch that question in plain words, using GLOSSARY terms: what prompted it, and each option's consequence. Then ask it again, the same way as before. Repeat as often as the user asks.
+
+## Dev flow
+
+The pack's default git and CI flow (D39). implement-phase follows it; its steps go through implement-phase's script (`skills/implement-phase/scripts/phase_git.py`), named by command below.
+
+1. **Phase branch.** The first `claim` of a phase makes its integration branch `phase/NN-slug` from the default branch (main). Parallel phases each branch from main and merge in any order (D43). When a blocking phase is built but not on main, the first `claim` asks each time: wait, or stack (`claim --stack`, the phase branch starts from the blocker's branch) (D42, D43).
+2. **Task branches in worktrees.** Each `claim` commits the claim on the phase branch, then opens the task branch `phase/NN-slug-tNN` in the worktree `.worktrees/NN-slug-tNN`; `status` reads the graph at the phase branch's tip (D10).
+3. **Land.** `land` merges a finished task branch into the phase branch, sets its tag and removes its worktree; `cleanup` removes the run's leftover worktrees (D10).
+4. **Review, fix, archive.** When every task is `✅`: review-phase reviews the phase branch, `fix` opens the review-fixes worktree, `land --fixes` merges it back, and `archive` writes the HISTORY entry and deletes the phase folder in one commit (D17).
+5. **JUMPPOINT on the phase branch.** `jumppoint` opens a worktree at the phase branch's tip, where update-jumppoint writes JUMPPOINT; `land --jumppoint` commits it on the phase branch, never on the default branch (D30, D40).
+6. **Attribution, then the merge mode.** `handover` reads the project's merge mode and acts on it; in the two push modes, the attribution check script (`skills/implement-phase/scripts/check_attribution.py`) runs on the phase branch first, before the push: flagged unpushed commits are cleaned and pushed ones only listed, which doesn't stop the push; a failed check stops it with nothing pushed. In `by hand` it prints the check's command for the user to run before pushing (D24, D45, D46, D49). No git hook (D45).
+7. **The user merges and opens a new window.** The phase branch reaches main by the merge mode (the user merges by hand, or the PR is merged); then the user opens a new window for the next step (D40).
+
+**New-window warning:** a new window sees the next step only after the phase PR, with its JUMPPOINT, is merged into main. Open it once the merge is done, not before.
+
+**Merge mode.** How a finished phase reaches main is one D-id per project, asked by grill-requirements and changed with amend (D24). Its line reads `Merge mode: ` then exactly one of `by hand` (stop; the user pushes and merges), `push + PR` (push the phase branch and open a PR) or `push + watch CI + merge` (push, open a PR, watch CI and merge only on green; red or pending CI stops with the failure shown and no fix attempted, D41). The last match wins (D49). With no merge-mode decision, act as `by hand`.
+
+**Override rule.** A project's `docs/flows/dev-<slug>.md` replaces the default steps it covers; the steps it doesn't cover still apply (D39). Skills read any `docs/flows/dev-*.md` before following this section.
 
 ## Stale flags
 

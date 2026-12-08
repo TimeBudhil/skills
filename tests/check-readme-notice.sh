@@ -14,7 +14,7 @@ readme=README.md
 
 # R1.2: flow diagram. The main flow from docs/GLOSSARY.md must appear in a mermaid block.
 grep -q '^```mermaid' "$readme" && pass "README has a mermaid flow diagram" || bad "README has a mermaid flow diagram"
-flow=$(grep '^| Main flow |' docs/GLOSSARY.md | sed 's/^| Main flow | //; s/ |$//; s/(new window) //')
+flow=$(awk -F'|' '$2 ~ /^ Main flow / {print $3}' docs/GLOSSARY.md | sed 's/(new window) //')
 IFS='→' read -ra steps <<< "$flow"
 prev=""
 for s in "${steps[@]}"; do
@@ -40,7 +40,7 @@ done
 for t in templates/*.md; do
   d=$(basename "$t" .md)
   [ "$d" = CONVENTIONS ] && continue
-  case "$d" in PHASE) d=phase.md ;; TASK) d='tasks/NN-slug.md' ;; *) d="$d.md" ;; esac
+  case "$d" in PHASE) d=phase.md ;; TASK) d='tasks/NN-slug.md' ;; FLOW) d='flows/<kind>-<slug>.md' ;; FLOWS-INDEX) d='flows/INDEX.md' ;; *) d="$d.md" ;; esac
   grep -F "| \`$d\`" "$readme" | grep -q . && pass "doc row: $d" || bad "doc row: $d"
 done
 

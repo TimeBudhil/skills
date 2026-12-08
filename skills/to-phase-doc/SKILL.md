@@ -26,9 +26,13 @@ This skill must stay cheap (N1.3). Read in exactly this way:
   - the N rows the phase checks, the same way;
   - every D-id the R rows, the PLAN section or the code point to, and every decision whose text names this phase's skills or R-ids: `grep -nE '^- \*\*D[0-9]+:' docs/REQUIREMENTS.md` lists the one-line decisions, which are short enough to scan.
 - **`docs/GLOSSARY.md`**: read it whole. Use its terms throughout.
+- **`docs/VISUAL-IDENTITY.md`**: read it whole only when it exists and the phase touches UI (its R rows or PLAN section name a screen, page, view or component). Otherwise skip it; it's optional (R18.2, R18.3), so a missing file never stops the run.
+- **`docs/flows/`**, when it exists: grep the flow files for each of the phase's R-ids (`grep -rn 'R7\.2\b' docs/flows/`) and read only the matching F-step lines (`F<n>.<m>`) and their flow's title; never read a flow file whole (R21.6).
 - **`docs/HISTORY.md`**: grep only, by ID, and only when a decision's why changes what you'd write.
 - **The codebase**: explore what this phase touches: existing modules, interfaces, tests and prior art for its checks.
 - **Other phase docs**: read one sibling `phase.md` only if you need to see how an earlier phase applied a shared decision.
+
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
 
 ## Process
 
@@ -51,7 +55,8 @@ Read what the reading budget allows. From it, list:
 - every R child of the phase's capabilities, with its acceptance criterion;
 - every D-id that settles how this phase is built;
 - the glossary terms the phase uses;
-- what already exists in the code, and the existing test seam, if any.
+- what already exists in the code, and the existing test seam, if any;
+- the F-steps that name the phase's R-ids, and, only when it exists and the phase touches UI, VISUAL-IDENTITY (both from the reading budget).
 
 **Missing decisions.** A decision is missing when the user stories need a choice between real alternatives (a name, a protocol, an order, a default, what happens on an error) and no D-id, requirement row or existing code settles it. Every one found becomes a question in step 3. Don't write a choice into the doc on a guess, and don't call one "an existing convention" unless you can point to the doc or code that says so.
 
@@ -84,6 +89,7 @@ Write `phase.md` from the template's skeleton:
 - **User Stories:** a long, numbered list that covers every R child and every edge of it (errors, empty states, re-runs). Tag each story with the R-id or N-id it serves, where one fits.
 - **Implementation Decisions:** how the phase is built, naming the D-id each choice rests on. No file paths and no code, except a snippet a prototype produced that states a decision more precisely than prose (mark where it came from). If the phase adapts outside work, say what's kept, replaced and added.
 - **Testing Decisions:** the template's `**Label:**` bullets with their exact text, in order (D-ids and notes go after the colon, never in the label): the seams the user confirmed, the fixtures, one check per R or N acceptance criterion, the PLAN section's "Done when" as the phase's acceptance check, and prior art.
+- **Flows and look:** in Implementation Decisions, cite by ID every F-step the flow grep found (`F<n>.<m>`), next to the choice it shapes; and for a UI phase, only when VISUAL-IDENTITY exists, name it as the source of the screens' tokens and layout. When neither exists, say nothing about them.
 - **Out of Scope:** what this phase doesn't do, naming the phase, S-id or X-id that covers it instead.
 
 Every decision the doc states is a D-id. Explaining how a D-id is applied is fine; a new choice between alternatives is not, so go back to step 3 for it. Name only this project's IDs: if you cite another project's decisions or issues, describe them in words.

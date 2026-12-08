@@ -5,7 +5,7 @@ description: Move a project's existing docs (notes, specs, roadmaps, reports, a 
 
 # Restructure
 
-Move a project's existing docs into the standard set: `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md`, `docs/HISTORY.md` and, when the sources hold a roadmap or an active spec, `docs/PLAN.md` and its phase folders. You inventory the sources, propose where each section goes, the user approves, then you write the docs, archive every section that fits nowhere to HISTORY and remove the moved files. Every run ends the same way: the JUMPPOINT line in CLAUDE.md (only offered on a re-run), the grill-requirements follow-up, the JUMPPOINT offer.
+Move a project's existing docs into the standard set: `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md`, `docs/HISTORY.md`, `docs/flows/INDEX.md` and, when the sources hold a roadmap or an active spec, `docs/PLAN.md` and its phase folders. You inventory the sources, propose where each section goes, the user approves, then you write the docs, archive every section that fits nowhere to HISTORY and remove the moved files. Every run ends the same way: the JUMPPOINT line in CLAUDE.md (only offered on a re-run), the grill-requirements follow-up, the JUMPPOINT offer. A run by merge-docs is the one exception (§ Run by merge-docs).
 
 It moves docs only. It never changes code and never edits a README; its one change to CLAUDE.md is the JUMPPOINT line (step 7). It moves content without rewriting it beyond fitting the templates; grill-requirements makes it consistent afterwards.
 
@@ -25,6 +25,12 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/restructure/scripts/inventory.py" .
 ```
 
 It prints one line per section, `<path>:<line> § <heading>`. That list is what the mapping must cover: every line in it ends up placed or archived, exactly once.
+
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
+## Run by merge-docs
+
+When merge-docs runs this skill on a doc set it's about to merge, it says so in its call. Run steps 1 to 6 as usual, through Check, then stop and report to merge-docs: skip Add the CLAUDE.md line, Follow up with grill-requirements and Offer JUMPPOINT. merge-docs makes the one JUMPPOINT offer for the merged set, and the CLAUDE.md line and the grill-requirements follow-up belong to the merged project, not to one source.
 
 ## Process
 
@@ -73,6 +79,7 @@ Create `docs/` if it's missing. Write `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md`
 - **Acceptance criteria:** the source's own, if it gives one (a number or limit it states, like "under 200 ms", is one: put it in the criterion column, not only in the requirement); else `_None stated._`, which grill-requirements' untestable-items round picks up.
 - **PLAN:** one phase per placed milestone or active spec, in the source's order, with the template's fields. Don't add phases to cover R-ids no milestone mentions; to-plan does that later.
 - **Phase folders:** each active spec's phase gets `docs/phases/NN-slug/phase.md` from the PHASE template, its number and name matching its PLAN row, holding only what the spec says (a section with nothing placed in it says what the template says for empty). Tasks are left to to-tasks.
+- **Flows index:** if `docs/flows/INDEX.md` is missing (check with `test -f`, never read an existing one), write it from `${CLAUDE_PLUGIN_ROOT}/templates/FLOWS-INDEX.md`'s skeleton with `_None._` as the whole `## Flows` section (R21.2, D36). The first skill to write a project's docs set writes it, so a project with no flows still has it. Flow files already under `docs/flows/` stay as they are.
 - **JUMPPOINT:** never written here (step 9).
 
 Done when every placed section's content is in its target doc and each doc's `##` headings are its template's, in its order.
@@ -115,7 +122,7 @@ Done when `inventory.py --layout .` prints no `outside:` line.
 
 - **Covered:** every section from step 1's list is on exactly one Placed or Archived line in the new entry.
 - **Decisions and terms:** every decisions-table row is a D-id line in REQUIREMENTS with its why line in the entry (and an ID map line if it was renumbered); every source glossary term is a GLOSSARY row.
-- **Layout:** `docs/` holds only standard docs and `phases/` folders; REQUIREMENTS, GLOSSARY and HISTORY exist; each doc's `##` headings are its template's.
+- **Layout:** `docs/` holds only standard docs and `phases/` folders; REQUIREMENTS, GLOSSARY, HISTORY and `flows/INDEX.md` exist; each doc's `##` headings are its template's.
 - **Docs only:** `git status --porcelain` shows changes only under `docs/` and at the removed sources' paths. If anything else changed, put it back.
 
 Show the user the counts (sections placed, sections archived, IDs made, IDs renumbered, files removed). Done when all four checks pass.

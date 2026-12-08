@@ -30,6 +30,7 @@ if [ -f "$s" ]; then
         | sed -E 's/.*with "?([a-z:-]+)"?/\1/; s/`\/?([a-z-]+)`( skill)?/\1/' | sort -u)
   outside=""
   for r in $refs; do
+    [ "$r" = wait-what ] && continue  # a free-text answer token (CONVENTIONS § Free-text answers), not a skill
     case " $pack " in *" ${r#skills:} "*) ;; *) outside="$outside $r" ;; esac
   done
   [ -z "$outside" ] && pass "names only pack skills (N3.2)" || bad "names skills outside the pack (N3.2):$outside"

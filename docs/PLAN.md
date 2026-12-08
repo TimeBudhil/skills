@@ -15,7 +15,7 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 | 03 | Phase and task docs | R5, R6 | N1.3 | 01 | `✅` |
 | 04 | Build | R7, R13, R14 | N3.2, N6.1 | 02, 03 | `🔵` |
 | 05 | Change and migration | R11, R12 | N1.2, N4.1, N5.1, N2.1 | 04 | `✅` |
-| 06 | Skill refinements and new skills | R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.4, R15, R16, R17, R18, R19, R20, R21, R22 | N1.6, N6.3, N6.4, N6.5 | 01, 02, 04 | `⬜` |
+| 06 | Skill refinements and new skills | R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.4, R15, R16, R17, R18, R19, R20, R21, R22 | N1.6, N6.3, N6.4, N6.5 | 01, 02, 04 | `✅` |
 
 **Parallel:** 02 and 03 can run at the same time once 01 is done. 06 runs alone, after 01, 02 and 04.
 
@@ -39,13 +39,6 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 - **Why here:** needs task files (P3) and update-status claims (P2).
 - **Done when:** implement-phase builds P5's tasks in at least two parallel windows without a collision, and the phase is archived per R2.7.
 - **Phase doc:** [phases/04-build/phase.md](phases/04-build/phase.md) · [6 tasks](phases/04-build/tasks/)
-
-## 06: Skill refinements and new skills
-
-- **Closes:** R2.8–R2.10 (F prefix, CONVENTIONS § Dev flow, new-window warning), R3.5 (merge-mode question), R4.4 (one phase or several?), R7.6–R7.9 (JUMPPOINT on the phase branch, merge modes, unmerged-blocker question, parallel phase branches), R9.4 (proposed next step), R15 stretch, R16 prototype, R17 wireframe, R18 VISUAL-IDENTITY, R19 merge-docs, R20 huh, R21 to-flows and flow docs, R22 attribution check.
-- **Why here:** changes skills built in 01, 02 and 04; their new rows sit here because frozen phases take no new rows. One phase by the user's choice (D31). R22.2 waits on O7.
-- **Done when:** on a throwaway test project, grill-requirements records a merge mode and writes `docs/flows/` through to-flows, to-plan asks one phase or several, implement-phase ends with JUMPPOINT committed on the phase branch, stretch, prototype, wireframe, merge-docs and huh each leave their documented output, and the pre-push hook strips a Claude trailer from an unpushed commit.
-- **Phase doc:** [phases/06-skill-refinements-and-new-skills/phase.md](phases/06-skill-refinements-and-new-skills/phase.md) · [17 tasks](phases/06-skill-refinements-and-new-skills/tasks/)
 
 ## Not planned
 
