@@ -149,13 +149,13 @@ _Last updated: 2026-12-07_
 | R15.1 | Lists every live S item with its one line and its "why stretch", reading only REQUIREMENTS' Stretch section; read-only (D22) | Output names every non-retired S-id; transcript shows a section read only; no file changed | `🟡` |
 | R15.2 | The user picks items to promote; each is handed to amend (Stretch → In-Scope) | Each picked S-id ends retired with a new R-id, written by amend, not by stretch | `🟡` |
 
-### R16: prototype `⬜`
+### R16: prototype `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R16.1 | Copies Pocock's prototype (logic and UI branches) with MIT attribution, in the pack's terms; the logic branch is the proof-of-concept flow (D27, D28) | SKILL.md names its origin; README NOTICE lists it; no "issue" wording left | `⬜` |
-| R16.2 | Writes logic prototypes to `prototypes/<slug>/` at the project root, and UI prototypes to their own `prototypes/<slug>/` folder inside the app with a throwaway route; adds each folder to .gitignore if missing (D32) | After a run, `git status` shows no prototype files and .gitignore lists each prototypes folder used | `⬜` |
-| R16.3 | Records the verdict: a settled choice becomes a D-id plus a HISTORY line naming the prototype folder; a lesson with no choice is one HISTORY line (D33) | Every finished run leaves one HISTORY entry; a settled choice greps to a D-id | `⬜` |
+| R16.1 | Copies Pocock's prototype (logic and UI branches) with MIT attribution, in the pack's terms; the logic branch is the proof-of-concept flow (D27, D28) | SKILL.md names its origin; README NOTICE lists it; no "issue" wording left | `🟡` |
+| R16.2 | Writes logic prototypes to `prototypes/<slug>/` at the project root, and UI prototypes to their own `prototypes/<slug>/` folder inside the app with a throwaway route; adds each folder to .gitignore if missing (D32) | After a run, `git status` shows no prototype files and .gitignore lists each prototypes folder used | `🟡` |
+| R16.3 | Records the verdict: a settled choice becomes a D-id plus a HISTORY line naming the prototype folder; a lesson with no choice is one HISTORY line (D33) | Every finished run leaves one HISTORY entry; a settled choice greps to a D-id | `🟡` |
 | R16.4 | The UI branch offers to write or update VISUAL-IDENTITY once the user picks a variant (D34) | The offer is asked; on yes the doc matches its template | `⬜` |
 
 ### R17: wireframe `⬜`
