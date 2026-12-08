@@ -40,7 +40,7 @@ _Last updated: 2026-12-07_
 | R2.6 | HISTORY.md is append-only, newest at bottom; entry = date, IDs, what changed, why, alternatives rejected | No skill edits or deletes an existing entry | `🔵` |
 | R2.7 | Phase folders are committed; when a phase is done, a summary goes to HISTORY and the folder is deleted | After archive, the folder is gone and HISTORY has its summary naming the R-ids closed | `✅` |
 | R2.8 | CONVENTIONS adds the F prefix (flow `F1`, step `F1.1`, unique across all flow files) and `docs/flows/` to the layout (D36, D37) | CONVENTIONS' ID table has an F row; a fresh project after a grill run has `docs/flows/INDEX.md` | `✅` |
-| R2.9 | CONVENTIONS § Dev flow holds the pack's default dev flow as F-style steps: phase branch from main, task branches in worktrees, land, review, archive and JUMPPOINT on the phase branch, merge mode, then the user merges and opens a new window; a project's `docs/flows/dev-*.md` overrides it (D39, D40, D43) | Every git step implement-phase takes is a step in § Dev flow; with an override file present, skills follow the override | `⬜` |
+| R2.9 | CONVENTIONS § Dev flow holds the pack's default dev flow as F-style steps: phase branch from main, task branches in worktrees, land, review, archive and JUMPPOINT on the phase branch, merge mode, then the user merges and opens a new window; a project's `docs/flows/dev-*.md` overrides it (D39, D40, D43) | Every git step implement-phase takes is a step in § Dev flow; with an override file present, skills follow the override | `🟡` |
 | R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged (D40) | Both carry the warning | `✅` |
 
 ### R3: grill-requirements (main starting point) `🟡`
@@ -86,10 +86,10 @@ _Last updated: 2026-12-07_
 | R7.3 | Carries its own branch/worktree flow and calls the pack's `tdd` per task and `review-phase` at the end via the Skill tool, as Pocock's implement-spec calls tdd and code-review; no outside skills | Runs with only this pack installed | `🔵` |
 | R7.4 | Runs update-status as each task finishes | Task, R and phase tags are current at the end of the run | `✅` |
 | R7.5 | When the phase is done, archives it (R2.7) | See R2.7 | `🔵` |
-| R7.6 | Its last step always runs update-jumppoint and commits JUMPPOINT on the phase branch, in place of the offer (D30) | After a phase, `git diff <default>..phase/NN-slug` includes JUMPPOINT; merging it leaves no JUMPPOINT change behind | `🟡` |
-| R7.7 | Hands the finished phase to main by the project's merge-mode D-id: by hand (stop), push + PR, or push + watch CI + merge on green; no D-id means by hand (D24) | Each mode on a fixture repo does exactly its steps; a red CI run stops with the failure shown, and no fix is attempted (D41) | `🟡` |
-| R7.8 | When a phase it builds is blocked by a phase that is built but not merged to main, asks each time: wait, or branch from the unmerged phase branch (D42) | The question is asked; on "stack", `phase/NN-slug` starts from the blocker's branch | `⬜` |
-| R7.9 | Phases PLAN marks parallel each get their own branch from main and can merge in any order (D43) | Two parallel phases on a fixture each branch from main | `⬜` |
+| R7.6 | Its last step always runs update-jumppoint and commits JUMPPOINT on the phase branch, in place of the offer (D30) | After a phase, `git diff <default>..phase/NN-slug` includes JUMPPOINT; merging it leaves no JUMPPOINT change behind | `✅` |
+| R7.7 | Hands the finished phase to main by the project's merge-mode D-id: by hand (stop), push + PR, or push + watch CI + merge on green; no D-id means by hand (D24) | Each mode on a fixture repo does exactly its steps; a red CI run stops with the failure shown, and no fix is attempted (D41) | `✅` |
+| R7.8 | When a phase it builds is blocked by a phase that is built but not merged to main, asks each time: wait, or branch from the unmerged phase branch (D42) | The question is asked; on "stack", `phase/NN-slug` starts from the blocker's branch | `🟡` |
+| R7.9 | Phases PLAN marks parallel each get their own branch from main and can merge in any order (D43) | Two parallel phases on a fixture each branch from main | `🟡` |
 
 ### R8: update-status `✅`
 
@@ -158,13 +158,13 @@ _Last updated: 2026-12-07_
 | R16.3 | Records the verdict: a settled choice becomes a D-id plus a HISTORY line naming the prototype folder; a lesson with no choice is one HISTORY line (D33) | Every finished run leaves one HISTORY entry; a settled choice greps to a D-id | `✅` |
 | R16.4 | The UI branch offers to write or update VISUAL-IDENTITY once the user picks a variant (D34) | The offer is asked; on yes the doc matches its template | `🟡` |
 
-### R17: wireframe `⬜`
+### R17: wireframe `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R17.1 | Builds a low-fidelity prototype of the flows the user lists, spending fewer tokens than prototype: greyscale boxes, labels and links between screens, no styling; in Figma when a Figma MCP is connected, else as HTML in `prototypes/<slug>/` (D29, D32) | Output has no colour, font or image styling; with no Figma tools, a run produces HTML wireframes and doesn't fail | `⬜` |
-| R17.2 | Leaves in docs/ only one HISTORY line with the Figma link or folder path and the flows it settled, then offers grill-requirements | The docs/ diff after a run is one HISTORY entry | `⬜` |
-| R17.3 | Optional: no skill requires it before front-end work | The main flow runs on a front-end project with no wireframe run | `⬜` |
+| R17.1 | Builds a low-fidelity prototype of the flows the user lists, spending fewer tokens than prototype: greyscale boxes, labels and links between screens, no styling; in Figma when a Figma MCP is connected, else as HTML in `prototypes/<slug>/` (D29, D32) | Output has no colour, font or image styling; with no Figma tools, a run produces HTML wireframes and doesn't fail | `🟡` |
+| R17.2 | Leaves in docs/ only one HISTORY line with the Figma link or folder path and the flows it settled, then offers grill-requirements | The docs/ diff after a run is one HISTORY entry | `🟡` |
+| R17.3 | Optional: no skill requires it before front-end work | The main flow runs on a front-end project with no wireframe run | `🟡` |
 
 ### R18: VISUAL-IDENTITY doc `🟡`
 
@@ -174,15 +174,15 @@ _Last updated: 2026-12-07_
 | R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `🟡` |
 | R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `🟡` |
 
-### R19: merge-docs `🟡`
+### R19: merge-docs `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R19.1 | Merges two doc sets (e.g. a monorepo's `backend/docs` and `frontend/docs`) into one set at the repo root `docs/` (D35) | After a run, root `docs/` holds one standard set and the source `docs/` folders are gone | `🟡` |
-| R19.2 | Runs restructure first on any source set not in the pack's layout | A source with non-standard docs is restructured before the merge | `🟡` |
+| R19.1 | Merges two doc sets (e.g. a monorepo's `backend/docs` and `frontend/docs`) into one set at the repo root `docs/` (D35) | After a run, root `docs/` holds one standard set and the source `docs/` folders are gone | `🔵` |
+| R19.2 | Runs restructure first on any source set not in the pack's layout | A source with non-standard docs is restructured before the merge | `🔵` |
 | R19.3 | One set keeps its IDs; the other's move to the next free numbers, and every reference in its docs, phases and tasks is rewritten (D25) | No moved text still uses an old ID; every link resolves | `✅` |
 | R19.4 | Writes one HISTORY entry with the full old-to-new ID map | Every renumbered ID greps to its map line | `✅` |
-| R19.5 | Asks the user about each GLOSSARY term the two sets define differently | Merged GLOSSARY has one row per term; each clash was asked once | `🟡` |
+| R19.5 | Asks the user about each GLOSSARY term the two sets define differently | Merged GLOSSARY has one row per term; each clash was asked once | `🔵` |
 
 ### R20: huh (re-pitch) `✅`
 
@@ -199,7 +199,7 @@ _Last updated: 2026-12-07_
 | R21.2 | `docs/flows/INDEX.md` is always written: one line per flow (F-id, kind, file, purpose), or `_None._` | A project with no flows has INDEX.md saying `_None._` | `🟡` |
 | R21.3 | `to-flows` writes or updates one flow from the user's description, a wireframe or a prototype; the user can run it directly (D38) | `/to-flows` alone writes a valid flow file and its INDEX line | `✅` |
 | R21.4 | grill-requirements asks a designated set of flow questions and runs to-flows in a subagent with a brief of the answers, as the offer protocol runs update-jumppoint | After a grill run that named flows, each has a file; the main context loads only the subagent's result line | `🟡` |
-| R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `⬜` |
+| R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `🟡` |
 | R21.6 | to-phase-doc reads the flow steps that cite the phase's R-ids; JUMPPOINT's doc index links INDEX.md | A phase.md whose R-ids appear in a flow cites its F-steps | `🟡` |
 
 ### R22: Attribution check `🟡`
@@ -207,7 +207,7 @@ _Last updated: 2026-12-07_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R22.1 | A script flags commits whose author or committer is Claude/Anthropic, or whose message has a `Co-Authored-By: Claude` trailer or a "Generated with Claude Code" line (D44) | On a fixture branch with one of each, it flags exactly those commits | `✅` |
-| R22.2 | The script runs on demand, and implement-phase calls it on the phase branch before pushing in the push + PR and push + watch CI + merge modes; no git hook (D45) | A push-mode run on a fixture with a flagged commit calls the script before `git push` | `⬜` |
+| R22.2 | The script runs on demand, and implement-phase calls it on the phase branch before pushing in the push + PR and push + watch CI + merge modes; no git hook (D45) | A push-mode run on a fixture with a flagged commit calls the script before `git push` | `🟡` |
 | R22.3 | On a hit, it strips the attribution from unpushed commits (drops the trailer and line, resets author and committer to the user's git identity); pushed commits are only listed (D46) | After a run, the branch's unpushed commits have no flagged commit | `✅` |
 
 ## Stretch
@@ -280,14 +280,14 @@ _Queued ideas: not investigated yet, to be grilled later._
 |----|-------------|----------------------|--------|
 | N5.1 | IDs link down the chain: R → phase → task → HISTORY | `grep -r R1.2 docs/` finds its row, its phase, its tasks, and its status | `✅` |
 
-### N6: Safety `🟡`
+### N6: Safety `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N6.1 | Archive writes the HISTORY summary before deleting the phase folder | A failed archive never leaves the folder deleted without a summary | `🔵` |
 | N6.2 | update-jumppoint asks before running, except as implement-phase's last step (R7.6) | User sees the prompt every time outside implement-phase | `🔵` |
 | N6.3 | merge-docs deletes the source doc sets only after its ID-map HISTORY entry is written and confirmed by grep | A failed HISTORY write leaves both sources in place | `✅` |
-| N6.4 | The push + watch CI + merge mode never merges with CI failing or pending | A red or pending check stops the run with no merge | `🟡` |
+| N6.4 | The push + watch CI + merge mode never merges with CI failing or pending | A red or pending check stops the run with no merge | `✅` |
 | N6.5 | The attribution check never rewrites a commit already on the remote | Pushed flagged commits are listed and unchanged | `✅` |
 
 _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security (no services or secrets), Cost (token cost is N1), Compatibility beyond Claude Code (X2).

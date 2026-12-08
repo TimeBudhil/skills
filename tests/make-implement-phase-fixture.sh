@@ -6,10 +6,14 @@
 # anything was committed to it.
 # With `--stale NN` (phase 04 task 03), task NN is planted as claimed by branch
 # `phase/01-calc-tNN`, a branch that doesn't exist: a stale claim.
-# Usage: bash tests/make-implement-phase-fixture.sh <empty-or-new-dir> [--stale NN]
+# With `--finished` (phase 06 task 07: R7.6, R7.7), the phase is finished: the integration
+# branch `phase/01-calc` exists, every task on it is `✅` with its checklist ticked, and
+# main is still at `fixture-base`.
+# Usage: bash tests/make-implement-phase-fixture.sh <empty-or-new-dir> [--stale NN | --finished]
 set -eu
 root=${1:?fixture dir}
 stale=""; [ "${2:-}" = "--stale" ] && stale=${3:?task number}
+finished=""; [ "${2:-}" = "--finished" ] && finished=1
 repo=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$root"; cd "$root"
 [ -z "$(ls -A .)" ] || { echo "fixture dir must be empty: $root" >&2; exit 1; }
@@ -131,3 +135,18 @@ fi
 git add -A
 git commit -qm "fixture: calc project with phase 01"
 git tag fixture-base
+
+if [ -n "$finished" ]; then
+  git checkout -q -b phase/01-calc
+  for t in 01 02 03; do
+    echo "task $t" > "t$t.txt"
+    python3 "$repo/skills/update-status/scripts/update_status.py" --docs docs --phase 01 \
+      --task "$t" --status verified --branch phase/01-calc >/dev/null
+  done
+  for f in docs/phases/01-calc/tasks/*.md; do
+    sed 's/^- \[ \]/- [x]/' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  done
+  git add -A
+  git commit -qm "fixture: every task of phase 01 verified"
+  git checkout -q main
+fi
