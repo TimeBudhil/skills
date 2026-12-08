@@ -149,6 +149,29 @@ class ImplementPhase(unittest.TestCase):
         self.assertIn("<fixtures>", body)
         self.assertIn("<headless-run budget>", body)
 
+    def test_ends_with_jumppoint_on_the_phase_branch_not_the_offer(self):
+        """R7.6, D30, D48: no offer question; update-jumppoint runs with the two-step relay
+        in the jumppoint worktree and is committed on the phase branch by the script."""
+        body = dict(steps(self.text))["5"]
+        self.assertIn("jumppoint --phase NN", body)
+        self.assertIn("land --phase NN --jumppoint", body)
+        self.assertIn("update-jumppoint", body)
+        self.assertIn("SendMessage", body)
+        self.assertRegex(body, r"[Pp]roposed next step")
+        self.assertRegex(body, r"[Dd]on't ask[^.]*update JUMPPOINT now\?")
+        self.assertIn("never on the default branch", body)
+
+    def test_hands_over_by_merge_mode(self):
+        """R7.7, D24, D41, D49, N6.4: handover acts on the merge mode; red or pending CI stops."""
+        body = dict(steps(self.text))["6"]
+        self.assertIn("handover --phase NN", body)
+        for mode in ("`by hand`", "`push + PR`", "`push + watch CI + merge`"):
+            with self.subTest(mode=mode):
+                self.assertIn(mode, body)
+        self.assertRegex(body, r"[Nn]o merge-mode decision[^.]*by hand")
+        self.assertRegex(body, r"red or pending[^.]*no fix")
+        self.assertNotRegex(body, r"(?i)fix (the|a) (red |failing )?(CI|build)")
+
 
 class ToTasksCoversGuard(unittest.TestCase):
     """Fix-list item 7: a task covers only IDs of its own phase."""
