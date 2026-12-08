@@ -142,12 +142,12 @@ _Last updated: 2026-12-07_
 |----|-------------|----------------------|--------|
 | R14.1 | Reviews a phase's branch against its phase.md, tasks and R rows, plus code standards; recreated from Pocock's code-review | Report lists each finding with file and the R/task it breaks | `✅` |
 
-### R15: stretch (Stretch viewer) `⬜`
+### R15: stretch (Stretch viewer) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R15.1 | Lists every live S item with its one line and its "why stretch", reading only REQUIREMENTS' Stretch section; read-only (D22) | Output names every non-retired S-id; transcript shows a section read only; no file changed | `⬜` |
-| R15.2 | The user picks items to promote; each is handed to amend (Stretch → In-Scope) | Each picked S-id ends retired with a new R-id, written by amend, not by stretch | `⬜` |
+| R15.1 | Lists every live S item with its one line and its "why stretch", reading only REQUIREMENTS' Stretch section; read-only (D22) | Output names every non-retired S-id; transcript shows a section read only; no file changed | `🟡` |
+| R15.2 | The user picks items to promote; each is handed to amend (Stretch → In-Scope) | Each picked S-id ends retired with a new R-id, written by amend, not by stretch | `🟡` |
 
 ### R16: prototype `⬜`
 
