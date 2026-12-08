@@ -128,6 +128,25 @@ class FlowsIndex(unittest.TestCase):
     def test_fixed_headings(self):
         self.assertEqual(h2(skeleton(self.text)), ["Flows"])
 
+    def test_read_by_matches_the_skills(self):
+        """to-phase-doc greps flow files, never INDEX; the next F-id comes from the flow files
+        and HISTORY (FLOW template, `flows.py next`), not from INDEX."""
+        read_by = re.search(r"\*\*Read by:\*\*([^\n]*)", rules(self.text)).group(1)
+        readers = read_by.split(". ")[0]  # the first sentence names who reads it
+        self.assertNotIn("to-phase-doc", readers)
+        self.assertNotRegex(readers, r"(?i)next free F-id")
+        self.assertRegex(read_by, r"to-phase-doc doesn't read it")
+        for name in ("to-flows", "grill-requirements", "wireframe"):
+            self.assertIn(name, readers)
+
+    def test_readme_row_read_by_matches(self):
+        readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+        row = re.search(r"^\| `flows/INDEX\.md` \|.*$", readme, re.M).group(0)
+        read_by = row.strip("|").split("|")[-1]
+        self.assertNotIn("to-phase-doc", read_by)
+        for name in ("to-flows", "grill-requirements", "wireframe"):
+            self.assertIn(name, read_by)
+
 
 class JumppointIndex(unittest.TestCase):
     """R18.3, R21.6: the doc index links flows/INDEX.md, and VISUAL-IDENTITY.md when it exists."""
