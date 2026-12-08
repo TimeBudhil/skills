@@ -8,6 +8,6 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t05`)
 
-- [ ] The SKILL asks the question before step 2's grouping (static check)
-- [ ] R4.4's criterion holds: on a fixture, answering "one" gives PLAN a single phase holding every In-Scope R-id
-- [ ] Answering "several" gives the same PLAN shape as before (existing to-plan checks pass)
+- [x] The SKILL asks the question before step 2's grouping (static check)
+- [x] R4.4's criterion holds: on a fixture, answering "one" gives PLAN a single phase holding every In-Scope R-id
+- [x] Answering "several" gives the same PLAN shape as before (existing to-plan checks pass)
