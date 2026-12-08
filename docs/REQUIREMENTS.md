@@ -39,9 +39,9 @@ _Last updated: 2026-12-07_
 | R2.5 | REQUIREMENTS.md has a Decisions section (one-line D-ids) and Open Questions (O-ids); each D has a HISTORY entry with the why | Every D-id greps to one HISTORY entry | `🔵` |
 | R2.6 | HISTORY.md is append-only, newest at bottom; entry = date, IDs, what changed, why, alternatives rejected | No skill edits or deletes an existing entry | `🔵` |
 | R2.7 | Phase folders are committed; when a phase is done, a summary goes to HISTORY and the folder is deleted | After archive, the folder is gone and HISTORY has its summary naming the R-ids closed | `✅` |
-| R2.8 | CONVENTIONS adds the F prefix (flow `F1`, step `F1.1`, unique across all flow files) and `docs/flows/` to the layout (D36, D37) | CONVENTIONS' ID table has an F row; a fresh project after a grill run has `docs/flows/INDEX.md` | `⬜` |
+| R2.8 | CONVENTIONS adds the F prefix (flow `F1`, step `F1.1`, unique across all flow files) and `docs/flows/` to the layout (D36, D37) | CONVENTIONS' ID table has an F row; a fresh project after a grill run has `docs/flows/INDEX.md` | `🟡` |
 | R2.9 | CONVENTIONS § Dev flow holds the pack's default dev flow as F-style steps: phase branch from main, task branches in worktrees, land, review, archive and JUMPPOINT on the phase branch, merge mode, then the user merges and opens a new window; a project's `docs/flows/dev-*.md` overrides it (D39, D40, D43) | Every git step implement-phase takes is a step in § Dev flow; with an override file present, skills follow the override | `⬜` |
-| R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged (D40) | Both carry the warning | `⬜` |
+| R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged (D40) | Both carry the warning | `🟡` |
 
 ### R3: grill-requirements (main starting point) `🟡`
 
