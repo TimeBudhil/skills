@@ -25,6 +25,10 @@ flowchart LR
 
 Start with grill-requirements in any folder, even an empty one. After it, plan the phases, write one phase doc, break it into tasks, then open a fresh window, gather context from JUMPPOINT and build the phase. update-status and update-jumppoint keep the docs current along the way; amend and restructure handle changes and existing projects.
 
+### When to open a new window
+
+implement-phase commits the next step to JUMPPOINT on the phase branch. A new window sees the next step only after the phase PR, with its JUMPPOINT, is merged into main. Merge first, then open the window. The full git and CI flow is in `templates/CONVENTIONS.md` § Dev flow.
+
 ## Skills
 
 Status: `✅` built in this version, `⬜` planned.
