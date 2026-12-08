@@ -226,6 +226,64 @@ class UpdateJumppointRelay(unittest.TestCase):
         self.assertIn("Proposed next step:", body)
 
 
+class GrillMergeModeAndFlows(unittest.TestCase):
+    """R3.5, R21.2, R21.4 (D24, D38, D49): grill-requirements asks the merge mode only when no
+    merge-mode decision exists, asks designated flow questions and hands the answers to one
+    to-flows subagent, and writes INDEX.md as `_None._` when no flows are named."""
+
+    MODES = ["`by hand`", "`push + PR`", "`push + watch CI + merge`"]
+
+    def setUp(self):
+        self.text = skill("grill-requirements")
+        self.steps = steps(self.text)
+        self.by_title = {re.match(r"### \d+\. ([^\n]+)", b).group(1): (n, b) for n, b in self.steps}
+
+    def step(self, title):
+        self.assertIn(title, self.by_title, f"no step titled {title!r}")
+        return self.by_title[title]
+
+    def test_merge_mode_question_only_when_no_decision(self):
+        _, body = self.step("Merge mode")
+        self.assertIn("§ Dev flow", body)
+        for mode in self.MODES:
+            self.assertIn(mode, body)
+        self.assertRegex(body, r"`by hand` \(Recommended\)")
+        # Asked only when grep finds no merge-mode decision line.
+        self.assertIn("grep", body)
+        self.assertRegex(body, r"Merge mode: ")
+        self.assertRegex(body, r"(?i)already (has|holds) a merge-mode decision.*(skip|don't ask)")
+        # Recorded as one D-id in the fixed wording, nothing after the mode.
+        self.assertIn("- **D<n>:** Merge mode: <mode>", body)
+
+    def test_flow_questions_are_designated(self):
+        _, body = self.step("Flows")
+        qs = re.findall(r"^\s*\d+\. \*\*[^*]+\*\*", body, re.M)
+        self.assertGreaterEqual(len(qs), 3, "the flow questions are a numbered, named set")
+        for word in ("trigger", "steps", "end state"):
+            self.assertIn(word, body)
+
+    def test_flows_go_to_one_to_flows_subagent_after_requirements(self):
+        n_write, _ = self.step("Write and review")
+        n, body = self.step("Write flows")
+        self.assertGreater(int(n), int(n_write), "flows are written after REQUIREMENTS, so cited ids exist")
+        self.assertRegex(body, r"(?i)one subagent")
+        self.assertIn("to-flows", body)
+        self.assertIn("new | update F<n>", body)  # to-flows' brief format
+        self.assertRegex(body, r"(?i)exactly one line")
+        self.assertRegex(body, r"(?i)show (the user )?that line as is")
+        self.assertRegex(body, r"(?i)(never|don't) read .*flow files")
+        self.assertIn("§ Offer protocol", body)
+
+    def test_no_flows_leaves_index_none(self):
+        _, body = self.step("Write flows")
+        self.assertIn("FLOWS-INDEX.md", body)
+        self.assertIn("`_None._`", body)
+        self.assertIn("docs/flows/INDEX.md", body)
+
+    def test_offer_jumppoint_stays_last(self):
+        self.assertIn("Offer JUMPPOINT", self.steps[-1][1].splitlines()[0])
+
+
 class ReadmeSkillStatus(unittest.TestCase):
     """P2: the README skills table shows every skill as built, none as planned (`⬜`)."""
 

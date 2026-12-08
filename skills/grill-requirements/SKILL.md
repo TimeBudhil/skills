@@ -1,11 +1,11 @@
 ---
 name: grill-requirements
-description: Grill the user about a software project until its scope is pinned down, then write docs/REQUIREMENTS.md sorted into In-Scope, Stretch, Out-of-Scope and Non-functional requirements, plus docs/GLOSSARY.md and docs/HISTORY.md. Use when the user wants to gather, scope or define requirements for a new or existing project, or update an existing REQUIREMENTS.md.
+description: Grill the user about a software project until its scope is pinned down, then write docs/REQUIREMENTS.md sorted into In-Scope, Stretch, Out-of-Scope and Non-functional requirements, plus docs/GLOSSARY.md and docs/HISTORY.md; records the merge mode and hands the project's flows to to-flows. Use when the user wants to gather, scope or define requirements for a new or existing project, or update an existing REQUIREMENTS.md.
 ---
 
 # Grill Requirements
 
-Interview the user relentlessly about their project, then write `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md` and `docs/HISTORY.md`. The user is a developer scoping their own work: speak plainly, skip jargon explanations, and push hard on fuzzy answers.
+Interview the user relentlessly about their project, then write `docs/REQUIREMENTS.md`, `docs/GLOSSARY.md`, `docs/HISTORY.md` and `docs/flows/INDEX.md` (with its flow files through to-flows). The user is a developer scoping their own work: speak plainly, skip jargon explanations, and push hard on fuzzy answers.
 
 ## The docs you write
 
@@ -103,7 +103,26 @@ Read [nfr-checklist.md](nfr-checklist.md). Walk its areas, skipping any that cle
 
 Done when every checklist area is either covered by a requirement or skipped with a reason.
 
-### 7. Write and review
+### 7. Merge mode
+
+How a finished phase reaches main is one D-id per project (D24), in the wording of `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Dev flow (D49). First grep for it: `grep -nE 'Merge mode: (by hand|push \+ PR|push \+ watch CI \+ merge)' docs/REQUIREMENTS.md`. If the project already has a merge-mode decision, skip this step and don't ask: changing it is amend's job. Otherwise ask one question (with `AskUserQuestion` if it's available): "When a phase is finished, how does it reach main?" with the options `by hand` (Recommended) (implement-phase stops; you push and merge), `push + PR` (it pushes the phase branch and opens a PR) and `push + watch CI + merge` (it also watches CI and merges only on green; red or pending CI stops with the failure shown). Record the answer as the next free D-id, exactly `- **D<n>:** Merge mode: <mode>` with nothing after the mode; its why goes in the HISTORY entry like any decision. One merge-mode D-id per project, never a second.
+
+Done when REQUIREMENTS will hold exactly one merge-mode decision: the one that was there, or the one you just noted.
+
+### 8. Flows
+
+Ask the designated flow questions, as plain numbered text in one round, each with a recommended answer drawn from the capabilities so far. A flow is a path through the system worth naming: a user's main path, or a dev flow only where the project's differs from CONVENTIONS § Dev flow.
+
+1. **Which flows?** Name each flow the project has, with its kind (`user`, `dev` or another one-word kind), or say "none".
+2. **Trigger:** for each flow, what starts it, in one line.
+3. **Steps:** for each flow, its steps in order, one action each. You map each step to the R or D ids it relies on; ask only where no row fits (that's a gap for step 3's capabilities, not an invented id).
+4. **End state:** for each flow, what's true when it ends, in one line.
+
+In an update, read `docs/flows/INDEX.md` whole if it exists (never a flow file) and ask also which listed flows change, by F-id. "None" is a full answer: ask nothing more about flows.
+
+Done when every named flow has a kind, trigger, steps mapped to ids and end state, or the user said there are none.
+
+### 9. Write and review
 
 Create `docs/` if it's missing, then write `docs/REQUIREMENTS.md` (unless the user named another path) from the template's skeleton. In an update, edit the existing file in place instead, keeping every existing row and line, and update its `_Last updated_` date. See [example.md](example.md) for the level of detail to match. Every decision you noted becomes a D-id line. Anything still unresolved becomes an O-id, not a silent assumption.
 
@@ -116,6 +135,24 @@ Then write the other two docs:
 
 Done when the user confirms the files; REQUIREMENTS' `##` headings are exactly its template's, in the template's order; every R and N row carries exactly one status tag; every R and N child has an acceptance criterion; GLOSSARY holds every term on your list; and every D-id you recorded greps to exactly one line in HISTORY.
 
-### 8. Offer JUMPPOINT
+### 10. Write flows
+
+Flows are written after REQUIREMENTS, so every id a step cites exists. If `docs/flows/INDEX.md` doesn't exist (check with `test -f`, don't read it), write it from `${CLAUDE_PLUGIN_ROOT}/templates/FLOWS-INDEX.md`'s skeleton with `_None._` as the whole `## Flows` section (R21.2). With no flows named in step 8, that's all: a project with no flows still has `docs/flows/INDEX.md` saying `_None._`.
+
+With flows named, run to-flows the way `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Offer protocol runs update-jumppoint, without the question (the user already answered the flow questions): start one subagent (the Agent tool) for all the flows, with this brief, one entry per flow in to-flows' brief format:
+
+> Run the to-flows skill on this project's docs/ from this brief, asking nothing, and reply with exactly one line: `flows: F<n> <file>, ...` (then `; not written: <names>` if any), or the error.
+>
+> ```text
+> - new | update F<n>: <flow name> · kind <user|dev|word> · trigger <one line>
+>   steps: <action> (<R/D ids>); <action> (<R/D ids>); ...
+>   end state: <one line> · purpose: <one clause for INDEX>
+> ```
+
+Show the user that line as is. Never read the flow files or INDEX.md afterwards to check them; the subagent ran to-flows' own check. A flow named under "not written" goes back to the user as a gap.
+
+Done when INDEX.md exists and, with flows named, the subagent's one line has been shown.
+
+### 11. Offer JUMPPOINT
 
 Follow the offer protocol in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` (§ Offer protocol): ask the user whether to update JUMPPOINT now, and only on a yes run update-jumppoint in a subagent. Never write `docs/JUMPPOINT.md` yourself. Done when the user answered and, on a yes, update-jumppoint has run.
