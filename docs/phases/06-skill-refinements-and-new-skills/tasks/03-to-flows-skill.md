@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t03`)
 
-- [ ] R21.3's criterion holds: `/to-flows` alone on a fixture writes a valid flow file and its INDEX line
-- [ ] R21.1's criterion holds: the file matches the FLOW template and `grep F<n>.<m> docs/` finds the step
-- [ ] A second flow takes the next free F-id; an update keeps its F-ids
-- [ ] Run from a brief only, it writes the flow without asking a question
-- [ ] No outside skill is called (N3.2 static check)
+- [x] R21.3's criterion holds: `/to-flows` alone on a fixture writes a valid flow file and its INDEX line
+- [x] R21.1's criterion holds: the file matches the FLOW template and `grep F<n>.<m> docs/` finds the step
+- [x] A second flow takes the next free F-id; an update keeps its F-ids
+- [x] Run from a brief only, it writes the flow without asking a question
+- [x] No outside skill is called (N3.2 static check)
