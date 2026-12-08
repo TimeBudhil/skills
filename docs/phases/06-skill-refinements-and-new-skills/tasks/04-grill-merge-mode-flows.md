@@ -8,8 +8,10 @@
 
 **Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t04`)
 
-- [ ] R3.5's criterion holds: a first run in an empty folder leaves exactly one `Merge mode:` decision
+- [x] R3.5's criterion holds: a first run in an empty folder leaves exactly one `Merge mode:` decision
 - [ ] A re-run with the decision present doesn't ask about merge mode
-- [ ] R21.4's criterion holds: a run that named flows leaves one flow file per flow; the main context loads only the subagent's result line
-- [ ] R21.2's criterion holds: an empty-folder run with no flows leaves INDEX.md saying `_None._`
-- [ ] Existing grill-requirements checks still pass
+- [x] R21.4's criterion holds: a run that named flows leaves one flow file per flow; the main context loads only the subagent's result line
+- [x] R21.2's criterion holds: an empty-folder run with no flows leaves INDEX.md saying `_None._`
+- [x] Existing grill-requirements checks still pass
+
+_Unverified:_ the re-run item: the headless re-run (`bash tests/run-grill-merge-flows.sh <root> rerun <dir> <from>`) stopped at once on the account's 5-hour usage limit, with no tool calls, so it never reached the merge-mode step; the static check (step 7 skips when the grep finds a decision) passes, and the run's checker now fails on a run that never started.
