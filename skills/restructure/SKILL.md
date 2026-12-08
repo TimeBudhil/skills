@@ -26,6 +26,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/restructure/scripts/inventory.py" .
 
 It prints one line per section, `<path>:<line> § <heading>`. That list is what the mapping must cover: every line in it ends up placed or archived, exactly once.
 
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
 ## Process
 
 ### 1. Check what exists

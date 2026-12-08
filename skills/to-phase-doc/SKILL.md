@@ -30,6 +30,8 @@ This skill must stay cheap (N1.3). Read in exactly this way:
 - **The codebase**: explore what this phase touches: existing modules, interfaces, tests and prior art for its checks.
 - **Other phase docs**: read one sibling `phase.md` only if you need to see how an earlier phase applied a shared decision.
 
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
 ## Process
 
 ### 1. Find the phase

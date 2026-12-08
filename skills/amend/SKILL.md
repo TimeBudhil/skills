@@ -35,6 +35,8 @@ python3 "$A/propagate.py" --docs docs --ids <ID>[,<ID>...] [--history "<entry he
 - **PLAN, phase docs, task files:** only the ones propagate.py lists, and in PLAN only the lines that name the ID and the phase sections it lists.
 - **GLOSSARY:** whole, when the new wording may introduce a term (step 9).
 
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
 ## Steps
 
 1. **Take the input.** One or more IDs and the change the user wants. IDs that change together go in one run, so they share one HISTORY entry. A bucket move is a run of its own. Done when every ID is named, and for a move the target bucket or capability.

@@ -18,6 +18,8 @@ Show the user the Stretch items that are still live, and let them promote some. 
   It prints one line per live S item, `- S<n> (line <N>): <name and text> | Why stretch: <reason>`, skipping retired ones, or `No live Stretch items.` Exit 2 means the file or its Stretch section is missing.
 - **Nothing else.** Not PLAN, HISTORY, GLOSSARY or phase docs; amend reads what a promotion needs.
 
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
 ## Steps
 
 1. **List.** Run the script. On exit 2, show its message and stop (suggest grill-requirements if there's no REQUIREMENTS). Done when you have its output, or you've stopped.

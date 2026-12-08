@@ -40,6 +40,8 @@ python3 "$P" archive --phase NN --choices "…" "…" # HISTORY entry, confirm i
 
 `/implement-phase NN [list]`: the phase number, then an optional comma list of task numbers (`/implement-phase 03 02,04`). The **targets** are the listed tasks, or every task in the phase with no list. Either way only frontier targets are started; a target waiting on a blocker outside the list just waits. Pass the list as `--tasks` to `status`. An unknown task number is an error: say so and stop.
 
+**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+
 ## Steps
 
 ### 1. Read the graph
