@@ -92,3 +92,58 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 - **D1 old text:** "Package as a Claude Code plugin named `skills`, in the GitHub repo `TimeBudhil/skills`."
 - **N3.1:** the plugin name is a second allowed exception next to the GitHub owner; `tests/check-readme-notice.sh` reports both and fails on anything else.
 - **N3.1 old text:** "No personal names, paths or emails in the pack; the only exception is the GitHub owner `TimeBudhil` in the repo address"
+
+## 2026-12-07: grill-requirements: new skills and refinements (R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.2, R9.4, R15–R22, N1.6, N6.2–N6.5, S6, S10, X8–X10, D22–D46, O7)
+
+- **D22:** Stretch items are shown by a new read-only `stretch` skill that hands picked items to amend. The user wanted to see Stretch goals easily. Rejected: a Stretch section in gather-jumppoint (longer briefs, against N1); an HTML page.
+- **D23:** update-jumppoint proposes the next step from the project's state and asks the user; no fixed default. The next step depends on where the project is (no phase doc → to-phase-doc; phase done and next not grilled → grill). Rejected: a fixed default next step.
+- **D24:** Merge mode is a per-project D-id (by hand, push + PR, push + watch CI + merge), default by hand, asked by grill-requirements, changed with amend. User choice per project; a D-id keeps its history. Rejected: always by hand; always auto; a config file.
+- **D25:** merge-docs keeps one set's IDs and renumbers the other's, with the map in HISTORY. Keeps the ID scheme unchanged. Rejected: area prefixes (BE-R1); linking separate doc sets.
+- **D26:** The pack ships its own re-pitch skill `huh` plus a CONVENTIONS rule for `/huh`, `/wait-what` or `?` free-text answers. Slash commands don't run inside the question dialog's free-text box, and N3.2 forbids outside skills; the user wants their own skill, not Pocock's wait-what. Rejected: rule only; depending on Pocock's wait-what.
+- **D27:** prototype is Pocock's prototype copied under MIT in the pack's terms; personal ui-mvp-prototype, ui-mvp-app, frontend-design stay out. The user found Pocock's skill the most useful and wants new skills for current needs. Rejected: rounds-to-VISUAL-IDENTITY rewrite; porting the ui-mvp-* skills.
+- **D28:** A proof of concept uses prototype's logic branch. Good enough for POCs. Rejected: a separate spike skill.
+- **D29:** wireframe uses Figma first, HTML as fallback, and is optional for front-end work. Wireframes are low-token flow identification; front-end work can use prototype + grill instead. Rejected: Figma required; a FLOWS doc as wireframe output.
+- **D30:** implement-phase always ends by running update-jumppoint on the phase branch, in place of the offer. JUMPPOINT was updated after the phase branch, so it needed a second push, CI and merge, and new windows didn't see it. Rejected: keeping the offer, run on the branch.
+- **D31:** to-plan asks "one phase or several?" before grouping. Phase boundaries split MVP work across phases. Rejected: to-plan asking for an MVP set; grill marking an MVP set.
+- **D32:** prototype and wireframe write throwaway code to a gitignored `prototypes/` at the project root. Both are throwaway at different fidelity; matches the existing budhil-thijm/prototypes habit. Rejected: hidden `.prototypes/`; next to the code (Pocock's rule).
+- **D33:** A prototype's verdict is a D-id (if it settled a choice) plus a HISTORY line naming its folder. The pack has no issues to record on. Rejected: recording it in the phase or task doc.
+- **D34:** VISUAL-IDENTITY is an optional, low-token template offered by front-end skills. bt-portfolio showed the value; it must stay lean like the other docs. Rejected: required doc; Stretch for later; no doc.
+- **D35:** merge-docs writes the merged set to the repo root `docs/` and deletes the sources. One set per repo. Rejected: merging into one subproject; asking each run.
+- **D36:** Flows live one per file in `docs/flows/<kind>-<slug>.md`, with an always-written INDEX.md. User flows, dev flows and other kinds must stay distinct; INDEX keeps the folder present when empty. Rejected: one FLOWS.md; subfolders per kind; listing flows in JUMPPOINT.
+- **D37:** Flows use a new F prefix (`F1`, `F1.1`), unique across files. Keeps traceability (N5) through flows. Rejected: headings without IDs.
+- **D38:** A separate `to-flows` skill writes flows; grill-requirements runs it in a subagent with a brief, as update-jumppoint is run; wireframe and prototype offer it. Users may define a flow before or after prototyping. Rejected: grill writing flow files itself; grill only.
+- **D39:** The default dev flow is CONVENTIONS § Dev flow; a project's `docs/flows/dev-*.md` overrides it. The git and CI rules were scattered in implement-phase and not findable from the docs. Rejected: copying a dev-flow template into every project.
+- **D40:** The dev flow ends implement-phase → JUMPPOINT on the phase branch → PR + merge → new window, the last two by the user. A new window only sees the next step once that merge lands; the user must know this. Rejected: planning docs going straight to main.
+- **D41:** Red CI is the user's to handle; implement-phase attempts no CI fixes. The user sees red CI when merging and reports back. Rejected: one automatic fix pass; stopping with a log excerpt.
+- **D42:** When a blocking phase is built but unmerged, implement-phase asks each time: wait or stack. Case by case. Rejected: always refuse; always stack.
+- **D43:** Parallel phases each branch from main and merge in any order. Rejected: one phase branch open at a time.
+- **D44:** A Claude-attributed commit has a Claude/Anthropic author or committer, a Claude Co-Authored-By trailer, or a "Generated with Claude Code" line. Attribution is meant to be off, yet a `Co-Authored-By: Claude` trailer reached bt-portfolio. Rejected: author/committer only.
+- **D45:** The attribution check is a script run as a git pre-push hook. Rejected: a PreToolUse hook on commit plus a land check; hook only.
+- **D46:** On a hit, the check strips attribution from unpushed commits and aborts the push; pushed commits are only listed. A pre-push hook can't change what is being pushed, so it cleans and aborts for a re-push. Rejected: block and list for a manual fix.
+- **S6:** retired, replaced by R4.4.
+- **S6 old text:** **S6: Small-project path** (e.g. skip to-phase-doc for one-phase projects). _Why stretch:_ main stack first.
+- **S10:** retired, replaced by R16.
+- **S10 old text:** **S10: build-mvp / prototype workflow**. _Why stretch:_ queued idea.
+- **X10:** added this session (FLOWS.md excluded) and retired the same session, replaced by R21.
+- **X10 old text:** **X10: FLOWS.md doc**: wireframes are throwaway; settled flows become R rows through grill-requirements (D29).
+- **R9.2 old text:** Each writing skill offers it as its last step; on yes it runs in a subagent.
+- **N6.2 old text:** update-jumppoint asks before running | User sees the prompt every time.
+- **O7:** opened: how the pre-push hook gets installed in each project.
+
+## 2026-12-07: Decisions for phase 06 (D32, D45, D46, D47–D51, R16.2, R22.2, R22.3, O7)
+
+- **D32:** revised: UI prototypes go in their own gitignored prototypes folder inside the app, with a throwaway route; logic prototypes and wireframes stay at the root. The user wants UI variants inside the app but separated. Rejected: standalone pages in the root folder only.
+- **D32 old text:** prototype and wireframe write throwaway code to a gitignored `prototypes/` folder at the project root.
+- **D45:** revised: the attribution check is a script run by hand or called by implement-phase before it pushes; no git hook. The user prefers a script a skill calls over a hook. Rejected: pre-push hook installed by implement-phase, by grill, or by hand.
+- **D45 old text:** The attribution check is a script run as a git pre-push hook.
+- **D46:** revised: no push is aborted, since there is no hook; the script strips unpushed commits and lists pushed ones.
+- **D46 old text:** On a hit, the check strips attribution from unpushed commits and aborts the push; pushed commits are only listed.
+- **D47:** Three test seams for phase 06: script unit tests, static rule checks, D20 fixture runs only where needed. Cheap regression checks. Rejected: D20 fixture runs only (more headless tokens).
+- **D48:** update-jumppoint's question is a two-step relay where the user writes the next step and the proposal is a suggestion. Keeps N1.4 and the user ideally states the next step. Rejected: the caller computes the next step; running update-jumppoint in the main window.
+- **D49:** Merge-mode decision has fixed wording `Merge mode: <mode>`; last match wins. Greppable by a script. Rejected: a tag at the end of the line.
+- **D50:** merge-docs asks which set keeps its IDs, suggesting the larger; phases renumber in the same map. Fewer rewritten references. Rejected: first argument keeps.
+- **D51:** merge-docs renumbers in-flight phases and their branches after asking checks; user has final say. Only a user who knows the pack runs it. Rejected: refusing on in-flight phases.
+- **R16.2 old text:** Writes all prototype code to `prototypes/<slug>/` at the project root and adds `prototypes/` to .gitignore if missing (D32) | After a run, `git status` shows no prototype files and .gitignore has `prototypes/`
+- **R22.2 old text:** The script runs as a git pre-push hook (D45) | A push of a branch with a flagged commit runs the script
+- **R22.3 old text:** On a hit, it strips the attribution from unpushed commits (drops the trailer and line, resets author and committer to the user's git identity), aborts the push, and says to push again; pushed commits are only listed (D46) | After the hook, the branch has no flagged commit and the next push succeeds
+- **O7:** closed: no hook, so nothing to install; answered by D45 (revised).

@@ -2,13 +2,13 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-11-26_
+_Last updated: 2026-12-07_
 
 ## Next
 
-- **Phase 01: Foundation:** `🔵`, blocked by nothing. Closes R1, R2, R3. See [PLAN.md § 01](PLAN.md#01-foundation). Every phase is built: 03 and 05 are archived; 01, 02 and 04 are `🔵`, each waiting only on checks that need a headless or interactive run: [01/01](phases/01-foundation/tasks/01-plugin-tracer.md), [01/03](phases/01-foundation/tasks/03-history-and-glossary.md), [01/07](phases/01-foundation/tasks/07-cut-over.md), [02/06](phases/02-state-skills/tasks/06-offer-protocol.md), [04/01](phases/04-build/tasks/01-tdd.md), [04/06](phases/04-build/tasks/06-review-and-archive.md).
-- **Next action:** decide which Stretch items ([REQUIREMENTS.md § Stretch](REQUIREMENTS.md#stretch), S1–S11) move into the next phases. Promote each chosen one with `amend` (Stretch to In-Scope: new R-id, S-id retired), then run `to-plan` to give them phases after 05 ([PLAN.md § Not planned](PLAN.md#not-planned)). Context: [phases/01-foundation/phase.md](phases/01-foundation/phase.md).
-- **After that:** `to-phase-doc` and `to-tasks` on the new phases, then `implement-phase`. Separately, when tokens allow, run the `🔵` checks above to close and archive 01, 02 and 04.
+- **Phase 06: Skill refinements and new skills:** `⬜`, blocked by 01, 02, 04 (all `🔵`: built, verification pending; the user chose to build 06 now). Closes R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.4, R15–R22. See [PLAN.md § 06](PLAN.md#06-skill-refinements-and-new-skills).
+- **Next action:** `implement-phase 06`. Frontier tasks: [01 CONVENTIONS](phases/06-skill-refinements-and-new-skills/tasks/01-conventions-flows-devflow.md), [05 to-plan](phases/06-skill-refinements-and-new-skills/tasks/05-to-plan-one-phase.md), [09 attribution script](phases/06-skill-refinements-and-new-skills/tasks/09-attribution-script.md), [11 stretch](phases/06-skill-refinements-and-new-skills/tasks/11-stretch-skill.md), [13 prototype](phases/06-skill-refinements-and-new-skills/tasks/13-prototype-skill.md), [16 merge-docs script](phases/06-skill-refinements-and-new-skills/tasks/16-merge-docs-script.md). Context: [phases/06-skill-refinements-and-new-skills/phase.md](phases/06-skill-refinements-and-new-skills/phase.md).
+- **After that:** no phase follows 06. Separately, verify the `🔵` tasks of 01, 02 and 04 to archive them.
 
 ## Open questions
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Folders for 01, 02, 04 (all `🔵`); 03 and 05 archived to HISTORY |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Folders for 01, 02, 04 (`🔵`) and 06 (17 tasks, `⬜`); 03 and 05 archived |
