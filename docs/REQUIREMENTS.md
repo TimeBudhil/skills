@@ -86,8 +86,8 @@ _Last updated: 2026-12-07_
 | R7.3 | Carries its own branch/worktree flow and calls the pack's `tdd` per task and `review-phase` at the end via the Skill tool, as Pocock's implement-spec calls tdd and code-review; no outside skills | Runs with only this pack installed | `🔵` |
 | R7.4 | Runs update-status as each task finishes | Task, R and phase tags are current at the end of the run | `✅` |
 | R7.5 | When the phase is done, archives it (R2.7) | See R2.7 | `🔵` |
-| R7.6 | Its last step always runs update-jumppoint and commits JUMPPOINT on the phase branch, in place of the offer (D30) | After a phase, `git diff <default>..phase/NN-slug` includes JUMPPOINT; merging it leaves no JUMPPOINT change behind | `⬜` |
-| R7.7 | Hands the finished phase to main by the project's merge-mode D-id: by hand (stop), push + PR, or push + watch CI + merge on green; no D-id means by hand (D24) | Each mode on a fixture repo does exactly its steps; a red CI run stops with the failure shown, and no fix is attempted (D41) | `⬜` |
+| R7.6 | Its last step always runs update-jumppoint and commits JUMPPOINT on the phase branch, in place of the offer (D30) | After a phase, `git diff <default>..phase/NN-slug` includes JUMPPOINT; merging it leaves no JUMPPOINT change behind | `🟡` |
+| R7.7 | Hands the finished phase to main by the project's merge-mode D-id: by hand (stop), push + PR, or push + watch CI + merge on green; no D-id means by hand (D24) | Each mode on a fixture repo does exactly its steps; a red CI run stops with the failure shown, and no fix is attempted (D41) | `🟡` |
 | R7.8 | When a phase it builds is blocked by a phase that is built but not merged to main, asks each time: wait, or branch from the unmerged phase branch (D42) | The question is asked; on "stack", `phase/NN-slug` starts from the blocker's branch | `⬜` |
 | R7.9 | Phases PLAN marks parallel each get their own branch from main and can merge in any order (D43) | Two parallel phases on a fixture each branch from main | `⬜` |
 
@@ -287,7 +287,7 @@ _Queued ideas: not investigated yet, to be grilled later._
 | N6.1 | Archive writes the HISTORY summary before deleting the phase folder | A failed archive never leaves the folder deleted without a summary | `🔵` |
 | N6.2 | update-jumppoint asks before running, except as implement-phase's last step (R7.6) | User sees the prompt every time outside implement-phase | `🔵` |
 | N6.3 | merge-docs deletes the source doc sets only after its ID-map HISTORY entry is written and confirmed by grep | A failed HISTORY write leaves both sources in place | `🟡` |
-| N6.4 | The push + watch CI + merge mode never merges with CI failing or pending | A red or pending check stops the run with no merge | `⬜` |
+| N6.4 | The push + watch CI + merge mode never merges with CI failing or pending | A red or pending check stops the run with no merge | `🟡` |
 | N6.5 | The attribution check never rewrites a commit already on the remote | Pushed flagged commits are listed and unchanged | `✅` |
 
 _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security (no services or secrets), Cost (token cost is N1), Compatibility beyond Claude Code (X2).
