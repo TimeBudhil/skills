@@ -44,6 +44,7 @@ Status: `✅` built in this version, `⬜` planned.
 | `update-jumppoint` | Rewrite JUMPPOINT: rules, doc index, next phase, blocking open questions; offered by every writing skill | CONVENTIONS, PLAN, REQUIREMENTS (by ID), `phase.md` meta lines | JUMPPOINT | `✅` |
 | `gather-jumppoint` | Load just enough context for the next task in a fresh window; read-only | JUMPPOINT, then only the files and IDs it links | Nothing | `✅` |
 | `amend` | Change a requirement or decision in place, keep its ID, and update or flag affected phases and tasks | REQUIREMENTS (by ID), PLAN, phase docs, task files | REQUIREMENTS, HISTORY, unstarted phase and task docs | `✅` |
+| `stretch` | List the live Stretch items with their why stretch; hand each one the user picks to amend as a Stretch to In-Scope move; read-only | REQUIREMENTS' Stretch section (by script) | Nothing (amend writes promotions) | `✅` |
 | `restructure` | Map a project's existing docs into the standard set, then offer grill-requirements | The project's existing docs | The doc set, HISTORY, one line in CLAUDE.md | `✅` |
 | `tdd` | Build one task test-first (red, green, refactor) | The task file, GLOSSARY, code | Tests and code | `✅` |
 | `review-phase` | Review a phase's branch against its phase doc, tasks, R rows and code standards | The branch diff, `phase.md`, task files, R rows | A findings report (no docs) | `✅` |
