@@ -40,7 +40,7 @@ _Last updated: 2026-12-07_
 | R2.6 | HISTORY.md is append-only, newest at bottom; entry = date, IDs, what changed, why, alternatives rejected | No skill edits or deletes an existing entry | `🔵` |
 | R2.7 | Phase folders are committed; when a phase is done, a summary goes to HISTORY and the folder is deleted | After archive, the folder is gone and HISTORY has its summary naming the R-ids closed | `✅` |
 | R2.8 | CONVENTIONS adds the F prefix (flow `F1`, step `F1.1`, unique across all flow files) and `docs/flows/` to the layout (D36, D37) | CONVENTIONS' ID table has an F row; a fresh project after a grill run has `docs/flows/INDEX.md` | `✅` |
-| R2.9 | CONVENTIONS § Dev flow holds the pack's default dev flow as F-style steps: phase branch from main, task branches in worktrees, land, review, archive and JUMPPOINT on the phase branch, merge mode, then the user merges and opens a new window; a project's `docs/flows/dev-*.md` overrides it (D39, D40, D43) | Every git step implement-phase takes is a step in § Dev flow; with an override file present, skills follow the override | `⬜` |
+| R2.9 | CONVENTIONS § Dev flow holds the pack's default dev flow as F-style steps: phase branch from main, task branches in worktrees, land, review, archive and JUMPPOINT on the phase branch, merge mode, then the user merges and opens a new window; a project's `docs/flows/dev-*.md` overrides it (D39, D40, D43) | Every git step implement-phase takes is a step in § Dev flow; with an override file present, skills follow the override | `🟡` |
 | R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged (D40) | Both carry the warning | `✅` |
 
 ### R3: grill-requirements (main starting point) `🟡`
@@ -51,7 +51,7 @@ _Last updated: 2026-12-07_
 | R3.2 | Reads JUMPPOINT, REQUIREMENTS and code when they exist; update mode keeps IDs stable | Re-run changes only gaps and requested moves; existing IDs unchanged | `✅` |
 | R3.3 | Writes REQUIREMENTS (incl. Decisions and Open Questions), GLOSSARY and HISTORY | All three exist after a first run; each D has its why in HISTORY | `🔵` |
 | R3.4 | Keeps the current interview rules: four buckets, two-level IDs, acceptance criteria, rounds via AskUserQuestion with a recommended option | Output passes the template; every In-Scope/N child has a criterion | `✅` |
-| R3.5 | When the project has no merge-mode D-id, asks once how a finished phase reaches main (by hand, push + PR, or push + watch CI + merge; default by hand) and records it as a D-id (D24) | A first run on a new project leaves exactly one merge-mode D-id | `⬜` |
+| R3.5 | When the project has no merge-mode D-id, asks once how a finished phase reaches main (by hand, push + PR, or push + watch CI + merge; default by hand) and records it as a D-id (D24) | A first run on a new project leaves exactly one merge-mode D-id | `🟡` |
 
 ### R4: to-plan `✅`
 
@@ -86,10 +86,10 @@ _Last updated: 2026-12-07_
 | R7.3 | Carries its own branch/worktree flow and calls the pack's `tdd` per task and `review-phase` at the end via the Skill tool, as Pocock's implement-spec calls tdd and code-review; no outside skills | Runs with only this pack installed | `🔵` |
 | R7.4 | Runs update-status as each task finishes | Task, R and phase tags are current at the end of the run | `✅` |
 | R7.5 | When the phase is done, archives it (R2.7) | See R2.7 | `🔵` |
-| R7.6 | Its last step always runs update-jumppoint and commits JUMPPOINT on the phase branch, in place of the offer (D30) | After a phase, `git diff <default>..phase/NN-slug` includes JUMPPOINT; merging it leaves no JUMPPOINT change behind | `🟡` |
-| R7.7 | Hands the finished phase to main by the project's merge-mode D-id: by hand (stop), push + PR, or push + watch CI + merge on green; no D-id means by hand (D24) | Each mode on a fixture repo does exactly its steps; a red CI run stops with the failure shown, and no fix is attempted (D41) | `🟡` |
-| R7.8 | When a phase it builds is blocked by a phase that is built but not merged to main, asks each time: wait, or branch from the unmerged phase branch (D42) | The question is asked; on "stack", `phase/NN-slug` starts from the blocker's branch | `⬜` |
-| R7.9 | Phases PLAN marks parallel each get their own branch from main and can merge in any order (D43) | Two parallel phases on a fixture each branch from main | `⬜` |
+| R7.6 | Its last step always runs update-jumppoint and commits JUMPPOINT on the phase branch, in place of the offer (D30) | After a phase, `git diff <default>..phase/NN-slug` includes JUMPPOINT; merging it leaves no JUMPPOINT change behind | `✅` |
+| R7.7 | Hands the finished phase to main by the project's merge-mode D-id: by hand (stop), push + PR, or push + watch CI + merge on green; no D-id means by hand (D24) | Each mode on a fixture repo does exactly its steps; a red CI run stops with the failure shown, and no fix is attempted (D41) | `✅` |
+| R7.8 | When a phase it builds is blocked by a phase that is built but not merged to main, asks each time: wait, or branch from the unmerged phase branch (D42) | The question is asked; on "stack", `phase/NN-slug` starts from the blocker's branch | `🟡` |
+| R7.9 | Phases PLAN marks parallel each get their own branch from main and can merge in any order (D43) | Two parallel phases on a fixture each branch from main | `🟡` |
 
 ### R8: update-status `✅`
 
@@ -156,23 +156,23 @@ _Last updated: 2026-12-07_
 | R16.1 | Copies Pocock's prototype (logic and UI branches) with MIT attribution, in the pack's terms; the logic branch is the proof-of-concept flow (D27, D28) | SKILL.md names its origin; README NOTICE lists it; no "issue" wording left | `✅` |
 | R16.2 | Writes logic prototypes to `prototypes/<slug>/` at the project root, and UI prototypes to their own `prototypes/<slug>/` folder inside the app with a throwaway route; adds each folder to .gitignore if missing (D32) | After a run, `git status` shows no prototype files and .gitignore lists each prototypes folder used | `✅` |
 | R16.3 | Records the verdict: a settled choice becomes a D-id plus a HISTORY line naming the prototype folder; a lesson with no choice is one HISTORY line (D33) | Every finished run leaves one HISTORY entry; a settled choice greps to a D-id | `✅` |
-| R16.4 | The UI branch offers to write or update VISUAL-IDENTITY once the user picks a variant (D34) | The offer is asked; on yes the doc matches its template | `⬜` |
+| R16.4 | The UI branch offers to write or update VISUAL-IDENTITY once the user picks a variant (D34) | The offer is asked; on yes the doc matches its template | `🟡` |
 
-### R17: wireframe `⬜`
+### R17: wireframe `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R17.1 | Builds a low-fidelity prototype of the flows the user lists, spending fewer tokens than prototype: greyscale boxes, labels and links between screens, no styling; in Figma when a Figma MCP is connected, else as HTML in `prototypes/<slug>/` (D29, D32) | Output has no colour, font or image styling; with no Figma tools, a run produces HTML wireframes and doesn't fail | `⬜` |
-| R17.2 | Leaves in docs/ only one HISTORY line with the Figma link or folder path and the flows it settled, then offers grill-requirements | The docs/ diff after a run is one HISTORY entry | `⬜` |
-| R17.3 | Optional: no skill requires it before front-end work | The main flow runs on a front-end project with no wireframe run | `⬜` |
+| R17.1 | Builds a low-fidelity prototype of the flows the user lists, spending fewer tokens than prototype: greyscale boxes, labels and links between screens, no styling; in Figma when a Figma MCP is connected, else as HTML in `prototypes/<slug>/` (D29, D32) | Output has no colour, font or image styling; with no Figma tools, a run produces HTML wireframes and doesn't fail | `🟡` |
+| R17.2 | Leaves in docs/ only one HISTORY line with the Figma link or folder path and the flows it settled, then offers grill-requirements | The docs/ diff after a run is one HISTORY entry | `🟡` |
+| R17.3 | Optional: no skill requires it before front-end work | The main flow runs on a front-end project with no wireframe run | `🟡` |
 
 ### R18: VISUAL-IDENTITY doc `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R18.1 | The pack ships `templates/VISUAL-IDENTITY.md`: fixed headings for principles, tokens (colour, type, spacing), layout and how it was picked, with a line budget (D34) | Template exists with fixed headings and a budget rule | `✅` |
-| R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `⬜` |
-| R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `⬜` |
+| R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `🟡` |
+| R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `🟡` |
 
 ### R19: merge-docs `🟡`
 
@@ -195,19 +195,19 @@ _Last updated: 2026-12-07_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R21.1 | The pack ships a FLOW template; each flow is `docs/flows/<kind>-<slug>.md` (kind `user`, `dev` or another word) with an F-id and numbered F-steps, each step naming the R or D ids it relies on (D36, D37) | Every flow file matches the template; `grep F2.3 docs/` finds the step and its uses | `🟡` |
-| R21.2 | `docs/flows/INDEX.md` is always written: one line per flow (F-id, kind, file, purpose), or `_None._` | A project with no flows has INDEX.md saying `_None._` | `⬜` |
-| R21.3 | `to-flows` writes or updates one flow from the user's description, a wireframe or a prototype; the user can run it directly (D38) | `/to-flows` alone writes a valid flow file and its INDEX line | `🟡` |
-| R21.4 | grill-requirements asks a designated set of flow questions and runs to-flows in a subagent with a brief of the answers, as the offer protocol runs update-jumppoint | After a grill run that named flows, each has a file; the main context loads only the subagent's result line | `⬜` |
-| R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `⬜` |
-| R21.6 | to-phase-doc reads the flow steps that cite the phase's R-ids; JUMPPOINT's doc index links INDEX.md | A phase.md whose R-ids appear in a flow cites its F-steps | `⬜` |
+| R21.1 | The pack ships a FLOW template; each flow is `docs/flows/<kind>-<slug>.md` (kind `user`, `dev` or another word) with an F-id and numbered F-steps, each step naming the R or D ids it relies on (D36, D37) | Every flow file matches the template; `grep F2.3 docs/` finds the step and its uses | `✅` |
+| R21.2 | `docs/flows/INDEX.md` is always written: one line per flow (F-id, kind, file, purpose), or `_None._` | A project with no flows has INDEX.md saying `_None._` | `🟡` |
+| R21.3 | `to-flows` writes or updates one flow from the user's description, a wireframe or a prototype; the user can run it directly (D38) | `/to-flows` alone writes a valid flow file and its INDEX line | `✅` |
+| R21.4 | grill-requirements asks a designated set of flow questions and runs to-flows in a subagent with a brief of the answers, as the offer protocol runs update-jumppoint | After a grill run that named flows, each has a file; the main context loads only the subagent's result line | `🟡` |
+| R21.5 | wireframe and prototype offer to-flows when the run settled a flow | The offer is asked after a run that settled a flow | `🟡` |
+| R21.6 | to-phase-doc reads the flow steps that cite the phase's R-ids; JUMPPOINT's doc index links INDEX.md | A phase.md whose R-ids appear in a flow cites its F-steps | `🟡` |
 
 ### R22: Attribution check `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R22.1 | A script flags commits whose author or committer is Claude/Anthropic, or whose message has a `Co-Authored-By: Claude` trailer or a "Generated with Claude Code" line (D44) | On a fixture branch with one of each, it flags exactly those commits | `✅` |
-| R22.2 | The script runs on demand, and implement-phase calls it on the phase branch before pushing in the push + PR and push + watch CI + merge modes; no git hook (D45) | A push-mode run on a fixture with a flagged commit calls the script before `git push` | `⬜` |
+| R22.2 | The script runs on demand, and implement-phase calls it on the phase branch before pushing in the push + PR and push + watch CI + merge modes; no git hook (D45) | A push-mode run on a fixture with a flagged commit calls the script before `git push` | `🟡` |
 | R22.3 | On a hit, it strips the attribution from unpushed commits (drops the trailer and line, resets author and committer to the user's git identity); pushed commits are only listed (D46) | After a run, the branch's unpushed commits have no flagged commit | `✅` |
 
 ## Stretch
@@ -251,7 +251,7 @@ _Queued ideas: not investigated yet, to be grilled later._
 | N1.3 | After creation, REQUIREMENTS.md is read by ID or section only (to-plan may read IDs and titles) | Skills grep or read sections, never the whole file | `✅` |
 | N1.4 | update-jumppoint runs in a subagent | Main session loads only its result line | `🔵` |
 | N1.5 | PLAN.md stays at or under 150 lines; done phases are one line each (D17) | `wc -l` ≤ 150 after every to-plan or update-status | `✅` |
-| N1.6 | VISUAL-IDENTITY.md stays at or under 60 lines | `wc -l` ≤ 60 after every write | `⬜` |
+| N1.6 | VISUAL-IDENTITY.md stays at or under 60 lines | `wc -l` ≤ 60 after every write | `🟡` |
 
 ### N2: Run consistency `🟡`
 
@@ -280,14 +280,14 @@ _Queued ideas: not investigated yet, to be grilled later._
 |----|-------------|----------------------|--------|
 | N5.1 | IDs link down the chain: R → phase → task → HISTORY | `grep -r R1.2 docs/` finds its row, its phase, its tasks, and its status | `✅` |
 
-### N6: Safety `🟡`
+### N6: Safety `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N6.1 | Archive writes the HISTORY summary before deleting the phase folder | A failed archive never leaves the folder deleted without a summary | `🔵` |
 | N6.2 | update-jumppoint asks before running, except as implement-phase's last step (R7.6) | User sees the prompt every time outside implement-phase | `🔵` |
 | N6.3 | merge-docs deletes the source doc sets only after its ID-map HISTORY entry is written and confirmed by grep | A failed HISTORY write leaves both sources in place | `✅` |
-| N6.4 | The push + watch CI + merge mode never merges with CI failing or pending | A red or pending check stops the run with no merge | `🟡` |
+| N6.4 | The push + watch CI + merge mode never merges with CI failing or pending | A red or pending check stops the run with no merge | `✅` |
 | N6.5 | The attribution check never rewrites a commit already on the remote | Pushed flagged commits are listed and unchanged | `✅` |
 
 _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security (no services or secrets), Cost (token cost is N1), Compatibility beyond Claude Code (X2).

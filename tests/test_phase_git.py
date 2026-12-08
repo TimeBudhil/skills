@@ -1,9 +1,11 @@
-"""implement-phase's git helper (phase 04 tasks 03 and 04: R7.1 subset, R7.2, R7.3),
+"""implement-phase's git helper (phase 04 tasks 03 and 04: R7.1 subset, R7.2, R7.3;
+phase 06 task 07: R7.6 JUMPPOINT on the phase branch, R7.7 and N6.4 merge modes),
 tested at the D20 seam: run the script on the calc fixture from
 tests/make-implement-phase-fixture.sh and check only the docs and branches it leaves.
 
 Run: python3 -m unittest tests/test_phase_git.py
 """
+import json
 import os
 import re
 import subprocess
@@ -16,11 +18,30 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "skills", "implement-phase", "scripts", "phase_git.py")
 MAKE = os.path.join(ROOT, "tests", "make-implement-phase-fixture.sh")
 INT = "phase/01-calc"
+PR = "https://github.com/example/calc/pull/7"
+# A stub `gh` on PATH: logs each call as a JSON line to $GH_LOG; `pr checks` reports
+# $GH_CI (green, red, pending, or hang to never finish).
+GH_STUB = """#!/usr/bin/env python3
+import json, os, sys, time
+with open(os.environ["GH_LOG"], "a") as f:
+    f.write(json.dumps(sys.argv[1:]) + "\\n")
+cmd = sys.argv[1:3]
+if cmd == ["pr", "create"]:
+    print("%s")
+elif cmd == ["pr", "checks"]:
+    ci = os.environ.get("GH_CI", "green")
+    if ci == "hang":
+        time.sleep(30)
+    print({"green": "build\\tpass\\t1m\\thttps://ci.example/1",
+           "red": "build\\tfail\\t1m\\thttps://ci.example/1",
+           "pending": "build\\tpending\\t0\\thttps://ci.example/1"}[ci])
+    sys.exit({"green": 0, "red": 1, "pending": 8}[ci])
+""" % PR
 SLUGS = {"01": "01-add", "02": "02-mul", "03": "03-both"}
 
 
-def run(cwd, *args):
-    return subprocess.run([sys.executable, SCRIPT, *args], cwd=cwd, capture_output=True, text=True)
+def run(cwd, *args, env=None):
+    return subprocess.run([sys.executable, SCRIPT, *args], cwd=cwd, capture_output=True, text=True, env=env)
 
 
 def git(cwd, *args, env=None):
@@ -304,6 +325,214 @@ class Fixes(Base):
         self.assertTrue(status_at(self.repo, INT, "01").startswith("`⬜`"))
         self.assertFalse(os.path.exists(wt))
         self.assertEqual(git(self.repo, "branch", "--list", f"{INT}-fixes"), "")
+
+
+class FinishedPhase(Base):
+    """Phase 06 task 07: the finished-phase fixture (every task ✅ on phase/01-calc),
+    archived, with a bare local remote as origin."""
+    extra = ("--finished",)
+
+    def setUp(self):
+        super().setUp()
+        self.remote = os.path.join(self.tmp.name, "remote.git")
+        subprocess.run(["git", "init", "-q", "--bare", self.remote], check=True)
+        git(self.repo, "remote", "add", "origin", self.remote)
+        git(self.repo, "push", "-q", "origin", "main")
+        r = run(self.repo, "archive", "--phase", "01")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def write_jumppoint(self, text="# Calc: Jumppoint\n\nNext: grill-requirements\n"):
+        """What the update-jumppoint subagent does: write JUMPPOINT in the worktree it's given."""
+        r = run(self.repo, "jumppoint", "--phase", "01")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        wt = re.search(r"worktree (\S+)", r.stdout).group(1)
+        with open(os.path.join(wt, "docs", "JUMPPOINT.md"), "w", encoding="utf-8") as f:
+            f.write(text)
+        return wt
+
+
+class JumppointOnPhaseBranch(FinishedPhase):
+    """R7.6, D30: JUMPPOINT is committed on the phase branch, never on the default branch."""
+
+    def test_jumppoint_is_in_the_phase_branch_diff_and_merges_clean(self):
+        wt = self.write_jumppoint()
+        r = run(self.repo, "land", "--phase", "01", "--jumppoint")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse(os.path.exists(wt))
+        self.assertIn("docs/JUMPPOINT.md", git(self.repo, "diff", "--name-only", f"main..{INT}").split())
+        self.assertEqual(git(self.repo, "rev-parse", "main"), git(self.repo, "rev-parse", "fixture-base^{commit}"),
+                         "nothing committed on the default branch")
+        self.assertEqual(git(self.repo, "log", "-1", "--format=%s", INT), "jumppoint: phase 01 next step")
+        # Merging the phase branch leaves no JUMPPOINT change behind.
+        git(self.repo, "merge", "-q", "--no-ff", "-m", "merge phase", INT)
+        self.assertEqual(git(self.repo, "diff", "--name-only", INT, "main"), "")
+        self.assertEqual(git(self.repo, "status", "--porcelain"), "")
+
+    def test_jumppoint_worktree_sees_the_archived_tip(self):
+        wt = self.write_jumppoint()
+        self.assertFalse(os.path.exists(os.path.join(wt, "docs", "phases", "01-calc")))
+        with open(os.path.join(wt, "docs", "HISTORY.md"), encoding="utf-8") as f:
+            self.assertIn("Phase 01 Calc archived", f.read())
+
+    def test_unchanged_jumppoint_is_refused(self):
+        run(self.repo, "jumppoint", "--phase", "01")
+        r = run(self.repo, "land", "--phase", "01", "--jumppoint")
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("JUMPPOINT", r.stdout)
+
+    def test_other_changes_in_the_jumppoint_worktree_are_refused(self):
+        wt = self.write_jumppoint()
+        with open(os.path.join(wt, "docs", "PLAN.md"), "a") as f:
+            f.write("stray\n")
+        before = git(self.repo, "rev-parse", INT)
+        r = run(self.repo, "land", "--phase", "01", "--jumppoint")
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("docs/PLAN.md", r.stdout)
+        self.assertEqual(git(self.repo, "rev-parse", INT), before)
+
+
+class MergeModes(FinishedPhase):
+    """R7.7, D24, D41, D49, N6.4: `handover` acts on the project's merge mode, read from
+    REQUIREMENTS on the phase branch (last `Merge mode:` line wins; none means by hand)."""
+
+    def setUp(self):
+        super().setUp()
+        self.write_jumppoint()
+        r = run(self.repo, "land", "--phase", "01", "--jumppoint")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        bindir = os.path.join(self.tmp.name, "bin")
+        os.makedirs(bindir)
+        with open(os.path.join(bindir, "gh"), "w") as f:
+            f.write(GH_STUB)
+        os.chmod(os.path.join(bindir, "gh"), 0o755)
+        self.log = os.path.join(self.tmp.name, "gh.log")
+        self.env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], GH_LOG=self.log)
+
+    def decide(self, *modes):
+        """Record merge-mode decisions in REQUIREMENTS on the phase branch, in order."""
+        wt = os.path.join(self.tmp.name, "decide")
+        git(self.repo, "worktree", "add", "-q", "--detach", wt, INT)
+        with open(os.path.join(wt, "docs", "REQUIREMENTS.md"), "a", encoding="utf-8") as f:
+            f.write("\n## Decisions\n\n")
+            for i, mode in enumerate(modes, 1):
+                f.write(f"- **D{i}:** Merge mode: {mode}\n")
+        git(wt, "commit", "-qam", "decide merge mode")
+        git(self.repo, "update-ref", f"refs/heads/{INT}", git(wt, "rev-parse", "HEAD"))
+        git(self.repo, "worktree", "remove", "--force", wt)
+
+    def handover(self, ci="green", *extra):
+        return run(self.repo, "handover", "--phase", "01", *extra, env=dict(self.env, GH_CI=ci))
+
+    def gh_calls(self):
+        if not os.path.exists(self.log):
+            return []
+        with open(self.log) as f:
+            return [json.loads(l)[:2] for l in f if l.strip()]
+
+    def pushed(self):
+        return git(self.remote, "rev-parse", "--verify", "-q", f"refs/heads/{INT}")
+
+    def assert_main_unmoved(self):
+        self.assertEqual(git(self.remote, "rev-parse", "main"), git(self.repo, "rev-parse", "fixture-base^{commit}"))
+        self.assertEqual(git(self.repo, "rev-parse", "main"), git(self.repo, "rev-parse", "fixture-base^{commit}"))
+
+    def test_no_decision_is_by_hand_and_pushes_nothing(self):
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("merge mode: by hand", r.stdout)
+        self.assertIn("nothing pushed", r.stdout)
+        self.assertEqual(self.pushed(), "")
+        self.assertEqual(self.gh_calls(), [])
+        self.assert_main_unmoved()
+
+    def test_by_hand_pushes_nothing(self):
+        self.decide("by hand")
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("nothing pushed", r.stdout)
+        self.assertEqual(self.pushed(), "")
+        self.assertEqual(self.gh_calls(), [])
+
+    def test_push_and_pr_pushes_and_opens_a_pr_only(self):
+        self.decide("push + PR")
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.pushed(), git(self.repo, "rev-parse", INT))
+        self.assertEqual(self.gh_calls(), [["pr", "create"]])
+        with open(self.log) as f:
+            create = json.loads(f.readline())
+        self.assertIn("--base", create)
+        self.assertEqual(create[create.index("--base") + 1], "main")
+        self.assertEqual(create[create.index("--head") + 1], INT)
+        self.assertIn(PR, r.stdout)
+        self.assert_main_unmoved()
+
+    def test_last_merge_mode_line_wins(self):
+        self.decide("push + watch CI + merge", "push + PR")
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.gh_calls(), [["pr", "create"]])
+
+    def test_auto_merges_on_green(self):
+        self.decide("push + watch CI + merge")
+        r = self.handover("green")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.pushed(), git(self.repo, "rev-parse", INT))
+        self.assertEqual(self.gh_calls(), [["pr", "create"], ["pr", "checks"], ["pr", "merge"]])
+        self.assertIn("merged", r.stdout)
+
+    def test_auto_stops_on_red_with_the_failure_and_no_fix(self):
+        self.decide("push + watch CI + merge")
+        before = git(self.repo, "rev-parse", INT)
+        r = self.handover("red")
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertEqual(self.gh_calls(), [["pr", "create"], ["pr", "checks"]], "no merge")
+        self.assertIn("build\tfail", r.stdout, "the failure is shown")
+        self.assertIn("no fix attempted", r.stdout)
+        self.assertEqual(git(self.repo, "rev-parse", INT), before, "nothing committed to fix it")
+        self.assertEqual(self.pushed(), before)
+        self.assert_main_unmoved()
+
+    def test_auto_stops_on_pending(self):
+        self.decide("push + watch CI + merge")
+        r = self.handover("pending")
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertEqual(self.gh_calls(), [["pr", "create"], ["pr", "checks"]], "no merge")
+        self.assertIn("pending", r.stdout)
+        self.assert_main_unmoved()
+
+    def test_auto_stops_when_ci_never_finishes(self):
+        self.decide("push + watch CI + merge")
+        r = self.handover("hang", "--ci-timeout", "1")
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertEqual(self.gh_calls(), [["pr", "create"], ["pr", "checks"]], "no merge")
+        self.assertIn("pending", r.stdout)
+
+    def test_a_malformed_merge_mode_line_is_named_and_ignored(self):
+        self.decide("push+PR")
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("push+PR", r.stdout)
+        self.assertIn("merge mode: by hand", r.stdout)
+        self.assertEqual(self.pushed(), "")
+
+
+class HandoverGuards(FinishedPhase):
+    """handover comes last: after the archive and the JUMPPOINT commit (R7.6)."""
+
+    def test_refused_before_jumppoint_is_committed(self):
+        r = run(self.repo, "handover", "--phase", "01")
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("JUMPPOINT", r.stdout)
+
+    def test_refused_before_archive(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        repo = os.path.join(tmp.name, "calc")
+        subprocess.run(["bash", MAKE, repo, "--finished"], check=True, capture_output=True)
+        r = run(repo, "handover", "--phase", "01")
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("not archived", r.stdout)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 ---
 name: implement-phase
-description: Build a phase's tasks, or a chosen subset, on the phase's integration branch, frontier first (tasks whose blockers are all ✅). Each task is claimed through update-status so parallel windows never collide, built test-first with tdd by an implementer subagent in its own worktree, merged back, and marked 🔵 or ✅ honestly, until no frontier task is left. When the whole phase is ✅ it reviews the branch with review-phase, fixes the findings, writes the HISTORY summary and archives the phase folder. Use when the user runs /implement-phase with a phase number (and optionally task numbers), or asks to build, implement or work through a phase or its tasks.
+description: Build a phase's tasks, or a chosen subset, on the phase's integration branch, frontier first (tasks whose blockers are all ✅). Each task is claimed through update-status so parallel windows never collide, built test-first with tdd by an implementer subagent in its own worktree, merged back, and marked 🔵 or ✅ honestly, until no frontier task is left. When the whole phase is ✅ it reviews the branch with review-phase, fixes the findings, writes the HISTORY summary, archives the phase folder, commits JUMPPOINT on the phase branch and hands the branch over by the project's merge mode. Use when the user runs /implement-phase with a phase number (and optionally task numbers), or asks to build, implement or work through a phase or its tasks.
 ---
 
 # Implement Phase
@@ -29,12 +29,15 @@ python3 "$P" cleanup --phase NN --tasks 01,02     # remove your tasks' leftover 
 python3 "$P" fix     --phase NN                   # open the review-fixes worktree; prints `fixes branch … worktree …`
 python3 "$P" land    --phase NN --fixes           # merge the review fixes back, remove that worktree
 python3 "$P" archive --phase NN --choices "…" "…" # HISTORY entry, confirm it, delete the folder, collapse PLAN: one commit
+python3 "$P" jumppoint --phase NN                 # open the jumppoint worktree at the tip; prints `jumppoint worktree …`
+python3 "$P" land    --phase NN --jumppoint       # commit its JUMPPOINT on the integration branch, remove that worktree
+python3 "$P" handover --phase NN                  # act on the merge mode: by hand, push + PR, or push + watch CI + merge
 ```
 
 - The integration branch is `phase/NN-slug`, made from the default branch on the first claim. The script commits to it from throwaway checkouts and publishes with a compare-and-swap, so it never needs the branch checked out and **never commits on the default branch**. Don't check the integration branch out yourself, and don't commit to it by hand.
 - A claim moves the task to `🟡` with its task branch `phase/NN-slug-tNN` through the `update-status` skill's script, commits that on the integration branch before any work, and opens the worktree `.worktrees/NN-slug-tNN` on the task branch. Exactly one window wins a claim; the others get exit 2.
 - **Your tasks** are the ones whose `claim` printed `claimed NN …` in this run, and only those. Every other `🟡` task belongs to another window, even when its worktree sits next to yours: never brief an implementer for it, land it, or clean it up.
-- Exit 2 (claim refused) or 3 (land refused) prints why. Exit 1 is an error: stop and show it to the user.
+- Exit 2 (claim refused) or 3 (land refused, or handover stopped) prints why. Exit 1 is an error: stop and show it to the user.
 
 ## Arguments
 
@@ -82,7 +85,7 @@ When no target is frontier and none of your implementers is running (targets ano
 
 - **Clean up:** `cleanup --phase NN --tasks <your tasks>`. It removes your tasks' worktrees whose work is merged and releases your claims that never got work; it leaves other windows' worktrees alone. It keeps, and names, a worktree with unmerged commits: tell the user. Done when it prints `no worktrees left`, or you've reported what it kept.
 - **Report:** the integration branch; each target's final tag; tasks skipped for another branch's claim, live or stale, with the branch; tasks still waiting, and the `🔵` blocker or unverified item they wait on; decisions the user gave in 2.2, to record as D-ids.
-- **If land printed `phase NN ready to archive`** (in this run or an earlier one: every task is `✅` in `status`), go on to step 4. Otherwise skip to step 5.
+- **If land printed `phase NN ready to archive`** (in this run or an earlier one: every task is `✅` in `status`), go on to step 4. Otherwise skip to step 7.
 
 ### 4. Review, fix and archive
 
@@ -95,9 +98,35 @@ Only when every task of the phase is `✅`, never for a subset that leaves other
 
 Done when the script printed the archive commit, or you stopped on exit 3 and showed the user why.
 
-### 5. Hand over
+### 5. JUMPPOINT on the phase branch
 
-- The user merges the integration branch into the default branch; don't.
-- End with `CONVENTIONS.md` § Offer protocol (the update-jumppoint offer).
+Only after step 4 archived the phase. This replaces `CONVENTIONS.md` § Offer protocol's question (its implement-phase exception, D30): don't ask "update JUMPPOINT now?"; always run update-jumppoint, so one merge carries the code, the archive and the next step.
 
-Done when the user has the step 3 report and has answered the offer (on a yes, update-jumppoint has run).
+1. **Open** `jumppoint --phase NN`. It prints the worktree, a checkout of the integration tip with the archive in it.
+2. **Run update-jumppoint in one subagent** (Agent tool, foreground), with this brief, and do nothing else with JUMPPOINT yourself:
+
+   > Work only in the worktree `<worktree>`; `cd` there first. Run the update-jumppoint skill on its docs/ (call the Skill tool with `budhilthijm-skills:update-jumppoint`, or read `${CLAUDE_PLUGIN_ROOT}/skills/update-jumppoint/SKILL.md` and follow it) as implement-phase's relay: reply first with only your proposed next step, then wait for my answer. Write only `docs/JUMPPOINT.md`, don't commit, and reply with exactly one line at the end.
+
+3. **Relay, in two steps** (D48, § Offer protocol step 4). The subagent replies `Proposed next step: …`. Ask the user to write the next step (`AskUserQuestion` if it's available, the proposal as the recommended answer, free text allowed). Send the answer back to the same subagent (SendMessage). It writes JUMPPOINT with the answer and replies with its one line: show it to the user as is. Don't read JUMPPOINT yourself.
+4. **Commit** `land --phase NN --jumppoint`. It commits JUMPPOINT on the integration branch, never on the default branch, and removes the worktree. Exit 3 means JUMPPOINT is unchanged or something else changed in the worktree: show the message, send it back to the subagent, and land again.
+
+Done when land printed `committed docs/JUMPPOINT.md on phase/NN-slug`.
+
+### 6. Hand over by the merge mode
+
+Run `handover --phase NN`. It reads the project's merge-mode decision from REQUIREMENTS on the integration branch (`Merge mode: ` lines, the last match wins, D49) and acts on it (`CONVENTIONS.md` § Dev flow, D24):
+
+- **`by hand`:** stops; nothing is pushed. No merge-mode decision means `by hand` too. Tell the user to push `phase/NN-slug` and merge it into the default branch.
+- **`push + PR`:** pushes the integration branch to `origin` and opens a PR into the default branch with `gh`; it prints the PR. Give the user the link; the user merges it.
+- **`push + watch CI + merge`:** as `push + PR`, then watches the PR's CI and merges it only when every check is green. On red or pending CI it stops (exit 3) with the failure shown and no merge: show the user its output as is. Red CI is the user's to handle (D41, N6.4): on red or pending, attempt no fix, commit nothing, and don't run handover again.
+
+It refuses (exit 3) before the archive or before JUMPPOINT is committed: finish step 4 or 5 first. A line it printed as `ignored` names a malformed merge-mode decision: tell the user to fix it with amend.
+
+Done when handover printed its mode and stopped, opened the PR, or merged it, or stopped on CI and you showed the user why.
+
+### 7. Hand over
+
+- The user merges the integration branch into the default branch unless step 6 merged it; don't merge it yourself. A new window sees the next step only once that merge is done.
+- **If the phase wasn't archived this run** (step 3 skipped here): end with `CONVENTIONS.md` § Offer protocol (the update-jumppoint offer). After step 6, don't offer it: JUMPPOINT is already on the phase branch.
+
+Done when the user has the step 3 report (and step 6's result), and, without an archive, has answered the offer (on a yes, update-jumppoint has run).

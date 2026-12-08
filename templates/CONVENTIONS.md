@@ -95,8 +95,8 @@ The pack's default git and CI flow (D39). implement-phase follows it; its steps 
 2. **Task branches in worktrees.** Each `claim` commits the claim on the phase branch, then opens the task branch `phase/NN-slug-tNN` in the worktree `.worktrees/NN-slug-tNN`; `status` reads the graph at the phase branch's tip (D10).
 3. **Land.** `land` merges a finished task branch into the phase branch, sets its tag and removes its worktree; `cleanup` removes the run's leftover worktrees (D10).
 4. **Review, fix, archive.** When every task is `✅`: review-phase reviews the phase branch, `fix` opens the review-fixes worktree, `land --fixes` merges it back, and `archive` writes the HISTORY entry and deletes the phase folder in one commit (D17).
-5. **JUMPPOINT on the phase branch.** implement-phase runs update-jumppoint and commits JUMPPOINT on the phase branch, never on the default branch (D30, D40).
-6. **Attribution, then the merge mode.** In the two push modes, the attribution check script runs on the phase branch first (D45); then implement-phase acts on the project's merge mode (D24, D49).
+5. **JUMPPOINT on the phase branch.** `jumppoint` opens a worktree at the phase branch's tip, where update-jumppoint writes JUMPPOINT; `land --jumppoint` commits it on the phase branch, never on the default branch (D30, D40).
+6. **Attribution, then the merge mode.** `handover` reads the project's merge mode and acts on it; in the two push modes, the attribution check script runs on the phase branch first, before the push (D24, D45, D49).
 7. **The user merges and opens a new window.** The phase branch reaches main by the merge mode (the user merges by hand, or the PR is merged); then the user opens a new window for the next step (D40).
 
 **New-window warning:** a new window sees the next step only after the phase PR, with its JUMPPOINT, is merged into main. Open it once the merge is done, not before.

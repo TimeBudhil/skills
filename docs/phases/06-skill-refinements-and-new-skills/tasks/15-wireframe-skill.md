@@ -6,7 +6,7 @@
 
 **Covers:** R17.1, R17.2, R17.3, R21.5 [wireframe]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/06-skill-refinements-and-new-skills-t15`)
 
 - [ ] R17.1's criterion holds: output has no colour, font or image styling; with no Figma tools a run writes HTML and doesn't fail
 - [ ] R17.2's criterion holds: the docs/ diff after a run is one HISTORY entry
