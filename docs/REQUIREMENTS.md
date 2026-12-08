@@ -1,6 +1,6 @@
 # skills: Requirements
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## Summary
 
@@ -171,7 +171,7 @@ _Last updated: 2026-12-07_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R18.1 | The pack ships `templates/VISUAL-IDENTITY.md`: fixed headings for principles, tokens (colour, type, spacing), layout and how it was picked, with a line budget (D34) | Template exists with fixed headings and a budget rule | `✅` |
-| R18.2 | Optional: no skill requires it; front-end skills (prototype UI, wireframe) offer to write it | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `✅` |
+| R18.2 | Optional: no skill requires it; only prototype's UI branch offers to write it (a greyscale wireframe picks no look) | A back-end-only project runs the main flow with no VISUAL-IDENTITY | `✅` |
 | R18.3 | When it exists, to-phase-doc reads it for phases that touch UI, and JUMPPOINT's doc index lists it | A UI phase.md cites it; the JUMPPOINT index has its row | `✅` |
 
 ### R19: merge-docs `✅`

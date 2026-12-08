@@ -116,6 +116,20 @@ class NoSkillRequiresVisualIdentity(unittest.TestCase):
                         self.assertNotRegex(line, self.REQUIRED)
 
 
+class OnlyPrototypeOffersVisualIdentity(unittest.TestCase):
+    """R18.2 (amended 2026-12-08): only prototype's UI branch offers VISUAL-IDENTITY;
+    a greyscale wireframe picks no look, so it makes no offer."""
+
+    OFFER = re.compile(r"(?i)offer[^.]*VISUAL-IDENTITY|VISUAL-IDENTITY[^.]*\boffer")
+
+    def test_only_prototype_offers(self):
+        offering = {os.path.basename(os.path.dirname(p)) for p in SKILLS if self.OFFER.search(read(p))}
+        self.assertEqual(offering, {"prototype"})
+
+    def test_wireframe_says_it_writes_none(self):
+        self.assertRegex(read(os.path.join(ROOT, "skills", "wireframe", "SKILL.md")), r"no VISUAL-IDENTITY")
+
+
 class ToPhaseDocReads(unittest.TestCase):
     """R18.3, R21.6: to-phase-doc reads VISUAL-IDENTITY only when it exists and the phase touches
     UI, and cites the F-steps that name the phase's R-ids."""
