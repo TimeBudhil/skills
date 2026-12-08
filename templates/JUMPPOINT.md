@@ -8,7 +8,7 @@
 - **Budget:** at most 100 lines (N1.1). Link to other docs instead of copying their content.
 - **Headings:** the `##` headings in the skeleton below are fixed. Write them all, in this order, with this exact text. Never add, rename or reorder one.
 - **Read rules and Update rules** are generated from `CONVENTIONS.md` and the other templates' Rules headers (who reads what, and how). Don't invent rules here that aren't there.
-- **Next** names exactly one phase (the lowest-numbered one not `✅` whose blockers are all `✅`), links its PLAN section and phase doc, and names the next action: its frontier tasks, or the skill to run if it has no phase doc or tasks yet.
+- **Next** names the lowest-numbered phase not `✅` whose blockers are all `✅`, links its PLAN section and phase doc, and holds the next step the user wrote as its Next action (D23, D48): update-jumppoint proposes one, the user writes it, and it may be a task, a skill or anything else. When every phase is `✅`, Next says so in place of the phase bullet, and the Next action is still the user's step.
 - **Open questions** lists only the O-ids that block the phase under Next, each linked to REQUIREMENTS. When none do, it says so in one line.
 - **The docs** has one row per doc in the standard set, plus one for the phases folder and one for flows/INDEX.md (R21.6). Add the VISUAL-IDENTITY.md row only when it exists in docs/ (R18.3); otherwise leave it out.
 
@@ -24,7 +24,7 @@ _Last updated: <YYYY-MM-DD>_
 ## Next
 
 - **Phase <NN>: <Name>:** `<tag>`, <blocked by nothing / what blocks it>. Closes <R-ids>. See [PLAN.md § <NN>](PLAN.md#<anchor>).
-- **Next action:** <frontier tasks with links, or the skill to run next>. Context: [phases/<NN-slug>/phase.md](phases/<NN-slug>/phase.md).
+- **Next action:** <the next step the user wrote, linked where it names a file or task>. Context: [phases/<NN-slug>/phase.md](phases/<NN-slug>/phase.md).
 - **After that:** <the phase or phases that follow, and which can run in parallel>.
 
 ## Open questions
@@ -35,6 +35,7 @@ _Last updated: <YYYY-MM-DD>_
 
 - **Start of a session:** this file, then the phase it names under Next.
 - **What to build:** [REQUIREMENTS.md](REQUIREMENTS.md), only the R/N/D ids the phase lists (grep the id). Never the whole file.
+- **Flows:** [flows/INDEX.md](flows/INDEX.md) lists them. Read a flow file only by grepping `docs/flows/` for the phase's R-ids (to-phase-doc does); never whole.
 - **Order and dependencies:** [PLAN.md](PLAN.md), only the current phase's section.
 - **Terms:** [GLOSSARY.md](GLOSSARY.md) when writing phase docs or tasks.
 - **The why behind a decision, or anything from the past:** [HISTORY.md](HISTORY.md), by grep only. Never opened by default.

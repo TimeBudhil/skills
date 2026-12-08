@@ -119,7 +119,7 @@ Done when land printed `committed docs/JUMPPOINT.md on phase/NN-slug`.
 
 ### 6. Hand over by the merge mode
 
-Run `handover --phase NN`. It reads the project's merge-mode decision from REQUIREMENTS on the integration branch (`Merge mode: ` lines, the last match wins, D49) and acts on it (`CONVENTIONS.md` § Dev flow, D24):
+Run `handover --phase NN`. It reads the project's merge-mode decision from REQUIREMENTS on the integration branch (only the `- **D<n>:** Merge mode:` decision lines count, never prose that mentions it; the last one wins, D49) and acts on it (`CONVENTIONS.md` § Dev flow, D24):
 
 - **`by hand`:** stops; nothing is pushed and the attribution check isn't run. No merge-mode decision means `by hand` too. Tell the user to run the attribution check command it prints (`python3 …/check_attribution.py --branch phase/NN-slug --base <default branch>`) before pushing, then push `phase/NN-slug` and merge it into the default branch.
 - **Attribution check, in both push modes** (R22.2, D45, D46): before `git push`, handover runs `check_attribution.py` on the integration branch's own commits (`CONVENTIONS.md` § Dev flow step 6; README § Attribution check says what it flags and cleans). Show the user every `cleaned` and `pushed` line of its `attribution:` output; a `pushed` line doesn't stop the push. If the check itself fails, handover exits 1 with nothing pushed: show the error.

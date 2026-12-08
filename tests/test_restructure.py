@@ -194,6 +194,9 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 SOURCES = ["notes/requirements.md", "docs/roadmap.md", "docs/meeting-notes.md"]
 
 
+NONE_INDEX = "# Demo: Flows\n\n_Last updated: 2026-11-25_\n\n## Flows\n\n_None._\n"
+
+
 def restructure_by_hand(proj):
     for s in SOURCES:
         os.remove(os.path.join(proj, s))
@@ -202,6 +205,9 @@ def restructure_by_hand(proj):
                        ("PLAN.md", PLAN), ("HISTORY.md", HISTORY)):
         with open(os.path.join(proj, "docs", name), "w", encoding="utf-8") as f:
             f.write(text)
+    os.makedirs(os.path.join(proj, "docs", "flows"), exist_ok=True)
+    with open(os.path.join(proj, "docs", "flows", "INDEX.md"), "w", encoding="utf-8") as f:
+        f.write(NONE_INDEX)
     run(sys.executable, POINTER, proj)  # task 04: a correct run adds the CLAUDE.md line
 
 
@@ -371,6 +377,15 @@ class SkillTest(unittest.TestCase):
             self.assertIn("./skills/restructure", manifest["skills"])
 
 
+class FlowsIndexRuleTest(unittest.TestCase):
+    """R21.2, D36: restructure always writes docs/flows/INDEX.md, `_None._` when missing."""
+
+    def test_skill_writes_the_index_from_its_template(self):
+        with open(os.path.join(ROOT, "skills", "restructure", "SKILL.md"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertRegex(text, r"(?s)docs/flows/INDEX\.md. is missing.{0,300}FLOWS-INDEX\.md.{0,200}_None\._")
+
+
 class LayoutTest(unittest.TestCase):
     """inventory.py --layout: whether the project is already in the standard set (a re-run)."""
 
@@ -395,6 +410,22 @@ class LayoutTest(unittest.TestCase):
     def test_a_restructured_project_is_standard(self):
         restructure_by_hand(self.proj)
         self.assertEqual(self.layout(), ["standard"])
+
+    def test_a_set_without_flows_index_is_not_standard(self):
+        restructure_by_hand(self.proj)
+        os.remove(os.path.join(self.proj, "docs", "flows", "INDEX.md"))
+        self.assertEqual(self.layout(), ["not standard", "missing: docs/flows/INDEX.md"])
+
+    def test_flow_file_names_are_kind_dash_slug_only(self):
+        restructure_by_hand(self.proj)
+        flows = os.path.join(self.proj, "docs", "flows")
+        for name in ("user-sign-in.md", "dev-release.md"):
+            with open(os.path.join(flows, name), "w") as f:
+                f.write("# F1: x\n")
+        self.assertEqual(self.layout(), ["standard"])
+        with open(os.path.join(flows, "checkout.md"), "w") as f:
+            f.write("# F2: x\n")
+        self.assertEqual(self.layout(), ["not standard", "outside: docs/flows/checkout.md"])
 
     def test_phase_folders_count_as_standard(self):
         restructure_by_hand(self.proj)
@@ -627,7 +658,8 @@ def migrate_by_hand(proj):
         os.remove(os.path.join(proj, s))
     os.rmdir(os.path.join(proj, "specs"))
     os.makedirs(os.path.join(proj, "docs", "phases", "01-search-by-reading"))
-    for name, text in (("REQUIREMENTS.md", M_REQUIREMENTS), ("GLOSSARY.md", M_GLOSSARY), ("PLAN.md", M_PLAN),
+    os.makedirs(os.path.join(proj, "docs", "flows"))
+    for name, text in (("flows/INDEX.md", NONE_INDEX), ("REQUIREMENTS.md", M_REQUIREMENTS), ("GLOSSARY.md", M_GLOSSARY), ("PLAN.md", M_PLAN),
                        ("HISTORY.md", M_HISTORY), ("phases/01-search-by-reading/phase.md", M_PHASE)):
         with open(os.path.join(proj, "docs", name), "w", encoding="utf-8") as f:
             f.write(text)

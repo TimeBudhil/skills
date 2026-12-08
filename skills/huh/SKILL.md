@@ -1,7 +1,6 @@
 ---
 name: huh
 description: "Stop: the last message didn't land. Re-pitch it in plain words, with the context it skipped and the project's GLOSSARY terms. Use when the user runs /huh, says they're lost or don't follow, or asks to say that again more simply."
-disable-model-invocation: true
 ---
 
 # Huh
@@ -10,7 +9,7 @@ _Adapted from Matt Pocock's `wait-what` skill (MIT; see README § NOTICE and LIC
 
 The user didn't follow your last message. Say it again so it lands. This skill writes no file.
 
-**A question, not a message:** when `/huh`, `/wait-what` or `?` is the free-text answer to a skill's question, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers instead: re-pitch that question and ask it again.
+**A question, not a message:** when `/huh`, `/wait-what` or `?` is the free-text answer to a skill's question, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers instead: re-pitch that question and ask it again. If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.
 
 ## Process
 

@@ -44,6 +44,16 @@ class HuhRepitchRules(unittest.TestCase):
     def setUp(self):
         self.text = read(HUH)
 
+    def test_auto_triggering_description_means_no_disable_flag(self):
+        """The description says when to use it ("Use when the user ... says they're lost"),
+        so the model may invoke it: no disable-model-invocation."""
+        self.assertNotIn("disable-model-invocation", self.text.split("\n---\n", 1)[0])
+
+    def test_empty_plugin_root_fallback(self):
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}", self.text)
+        self.assertRegex(self.text, r"If `\$\{CLAUDE_PLUGIN_ROOT\}` is empty, the plugin root is the folder "
+                                    r"two levels above this SKILL\.md")
+
     def test_frontmatter_name(self):
         self.assertRegex(self.text, r"(?m)\A---\nname: huh\n")
 

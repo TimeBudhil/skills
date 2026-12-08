@@ -174,17 +174,17 @@ EOF
 cat > $B/flows/INDEX.md <<'EOF'
 # Flows
 
-- [F1: Checkout](checkout.md)
-- [F2: Refund](refund.md)
+- [F1: Checkout](user-checkout.md)
+- [F2: Refund](user-refund.md)
 EOF
 
-cat > $B/flows/checkout.md <<'EOF'
+cat > $B/flows/user-checkout.md <<'EOF'
 # F1: Checkout
 
 1. **F1.1** Client posts an order (R2.1, D3).
 EOF
 
-cat > $B/flows/refund.md <<'EOF'
+cat > $B/flows/user-refund.md <<'EOF'
 # F2: Refund
 
 1. **F2.1** Client posts a refund (R3.1, D4).
@@ -320,7 +320,7 @@ _Written 2026-10-26 · closes R2.1, R1.2 · checks N1.1 · decisions D2 · block
 
 ## Problem Statement
 
-No way to sign in. See [REQUIREMENTS](../../REQUIREMENTS.md) and flow [F1](../../flows/login.md).
+No way to sign in. See [REQUIREMENTS](../../REQUIREMENTS.md) and flow [F1](../../flows/user-login.md).
 
 ## Solution
 
@@ -358,10 +358,10 @@ EOF
 cat > $M/flows/INDEX.md <<'EOF'
 # Flows
 
-- [F1: Login](login.md)
+- [F1: Login](user-login.md)
 EOF
 
-cat > $M/flows/login.md <<'EOF'
+cat > $M/flows/user-login.md <<'EOF'
 # F1: Login
 
 1. **F1.1** Customer enters an email (R2.1).

@@ -104,11 +104,16 @@ def main():
             ok = anchor in anchors(target)
         check(ok, f"link resolves: {href}")
 
-    # Next: names the right phase, its PLAN section, its phase doc and its R-ids.
+    # Next: names the right phase, its PLAN section, its phase doc and its R-ids; or says every
+    # phase is done. Its Next action is the step the user wrote (D23, D48), so it isn't
+    # checked for frontier tasks or a skill name.
     nxt = sec.get("Next", "")
-    exp = expected_next(plan_phases(docs))
-    check(exp is not None, "PLAN has a next phase")
-    if exp:
+    rows = plan_phases(docs)
+    exp = expected_next(rows)
+    if exp is None:
+        check(bool(rows) and all("✅" in r[4] for r in rows), "PLAN has a next phase, or every phase is done")
+        check("✅" in nxt, "Next says every phase is done")
+    else:
         nn, name, rids = exp
         check(f"Phase {nn}" in nxt, f"Next names phase {nn} ({name})")
         check(f"(PLAN.md#{nn}-" in nxt, f"Next links PLAN § {nn}")
@@ -117,25 +122,7 @@ def main():
             check(f"(phases/{folder[0].name}/phase.md)" in nxt, f"Next links phases/{folder[0].name}/phase.md")
         for rid in re.findall(r"R\d+", rids):
             check(re.search(rf"\b{rid}\b", nxt) is not None, f"Next names {rid}")
-        check("**Next action:**" in nxt, "Next has a Next action")
-        if folder:
-            # Frontier tasks: ready tasks whose blockers are all verified must be linked.
-            tdir = folder[0] / "tasks"
-            for task in sorted(tdir.glob("*.md")) if tdir.is_dir() else []:
-                t = task.read_text()
-                status = re.search(r"\*\*Status:\*\* `(.)", t)
-                blocked = re.search(r"\*\*Blocked by:\*\* (.*)", t)
-                if not status or status.group(1) != "⬜":
-                    continue
-                blockers = re.findall(r"\b\d\d\b", blocked.group(1) if blocked else "")
-                ok_blockers = True
-                for b in blockers:
-                    bt = list(tdir.glob(f"{b}-*.md"))
-                    if not bt or "`✅`" not in re.search(r"\*\*Status:\*\*.*", bt[0].read_text()).group(0):
-                        ok_blockers = False
-                if ok_blockers:
-                    rel = f"phases/{folder[0].name}/tasks/{task.name}"
-                    check(rel in nxt, f"Next action links frontier task {task.name}")
+    check("**Next action:**" in nxt, "Next has a Next action")
 
     # Open questions: lists O-ids, or says none in one line when REQUIREMENTS has none.
     req = (docs / "REQUIREMENTS.md").read_text()

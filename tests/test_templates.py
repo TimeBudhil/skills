@@ -167,5 +167,84 @@ class JumppointIndex(unittest.TestCase):
         self.assertIn("flows/INDEX.md", rules(self.text))
 
 
+class JumppointNext(unittest.TestCase):
+    """D23, D48: the next action is the step the user wrote; the all-done state is allowed;
+    flow files are read by grepping for R-ids."""
+
+    def setUp(self):
+        self.text = read("JUMPPOINT.md")
+        self.rules = rules(self.text)
+
+    def test_next_rule_allows_all_done_and_user_written_step(self):
+        nxt = re.search(r"- \*\*Next\*\*([^\n]*)", self.rules).group(1)
+        self.assertNotIn("names exactly one phase", nxt)
+        self.assertNotIn("the skill to run", nxt)
+        self.assertRegex(nxt, r"user wrote")
+        self.assertRegex(nxt, r"(?i)every phase is `✅`|all phases are `✅`")
+
+    def test_skeleton_next_action_is_the_users_step(self):
+        self.assertRegex(skeleton(self.text), r"\*\*Next action:\*\* <the next step the user wrote")
+
+    def test_read_rule_for_flow_files(self):
+        read_rules = re.search(r"^## Read rules\n(.*?)^## ", skeleton(self.text), re.M | re.S).group(1)
+        self.assertRegex(read_rules, r"(?m)^- \*\*Flows:\*\*.*grep.*docs/flows/.*R-id")
+
+
+class FlowsIndexWriters(unittest.TestCase):
+    """R21.2, D36: the Written by line names the skills that really write it."""
+
+    def test_written_by_names_every_writer(self):
+        line = re.search(r"\*\*Written by:\*\*([^\n]*)", rules(read("FLOWS-INDEX.md"))).group(1)
+        for name in ("grill-requirements", "restructure", "merge-docs", "to-flows"):
+            self.assertIn(name, line)
+
+
+def readme_row(first_cell):
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "README.md"),
+              encoding="utf-8") as f:
+        for line in f:
+            if line.startswith(f"| {first_cell} |"):
+                return [c.strip() for c in line.strip().strip("|").split("|")]
+    raise AssertionError(f"no README row for {first_cell}")
+
+
+class ReadmeRows(unittest.TestCase):
+    """README's skill and doc tables name what each skill reads and writes."""
+
+    def test_update_jumppoint_is_not_offered_by_every_skill(self):
+        row = readme_row("`update-jumppoint`")[1]
+        self.assertNotIn("every writing skill", row)
+        self.assertIn("end of implement-phase", row)
+        self.assertRegex(row, r"except wireframe and to-flows in brief mode")
+        self.assertIn("§ Offer protocol", row)
+
+    def test_grill_requirements_writes_flows(self):
+        self.assertIn("flows/INDEX.md", readme_row("`grill-requirements`")[3])
+        self.assertIn("to-flows", readme_row("`grill-requirements`")[3])
+
+    def test_to_phase_doc_reads_visual_identity_and_flows(self):
+        reads = readme_row("`to-phase-doc`")[2]
+        self.assertIn("VISUAL-IDENTITY", reads)
+        self.assertRegex(reads, r"flow files.*R-id")
+
+    def test_implement_phase_writes_jumppoint_and_handover(self):
+        writes = readme_row("`implement-phase`")[3]
+        self.assertIn("JUMPPOINT", writes)
+        self.assertRegex(writes, r"push|PR")
+        self.assertRegex(writes, r"merge mode")
+
+    def test_prototype_writes_visual_identity(self):
+        self.assertIn("VISUAL-IDENTITY.md", readme_row("`prototype`")[3])
+
+    def test_flows_row_is_read_by_implement_phase_for_dev_overrides(self):
+        row = readme_row("`flows/<kind>-<slug>.md`")
+        self.assertIn("implement-phase", row[3])
+        self.assertIn("dev-*.md", row[3])
+
+    def test_index_row_names_all_writers(self):
+        for name in ("grill-requirements", "restructure", "merge-docs", "to-flows"):
+            self.assertIn(name, readme_row("`flows/INDEX.md`")[2])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -678,6 +678,14 @@ class MergeModes(Handover):
         self.assertIn(PR, r.stdout)
         self.assert_main_unmoved()
 
+    def test_pr_title_comes_from_the_phase_slug_not_the_archive_commit_message(self):
+        self.decide("push + PR")
+        r = self.handover()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(self.log) as f:
+            create = json.loads(f.readline())
+        self.assertEqual(create[create.index("--title") + 1], "Phase 01: Calc")
+
     def test_last_merge_mode_line_wins(self):
         self.decide("push + watch CI + merge", "push + PR")
         r = self.handover()
