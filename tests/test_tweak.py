@@ -153,6 +153,15 @@ class Start(Repo):
         self.assertEqual(self.branches(), ["main"])
         self.assertFalse(os.path.exists(os.path.join(self.dir, ".worktrees", "tweak-x")))
 
+    def test_a_branch_named_tweak_is_named_as_what_is_in_the_way(self):
+        self.git("branch", "tweak")
+        before = self.state()
+        err = self.script("start", "x", code=2)
+        self.assertRegex(err, r"branch named `tweak`")
+        self.assertIn("git branch -m tweak", err)
+        self.assertEqual(self.state(), before)
+        self.assertFalse(os.path.exists(os.path.join(self.dir, ".worktrees", "tweak-x")))
+
     def test_from_a_subfolder(self):
         self.write("sub/a.txt", "a\n")
         self.commit("sub")
@@ -193,6 +202,110 @@ class Start(Repo):
         self.commit("tweak", cwd=wt)
         self.script("accept", "y", cwd=inside)
         self.assertEqual(self.text("m.txt", cwd=inside), "m\n")
+
+
+class Rewritten(Repo):
+    """The user's branch dropped the tweak's starting commit: a merge would bring it back."""
+
+    def prepare(self):
+        self.write("secret.cfg", "key\n")
+        self.write("code.py", "c\n")
+        self.commit("add code and a secret")
+        return self.tweak()[0]
+
+    def rewrite(self, how):
+        if how == "amend":
+            self.git("rm", "-q", "secret.cfg")
+            self.git("commit", "-q", "--amend", "-m", "without the secret")
+        elif how == "reset":
+            self.git("reset", "-q", "--hard", "HEAD~1")
+        else:  # rebase the secret's commit away, keeping a later one
+            self.write("later.txt", "l\n")
+            self.commit("later")
+            self.git("rebase", "-q", "--onto", "HEAD~2", "HEAD~1")
+
+    def test_accept_refuses_and_diff_says_so_first(self):
+        for how in ("amend", "reset", "rebase"):
+            with self.subTest(how=how):
+                self.setUp()
+                name = self.prepare()
+                self.assertNotIn("rewritten:", self.script("diff", name))
+                self.rewrite(how)
+                diff = self.script("diff", name)
+                self.assertRegex(diff, r"(?m)^rewritten: .*main.*rewritten")
+                self.assertEqual(re.findall(r"^changed: (.*)$", diff, re.M), ["app.py"])
+                before, tip = self.state(), self.git("rev-parse", "tweak/" + name)
+                err = self.script("accept", name, code=2)
+                self.assertIn("rewritten", err)
+                self.assertIn("nothing was changed", err)
+                self.assertEqual(self.state(), before)
+                self.assertEqual(self.git("rev-parse", "tweak/" + name), tip)
+                self.assertFalse(os.path.exists(os.path.join(self.dir, "secret.cfg")))
+
+    def test_a_later_commit_the_branch_merged_and_the_user_then_dropped(self):
+        name, wt = self.tweak()
+        self.write("secret.cfg", "key\n")
+        self.commit("secret")
+        self.git("merge", "-q", "--no-edit", "main", cwd=wt)
+        self.git("reset", "-q", "--hard", "HEAD~1")
+        self.assertIn("rewritten:", self.script("diff", name))
+        self.assertIn("rewritten", self.script("accept", name, code=2))
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "secret.cfg")))
+
+
+class Ignored(Repo):
+    """Ignored files in the tweak's worktree go with it, so they are named."""
+
+    def test_accept_and_diff_name_them(self):
+        name, wt = self.tweak()
+        self.write("local.env", "SECRET\n", cwd=wt)
+        diff = self.script("diff", name)
+        self.assertIn("worktree ignored: local.env", diff)
+        out = self.script("accept", name)
+        self.assertIn("deleting ignored: local.env", out)
+        self.assertNotIn("SECRET", out + diff)
+
+    def test_reject_refuses_new_ones_until_the_user_was_told(self):
+        name, wt = self.tweak()
+        self.write("sub/local.env", "SECRET\n", cwd=wt)
+        err = self.script("reject", name, code=2)
+        self.assertIn("sub/local.env", err)
+        self.assertNotIn("SECRET", err)
+        self.assertTrue(os.path.isdir(wt))
+        out = self.script("reject", name, "--discard", "sub/local.env")
+        self.assertIn("deleting ignored: sub/local.env", out)
+        self.assertFalse(os.path.exists(wt))
+
+    def test_reject_does_not_stop_for_caches_or_what_start_brought(self):
+        self.write(".gitignore", "*.env\n__pycache__/\nnode_modules/\n*.pyc\n")
+        self.commit("ignores")
+        hook = os.path.join(self.dir, ".git", "hooks", "post-checkout")
+        with open(hook, "w") as f:
+            f.write("#!/bin/sh\necho from-hook > hook.env\n")
+        os.chmod(hook, 0o755)
+        name, wt = self.tweak()
+        for rel in ("__pycache__/a.pyc", "node_modules/x/i.js", "b.pyc"):
+            self.write(rel, "x\n", cwd=wt)
+        out = self.script("reject", name)
+        self.assertIn("deleting ignored: hook.env", out)
+        self.assertIn("deleting ignored: node_modules/", out)
+
+
+class FromInsideTheWorktree(Repo):
+    def test_reject_prints_the_commit_and_finishes(self):
+        name, wt = self.tweak()
+        tip = self.git("rev-parse", "tweak/" + name)
+        out = self.script("reject", name, cwd=wt)
+        self.assertEqual(self.field(out, "commit"), tip)
+        self.assertEqual(self.branches(), ["main"])
+        self.assertFalse(os.path.exists(wt))
+
+    def test_accept_finishes(self):
+        name, wt = self.tweak()
+        out = self.script("accept", name, cwd=wt)
+        self.assertIn("removed:", out)
+        self.assertEqual(self.branches(), ["main"])
+        self.assertEqual(self.text("app.py"), "tweaked\n")
 
 
 class Diff(Repo):
@@ -537,6 +650,16 @@ class Skill(unittest.TestCase):
     def test_says_what_to_do_when_tests_fail_are_missing_or_the_change_grows(self):
         self.assertRegex(step(self.text, "Build"), r"(?i)\*\*Too big:\*\*[^\n]*ask[^\n]*reject")
         self.assertRegex(step(self.text, "Check and summarize"), r"(?i)that there are none")
+
+    def test_a_rewritten_branch_is_told_before_the_final_say(self):
+        check = step(self.text, "Check and summarize")
+        self.assertRegex(check, r"`rewritten:`[^\n]*rewritten since the tweak started")
+        self.assertRegex(check, r"(?i)redo[^\n]*new tweak[^\n]*only if they say so[^\n]*keep[^\n]*reject")
+        self.assertRegex(step(self.text, "The final say"), r"(?i)`rewritten:`[^\n]*no accept")
+        self.assertRegex(self.text, r"(?m)^- \*\*A kept tweak:\*\*[^\n]*`rewritten:`")
+
+    def test_names_ignored_files_before_they_go(self):
+        self.assertRegex(step(self.text, "Check and summarize"), r"`worktree ignored:`[^\n]*delete")
 
     def test_accept_writes_docs_in_the_worktree_then_merges(self):
         """R23.4, D57, D64."""

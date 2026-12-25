@@ -10,7 +10,7 @@
 
 - [x] The criteria of R23.1 and R23.5 hold in headless runs: the code changes through one agent started on Sonnet, no phase or task file appears, the reply opens with the block and the final question is asked.
 - [x] R23.3's criterion holds in those runs: the checkout is as before at the final say, the change is committed on the tweak's branch, and the test result and diff are shown.
-- [ ] R23.2's criterion holds: an addition needing a new capability is built and recorded through amend, and a clearly too-big request changes no file before the user chooses.
+- [x] R23.2's criterion holds: an addition needing a new capability is built and recorded through amend, and a clearly too-big request changes no file before the user chooses.
 - [x] With another file already changed, the tweak goes ahead and accepting leaves it as it was; when the change needs that file, it asks first.
 - [x] `tweak_git.py`'s safety rules each have a test on a real repository: accept's and reject's refusals, slug in use, detached HEAD, no commits, no repository, a subfolder, another worktree and submodules.
 - [x] The instructions say to show failing tests and not recommend accepting, to ask when the agent finds the change too big, and to say so when the project has no tests.

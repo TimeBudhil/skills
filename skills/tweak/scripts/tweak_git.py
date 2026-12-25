@@ -9,7 +9,9 @@
   list                         the tweaks still open
 
 A slug already in use gets a number (`x`, `x-2`, ...). A detached HEAD, a repository with no
-commits and a folder outside Git are refused.
+commits, a folder outside Git and a branch named `tweak` are refused. accept also refuses once
+the branch it started from was rewritten (diff says so with `rewritten:`). Ignored files in a
+tweak's worktree are deleted with it: they are named, and reject wants new ones by --discard.
 
 The user's checkout changes only through accept's merge. accept and reject act only on a
 branch this script made (it marks them in the branch's git config), and neither a merge
@@ -34,6 +36,12 @@ NO_SUBMODULES = ("submodules are not covered: the tweak's worktree doesn't check
                  "and nothing inside one is changed")
 IN_SUBMODULE = ("this is a submodule, and a tweak covers only its own repository: "
                 "the outer repository (not covered) keeps its old pointer to it")
+
+
+# Ignored paths reject removes without asking: build and cache output, which a run makes again.
+CACHES = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".cache", "node_modules",
+          "build", "dist", "target", ".gradle", ".next", ".tox", "coverage", ".coverage", ".DS_Store"}
+COMPILED = (".pyc", ".pyo", ".class", ".o")
 
 
 class Refused(Exception):
@@ -69,6 +77,16 @@ def uncommitted(cwd):
     """Modified, staged, deleted and untracked paths, from the checkout's root."""
     entries = names("status", "--porcelain", "-z", "-uall", "--no-renames", cwd=cwd)
     return sorted(e[3:] for e in entries)
+
+
+def ignored(cwd):
+    """Ignored files, and folders ignored as a whole (`node_modules/`)."""
+    entries = names("status", "--porcelain", "-z", "-uall", "--ignored=matching", "--no-renames", cwd=cwd)
+    return sorted(e[3:] for e in entries if e.startswith("!! "))
+
+
+def is_cache(path):
+    return path.endswith(COMPILED) or bool(CACHES.intersection(path.rstrip("/").split("/")))
 
 
 def same(a, b):
@@ -117,6 +135,20 @@ class Tweak:
                           f"nothing was changed")
         return True
 
+    def rewritten(self):
+        """Why merging would undo the user's rewrite, or None. The branch's starting commit,
+        and whatever of theirs it merged since, must still be on the branch it merges into."""
+        head = "refs/heads/" + self.into
+        if not rev(head):
+            return None
+        lines = out("rev-list", "--merges", "--parents", f"{self.base}..{self.tip}").splitlines()
+        for commit in [self.base, *(p for line in lines for p in line.split()[2:])]:
+            if git("merge-base", "--is-ancestor", commit, head, ok=(0, 1)).returncode:
+                return (f"`{self.into}` was rewritten since this tweak started: an amend, reset or rebase "
+                        f"dropped commit {commit[:10]}, which the tweak is built on, so merging it would "
+                        f"bring back what was removed")
+        return None
+
     def diff_base(self):
         """Its starting commit, or later: what the target gained and the branch then merged
         isn't the tweak's."""
@@ -140,6 +172,9 @@ def cmd_start(a):
     if not into:
         raise Refused("HEAD is detached, so there is no branch to merge back into; "
                       "switch to a branch first")
+    if rev("refs/heads/" + PREFIX.rstrip("/")):
+        raise Refused("you have a branch named `tweak`, and git can't make `tweak/...` branches beside it; "
+                      "rename it (`git branch -m tweak <new name>`) and try again")
     submodule = bool(out("rev-parse", "--show-superproject-working-tree"))
     gitdir, common = (out("rev-parse", "--path-format=absolute", f) for f in ("--git-dir", "--git-common-dir"))
     root = checkout if same(gitdir, common) else next(iter(worktrees()))
@@ -163,6 +198,8 @@ def cmd_start(a):
     for key, value in (("tweakInto", into), ("tweakBase", base), ("tweakCheckout", checkout),
                        ("tweakWorktree", path)):
         git("config", "--local", f"branch.{branch}.{key}", value)
+    for p in ignored(path):  # a checkout hook's: not work done in the tweak
+        git("config", "--local", "--add", f"branch.{branch}.tweakIgnored", p)
     print(f"tweak: {slug}\nbranch: {branch}\ninto: {into}\nbase: {base}\nworktree: {path}")
     for p in dirty:
         print(f"uncommitted: {p}")
@@ -181,11 +218,17 @@ def cmd_diff(a):
     if config(t.branch, "tweakRequest"):
         print(f"request: {config(t.branch, 'tweakRequest')}")
     print(f"command: git diff {base} {t.tip}")
+    why = t.rewritten()
+    if why:
+        print(f"rewritten: {why}")
     for p in names("diff", "--name-only", "--no-renames", "-z", base, t.tip):
         print(f"changed: {p}")
     if t.has_worktree():
         for p in uncommitted(t.worktree):
             print(f"worktree uncommitted: {p}")
+        for p in ignored(t.worktree):
+            if not is_cache(p):
+                print(f"worktree ignored: {p}")
     if os.path.isdir(t.checkout):
         for p in uncommitted(t.checkout):
             print(f"checkout uncommitted: {p}")
@@ -241,6 +284,17 @@ def in_the_way(checkout, added):
     return sorted(found)
 
 
+def step_out(t):
+    """Run git from outside the worktree about to be removed."""
+    os.chdir(t.checkout if os.path.isdir(t.checkout)
+             else out("rev-parse", "--path-format=absolute", "--git-common-dir"))
+
+
+def name_ignored(t):
+    for p in ignored(t.worktree):
+        print(f"deleting ignored: {p}")
+
+
 def check_merge(t):
     """Every reason to refuse, checked before anything changes."""
     if not os.path.isdir(t.checkout):
@@ -249,6 +303,9 @@ def check_merge(t):
     if on != t.into:
         refuse(t, f"{t.checkout} is now on {on or 'a detached HEAD'}, not {t.into}, "
                   f"where the tweak started; switch back to accept")
+    why = t.rewritten()
+    if why:
+        refuse(t, why)
     for head in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"):
         if rev(head, cwd=t.checkout):
             refuse(t, f"{t.checkout} is in the middle of another merge, cherry-pick or revert")
@@ -297,6 +354,7 @@ def strip_attribution(t):
 
 def cmd_accept(a):
     t = Tweak(a.slug)
+    step_out(t)
     check_merge(t)
     strip_attribution(t)
     before, loose = rev("HEAD", cwd=t.checkout), uncommitted(t.checkout)
@@ -318,6 +376,7 @@ def cmd_accept(a):
     how = "fast-forward" if head == t.tip else "merge commit"
     print(f"merged: {t.branch} into {t.into} ({how}) {head}")
     if t.has_worktree():
+        name_ignored(t)
         r = git("worktree", "remove", t.worktree, cwd=t.checkout, ok=(0, 1, 128))
         if r.returncode:
             print(f"left: the worktree and {t.branch} ({r.stderr.strip()})")
@@ -333,18 +392,23 @@ def cmd_accept(a):
 
 def cmd_reject(a):
     t = Tweak(a.slug)
+    step_out(t)
     there = t.has_worktree()
     loose = uncommitted(t.worktree) if there else []
-    unknown = [p for p in loose if p not in a.discard]
+    at_start = git("config", "--local", "--get-all", f"branch.{t.branch}.tweakIgnored", ok=(0, 1)).stdout.splitlines()
+    new = [p for p in ignored(t.worktree) if p not in at_start and not is_cache(p)] if there else []
+    unknown = [p for p in loose + new if p not in a.discard]
     if unknown:
-        refuse(t, f"{t.worktree} has uncommitted changes the user hasn't been told about "
+        refuse(t, f"{t.worktree} has uncommitted or ignored files the user hasn't been told about "
                   f"(tell them, then name each with --discard)", unknown)
+    print(f"commit: {t.tip}\nrecover: git branch {t.branch} {t.tip}")
     if there:
+        name_ignored(t)
+        sys.stdout.flush()
         git("worktree", "remove", *(["--force"] if loose else []), t.worktree)
     elif os.path.realpath(t.worktree) in worktrees():
         git("worktree", "remove", t.worktree, ok=(0, 1, 128))  # its folder is already gone
     git("branch", "-D", t.branch)
-    print(f"commit: {t.tip}\nrecover: git branch {t.branch} {t.tip}")
     print("removed: the tweak's branch and worktree")
 
 

@@ -22,7 +22,7 @@ A `refused:` line (exit 2) means that command changed nothing, unless it says ot
 - **If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.** Set `CLAUDE_PLUGIN_ROOT` to that absolute path before running a script.
 - **REQUIREMENTS,** when there is one, is read only by grep, never whole.
 - **Free-text answers:** on `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
-- **A kept tweak:** `list`, then `diff <slug>`, and continue from step 3. Its `request:` line is what was asked and why; without one, read the branch's commit messages and ask for the why if a requirement changes. Its earlier agent may be gone: brief a new one for anything more.
+- **A kept tweak:** `list`, then `diff <slug>`, and continue from step 3. Its `request:` line is what was asked and why; without one, read the branch's commit messages and ask for the why if a requirement changes. A `rewritten:` line is handled as step 3 says, before anything else. Its earlier agent may be gone: brief a new one for anything more.
 
 ## Process
 
@@ -63,6 +63,8 @@ Run `diff <slug>`. Check the diff yourself:
 - **Against the requirements** (when there are any): grep the rows of every capability the diff touches and compare what the code now does.
 
 Something missing: send the same agent to finish it, then check again. A `worktree uncommitted:` file goes back to it too. A `checkout uncommitted:` file that `git status` didn't show in step 1 is named to the user; leave it alone.
+
+A `rewritten:` line means their branch was rewritten since the tweak started (an amend, reset or rebase dropped commits it is built on), and merging would bring them back: say that in plain words right after the block. Offer to redo the change from their branch as it is now (a new tweak; remove this one only if they say so), keep it, or reject it. A `worktree ignored:` file is one that accept or reject will delete: name it in the reply.
 
 For a changed or new requirement, draft the wording for what the code now does, criterion included, and preview it with amend's scripts (neither writes; the dry run needs some `--why`):
 
@@ -110,6 +112,8 @@ Ask every time (with `AskUserQuestion` if it's available), even when everything 
 - **keep the branch for later:** nothing is merged.
 - **reject:** the branch and worktree are removed.
 
+With a `rewritten:` line there is no accept or adjust: the choices are step 3's redo, keep or reject.
+
 When tests fail or couldn't run, say so in the question and don't recommend accept (D69). The why of a requirement change is the user's: take it from their request, and if it gives none, ask with this question.
 
 Done when the user has picked.
@@ -127,10 +131,10 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" --
 
 `verified` (`✅`) only when that row's acceptance check ran on the finished code and passed, else `built` (`🔵`). Don't edit PLAN for a new row (D64). Commit the changed docs on the tweak branch, by name, with no Claude marks.
 
-Then run `accept <slug>` and report the merge it prints and each doc changed. On a refusal the branch is kept: say what would let it through (commit or move those files, or switch back). That is theirs to do: don't offer to commit, restore or move their files yourself, and never suggest discarding them. Run `accept <slug>` again when they say so, without repeating the docs. For a conflict with commits made since, offer adjust: the agent merges their branch into the tweak branch in the worktree and resolves it.
+Then run `accept <slug>` and report the merge it prints and each doc changed. On a refusal the branch is kept: say what would let it through (commit or move those files, or switch back). That is theirs to do: don't offer to commit, restore or move their files yourself, and never suggest discarding them. Run `accept <slug>` again when they say so, without repeating the docs. A refusal that says their branch was rewritten is step 3's `rewritten:` case: nothing they commit lets it through. For a conflict with commits made since, offer adjust: the agent merges their branch into the tweak branch in the worktree and resolves it.
 
-**Keep.** Run `keep <slug> "<the request, any adjustments, and the user's why>"`, so a new window can pick it up. Name the branch `tweak/<slug>`, its worktree and commit, and say: run `/budhilthijm-skills:tweak pick up tweak/<slug>`, or merge it by hand. Its docs are written when it is accepted.
+**Keep.** Run `keep <slug> "<the request, any adjustments, and the user's why>"`, so a new window can pick it up. Name the branch `tweak/<slug>`, its worktree and commit, and say: run `/budhilthijm-skills:tweak pick up tweak/<slug>`, or merge it by hand (never after their branch was rewritten). Its docs are written when it is accepted.
 
-**Reject.** Run `reject <slug>`. If it lists uncommitted files in the worktree, tell the user what they are, and only then pass each to `--discard`. Give the printed commit and `git branch tweak/<slug> <commit>`, which brings it back.
+**Reject.** Run `reject <slug>`. If it lists uncommitted or ignored files in the worktree, tell the user what they are, and only then pass each to `--discard`. Name any `deleting ignored:` file it prints. Give the printed commit and `git branch tweak/<slug> <commit>`, which brings it back.
 
 Done when the user knows what happened to the branch, their checkout and the docs.
