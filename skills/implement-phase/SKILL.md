@@ -110,7 +110,7 @@ Only after step 4 archived the phase. This replaces `CONVENTIONS.md` § Offer pr
 1. **Open** `jumppoint --phase NN`. It prints the worktree, a checkout of the integration tip with the archive in it.
 2. **Run update-jumppoint in one subagent** (Agent tool, foreground), with this brief, and do nothing else with JUMPPOINT yourself:
 
-   > Work only in the worktree `<worktree>`; `cd` there first. Run the update-jumppoint skill on its docs/ (call the Skill tool with `budhilthijm-skills:update-jumppoint`, or read `${CLAUDE_PLUGIN_ROOT}/skills/update-jumppoint/SKILL.md` and follow it) as implement-phase's relay: reply first with only your proposed next steps, then wait for my answer. Write only `docs/JUMPPOINT.md`, don't commit, and reply with exactly one line at the end.
+   > Work only in the worktree `<worktree>`; `cd` there first. Run the update-jumppoint skill on its docs/ (call the Skill tool with `budhilthijm-skills:update-jumppoint`, or read `${CLAUDE_PLUGIN_ROOT}/skills/update-jumppoint/SKILL.md` and follow it) as implement-phase's relay: reply first with only your proposed next steps, then wait for my answer. Write only `docs/JUMPPOINT.md`, don't commit, and reply with exactly one line at the end, ending with the new-window line: run its script with `--branch phase/NN-slug`, the branch that will hold JUMPPOINT.
 
 3. **Relay, in two steps** (D48, D67, § Offer protocol step 4). The subagent replies `Proposed next steps:` with 3–4 numbered steps, each with its command. Ask the user one question (`AskUserQuestion` if it's available, the steps as the options with the first recommended, free text allowed). Send the answer back to the same subagent (SendMessage). It writes JUMPPOINT with the user's pick or own text as the main step and the rest as alternatives, and replies with its one line: show it to the user as is. Don't read JUMPPOINT yourself.
 4. **Commit** `land --phase NN --jumppoint`. It commits JUMPPOINT on the integration branch, never on the default branch, and removes the worktree. Exit 3 means JUMPPOINT is unchanged or something else changed in the worktree: show the message, send it back to the subagent, and land again.
@@ -132,7 +132,7 @@ Done when handover printed its mode and stopped (by hand: you gave the user the 
 
 ### 7. Hand over
 
-- The user merges the integration branch into the default branch unless step 6 merged it; don't merge it yourself. A new window sees the next step only once that merge is done.
+- The user merges the integration branch into the default branch unless step 6 merged it; don't merge it yourself. A new window sees the next step only once that merge is done, unless gather-jumppoint is given the phase branch (the command in step 5's line).
 - **If the phase wasn't archived this run** (step 3 skipped here): end with `CONVENTIONS.md` § Offer protocol (the update-jumppoint offer). After step 6, don't offer it: JUMPPOINT is already on the phase branch.
 
 Done when the user has the step 3 report (and step 6's result), and, without an archive, has answered the offer (on a yes, update-jumppoint has run).

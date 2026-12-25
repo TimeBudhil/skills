@@ -79,4 +79,12 @@ Done when `docs/JUMPPOINT.md` is rewritten whole from the skeleton, with today's
 - Every link target exists (for each `](path)`, test the path under `docs/`; for a `#anchor`, grep the target's headings).
 - The `##` headings are the skeleton's, in order.
 
-Fix any failure before you finish. Then reply with one line: `JUMPPOINT updated (<N> lines): next is phase NN <Name>, <the main step in a few words>.` When run in a subagent, that line is the whole second reply of the relay. Done when all three checks pass and the one line is sent.
+Fix any failure before you finish. Then get the new-window line (D61), from the project root:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-jumppoint/scripts/new_window.py"
+```
+
+In implement-phase's relay, add `--branch <the phase branch its brief names>`. It prints `New window: …` with the exact gather-jumppoint command, naming the branch when this JUMPPOINT isn't on the default branch yet, and a note to commit first when it's uncommitted there.
+
+Reply with one line that ends with what the script printed, as is: `JUMPPOINT updated (<N> lines): next is phase NN <Name>, <the main step in a few words>. New window: …` When run in a subagent, that line is the whole second reply of the relay. Done when all three checks pass and the one line is sent.

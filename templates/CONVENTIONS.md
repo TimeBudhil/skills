@@ -79,7 +79,7 @@ Every skill that writes docs ends with this step, after its own docs are written
 2. **On no:** stop. Don't read, write or touch `docs/JUMPPOINT.md`; it stays unchanged. Say `/update-jumppoint` refreshes it anytime.
 3. **On yes:** start one subagent (the Agent tool) with this one-line brief, and do nothing else with JUMPPOINT yourself:
 
-   > Run the update-jumppoint skill on this project's docs/ as the offer protocol's relay: reply first with only your proposed next steps, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count and the next step it names, or the error.
+   > Run the update-jumppoint skill on this project's docs/ as the offer protocol's relay: reply first with only your proposed next steps, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count, the next step it names and the new-window command, or the error.
 
 4. **Relay, in two steps** (D48, D67). The subagent first replies with only its proposals: a `Proposed next steps:` line, then 3–4 numbered steps, each with its exact command, the recommended one first. Ask the user one question, with those steps as the options and free text allowed. Send the answer back to the same subagent (SendMessage). It writes JUMPPOINT with the user's pick or own text as the main step and the rest of its proposals as alternatives (at most three), then replies with its one line. Show the user that line as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
 
@@ -103,7 +103,7 @@ The pack's default git and CI flow (D39). implement-phase follows it; its steps 
 6. **Attribution, then the merge mode.** `handover` reads the project's merge mode and acts on it; in the two push modes, the attribution check script (`skills/implement-phase/scripts/check_attribution.py`) runs on the phase branch first, before the push: flagged unpushed commits are cleaned and pushed ones only listed, which doesn't stop the push; a failed check stops it with nothing pushed. In `by hand` it prints the check's command for the user to run before pushing (D24, D45, D46, D49). No git hook (D45).
 7. **The user merges and opens a new window.** The phase branch reaches main by the merge mode (the user merges by hand, or the PR is merged); then the user opens a new window for the next step (D40).
 
-**New-window warning:** a new window sees the next step only after the phase PR, with its JUMPPOINT, is merged into main. Open it once the merge is done, not before.
+**New-window warning:** a new window sees the next step only after the phase PR, with its JUMPPOINT, is merged into main. Open it once the merge is done, not before. To look before the merge, give gather-jumppoint the phase branch: `/budhilthijm-skills:gather-jumppoint phase/NN-slug` reads that branch's JUMPPOINT and leaves the checkout alone (D61).
 
 **Merge mode.** How a finished phase reaches main is one D-id per project, asked by grill-requirements and changed with amend (D24). Its line reads `Merge mode: ` then exactly one of `by hand` (stop; the user pushes and merges), `push + PR` (push the phase branch and open a PR) or `push + watch CI + merge` (push, open a PR, watch CI and merge only on green; red or pending CI stops with the failure shown and no fix attempted, D41). The last match wins (D49). With no merge-mode decision, act as `by hand`.
 

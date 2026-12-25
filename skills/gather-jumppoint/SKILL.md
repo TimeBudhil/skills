@@ -1,6 +1,6 @@
 ---
 name: gather-jumppoint
-description: Start a fresh session from docs/JUMPPOINT.md - read it, then only the phase doc and IDs it links, and give a short brief (phase, frontier tasks, blocked tasks, open questions, the suggested next steps with their commands). Read-only. Use when the user runs /gather-jumppoint, opens a new window and asks where things stand, what's next, or to resume or pick up the project.
+description: Start a fresh session from docs/JUMPPOINT.md - read it, then only the phase doc and IDs it links, and give a short brief (phase, frontier tasks, blocked tasks, open questions, the suggested next steps with their commands). Takes an optional branch and reads from it without checking it out. Read-only. Use when the user runs /gather-jumppoint, opens a new window and asks where things stand, what's next, or to resume or pick up the project.
 ---
 
 # Gather Jumppoint
@@ -8,6 +8,26 @@ description: Start a fresh session from docs/JUMPPOINT.md - read it, then only t
 Tell the user where the project stands and what to run next, having read as little as possible. This skill is read-only: it never writes, edits, moves or deletes a file, and never runs a command that does.
 
 ## Process
+
+### 0. A named branch
+
+Only when the user gave a branch (`/gather-jumppoint <branch>`); otherwise read the working copy and skip this step. From the project root:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/gather-jumppoint/scripts/branch_ref.py" <branch>
+```
+
+It prints the `<ref>` to read, marked `(last fetched copy)` when the branch is only on a remote. Exit 3 (unknown branch, or no JUMPPOINT on it): show the user its line, which names the branch, and stop. Don't fall back to the working copy. If the script can't run, say why and stop; don't look the branch up another way.
+
+With a `<ref>`, every doc in steps 1 and 2 is read from it through git, never from the working copy, and the same limits apply:
+
+- a whole file: `git show <ref>:./docs/JUMPPOINT.md` (then the linked `phase.md`; if git says it doesn't exist there, there's no phase doc);
+- task status: `git grep -E '^\*\*(Status|Blocked by|Covers):\*\*' <ref> -- 'docs/phases/<NN-slug>/tasks/*.md'`;
+- R rows and O-ids: `git grep -h -E '^\| (R4\.1|…) \|' <ref> -- docs/REQUIREMENTS.md`.
+
+Never check out, switch to or fetch a branch: the user's checkout and refs stay as they are.
+
+Done when you have the `<ref>`, or you've stopped on exit 3.
 
 ### 1. Read JUMPPOINT
 
@@ -42,7 +62,7 @@ Done when every task of the phase is in exactly one of these groups.
 
 ### 4. Brief the user
 
-Reply in chat, short, in this order:
+Reply in chat, short, in this order. When you read from a branch, start with one line above the list: `From branch <branch> (last fetched copy, if so): the commands below need that branch merged or checked out first.`
 
 - **Phase:** `Phase NN: <Name>` with its tag and the R-ids it closes.
 - **Frontier:** each task as `NN <title>` with the R-ids it covers and the requirement's few words from its row.
