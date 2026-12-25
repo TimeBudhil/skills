@@ -1,0 +1,15 @@
+# 09: Phase acceptance
+
+**What to build:** The phase's end-to-end check on one fixture project: tweak makes a small behaviour change through a Sonnet agent and updates its row, then a new window resumes from an unmerged branch and shows every suggested next step. The user reviews the drafts of the two new skills. Problems found here are fixed in this task.
+
+**Blocked by:** 02, 04, 07, 08
+
+**Covers:** N2.3 (tweak and get-takeaways), N4.1
+
+**Status:** `⬜` ready
+
+- [ ] On one fixture, a headless tweak changes a small behaviour through an agent started on Sonnet, and its row and HISTORY entry are right.
+- [ ] N4.1's criterion holds: a new headless window, given the unmerged branch, names the next phase, its open tasks and their R-ids, having read only JUMPPOINT and the files it links.
+- [ ] That brief lists every suggested next step with its command.
+- [ ] The user has reviewed the tweak and get-takeaways drafts, and their changes are in (N2.3).
+- [ ] All the pack's unit and static tests pass.

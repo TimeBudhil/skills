@@ -159,3 +159,53 @@ From a grill-requirements session. The example repo `japanese-dictionary-service
 - **Decisions:** D2, D11, D19, D20, D22–D51
 - **Notable choices:** implement-phase auto mode merges with gh pr merge --merge (a merge commit, not squash or rebase); Attribution check before push: exit 2 (flagged commits already on the remote) lists them and the push continues; exit 1 stops with nothing pushed; to-plan: answering 'one' on a re-run puts every In-Scope R-id not already in a frozen phase into one new phase; The default dev flow lives in CONVENTIONS § Dev flow as steps 1-7 citing D-ids, with no F-id; a docs/flows/dev-*.md overrides it; merge-docs renumbers IDs inside the moved set's HISTORY under a CONVENTIONS exception citing D25; merged HISTORY is ordered by date with the ID map last; same-named moved flow files are kept as <name>-2.md; R18.2 amended in review: only prototype's UI branch offers VISUAL-IDENTITY; wireframe drops the JUMPPOINT offer to keep R17.2's one-HISTORY-entry rule; Not done (judgement): splitting phase_git.py, and sharing helpers between phase_git.py and merge_docs.py (the pack allows one documented cross-skill import)
 - **Branch:** phase/06-skill-refinements-and-new-skills
+
+## 2026-12-08: Ideas queued (S12–S14)
+
+- **S12–S14** added as queued ideas, deliberately not investigated: next-window command after update-jumppoint, a summarize skill with investigative agents, a model split (Sonnet/Opus) decided on the first grill-requirements run.
+
+## 2026-12-24: grill-requirements: tweak, get-takeaways, agent models and refinements (R2.10, R5.4, R9.5, R9.6, R10.2, R10.3, R11.4, R11.5, R15, R23–R25, S8, S12–S14, X11–X13, D22, D52–D62, O8)
+
+- **D52:** The stretch skill is removed. amend already moves and adjusts requirements, so a second skill is redundant. Rejected: moving the Stretch listing into amend; making stretch move items both ways.
+- **D53:** get-takeaways lists in chat only, as plain lists. After a prototype the hard part is catching the decisions and possible requirements; a plain list is cheapest and commits nothing. Rejected: sorting and saving items; a notes file; handing the list to grill-requirements; a next command or matching ID per item.
+- **D54:** amend adds queued ideas. It is where documentation gets adjusted, and it saves a skill. Rejected: a separate queue skill; adding them by hand.
+- **D55:** tweak stops at a new capability. The line is easy to check and covers most minor tweaks. Rejected: stopping at any requirement change; never stopping, only warning.
+- **D56:** tweak uses the current branch, runs the tests and doesn't commit. Lightest option, and nothing is committed without the user. Rejected: committing itself; its own small branch.
+- **D57:** tweak records only what changed. Keeps docs lean; git records pure fixes. Rejected: a HISTORY line for every tweak; a JUMPPOINT offer each time.
+- **D58:** Fixed model defaults with a per-project override. The cheap model writes and the strong one judges, with no extra grill question. Rejected: no override; asking on the first grill (S14); leaving agents the user didn't name, or the reviewers, on the session's model.
+- **D59:** Behaviours replaces User Stories. The user doesn't need the stories, but to-tasks needs the edge cases. Rejected: deleting the section; working out edge cases in to-tasks.
+- **D60:** One main step plus 2–3 alternatives, all suggested next steps. The user should be able to go in another direction. Rejected: alternatives only when asked; one step as before.
+- **D61:** gather-jumppoint takes a branch, and update-jumppoint prints the command. The user needs to resume when JUMPPOINT is on a branch that isn't pushed or pulled. Rejected: leaving S12 queued.
+- **D62:** Merge mode: by hand. It is how the project already works; the user accepted the recommendation. Rejected: push + PR; push + watch CI + merge.
+- **O8:** opened: status tag and PLAN coverage of rows changed by tweak.
+- **X11:** project summary skill excluded; gather-jumppoint does a similar thing. **X12:** gallery across prototypes excluded; prototype works well today. **X13:** prototype on Sonnet by default excluded; the user will ask for it.
+- **R2.10 old text:** | R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged (D40) | Both carry the warning | `✅` |
+- **R15.1 old text:** | R15.1 | Lists every live S item with its one line and its "why stretch", reading only REQUIREMENTS' Stretch section; read-only (D22) | Output names every non-retired S-id; transcript shows a section read only; no file changed | `✅` |
+- **R15.2 old text:** | R15.2 | The user picks items to promote; each is handed to amend (Stretch → In-Scope) | Each picked S-id ends retired with a new R-id, written by amend, not by stretch | `✅` |
+- **S8 old text:** - **S8: Idea queue**: a skill that parks ideas as queued Stretch items without investigating them (what this request is doing by hand). _Why stretch:_ queued idea.
+- **S12 old text:** - **S12: Next-window command from update-jumppoint**: after it runs, update-jumppoint prints the exact command to paste into a new Claude window. _Why stretch:_ queued idea.
+- **S13 old text:** - **S13: Summarize skill**: summarizes a whole project using investigative agents; needs grilling. _Why stretch:_ queued idea.
+- **S14 old text:** - **S14: Model split on first grill**: the first grill-requirements run decides which agents run on Sonnet, which on Opus (or other models). _Why stretch:_ queued idea.
+- **D22 old text:** - **D22:** Stretch items are shown by a new read-only `stretch` skill that hands picked items to amend.
+- **R15 old text:** ### R15: stretch (Stretch viewer) `✅`
+
+## 2026-12-24: tweak writes through a Sonnet agent (R23.5, R25.1, D63)
+
+- **D63:** tweak starts one Sonnet agent to write the change. The user asked for it, in line with D58 (writers on Sonnet). Rejected: none named.
+- **R25.1:** tweak's writer added to the list of Sonnet writers.
+- **R25.1 old text:** CONVENTIONS holds one table of the pack's agents and their default model: writers (update-jumppoint, implementers, review fixes, merge conflicts, to-flows) on Sonnet, review-phase's two reviewers on Opus (D58)
+
+## 2026-12-24: Decisions for phase 07 (D64–D69, O8)
+
+- **D64:** tweak sets the tag itself and PLAN doesn't change (answers O8). tweak has no task for update-status to roll up from, and the capability is already in a phase. Rejected: none named; the user accepted the suggestion.
+- **D65:** Same three seams as phase 06. Existing test files can be extended and headless tokens stay low. Rejected: no headless runs; headless runs for every changed skill.
+- **D66:** The override names two roles. Easy to write and check, and it works like the merge-mode line. Rejected: one model per named agent.
+- **D67:** The user picks the main step from the proposed list, and the others become the alternatives. Still one question, and no alternative is saved unseen. Refines D48's relay. Rejected: asking only about the main step.
+- **D68:** Continue on a dirty tree, ask on overlap. Several tweaks in a row work without commits between them. Rejected: always asking; refusing until clean.
+- **D69:** Ask the user when tests still fail. The user wants to decide each time. Rejected: always keeping the code and skipping the docs; undoing the change; keeping both with a partial tag.
+- **O8 closed:** answered by D64. Old text: - **O8:** How does a row tweak adds or changes get its status tag, and which PLAN phase counts it, given that tags move only through update-status, from tasks? Blocks R23's phase doc; the user decides.
+
+## 2026-12-24: Amended D65 (D65)
+
+- **D65:** now: Phase 07 tests at phase 06's three seams (D47); headless runs only for tweak, get-takeaways, resuming from a branch, and one implement-phase run for the agent models. R25.2 is only met by seeing implementers start on Sonnet and reviewers on Opus; the user approved one extra run with the task breakdown. Rejected: leaving task 03 built but not verified, which would block task 06.
+- **D65 old text:** Phase 07 tests at phase 06's three seams (D47); headless runs only for tweak, get-takeaways and resuming from a branch.

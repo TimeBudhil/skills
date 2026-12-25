@@ -1,6 +1,6 @@
 # skills: Requirements
 
-_Last updated: 2026-12-08_
+_Last updated: 2026-12-24_
 
 ## Summary
 
@@ -28,7 +28,7 @@ _Last updated: 2026-12-08_
 | R1.4 | The global `~/.claude/skills/grill-requirements` is removed once the plugin version works | Only the plugin's grill-requirements triggers | `🔵` |
 | R1.5 | README recommends grill-me as an external, optional companion | README has a "Recommended with" line for grill-me | `✅` |
 
-### R2: Standard doc set `🔵`
+### R2: Standard doc set `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -41,7 +41,7 @@ _Last updated: 2026-12-08_
 | R2.7 | Phase folders are committed; when a phase is done, a summary goes to HISTORY and the folder is deleted | After archive, the folder is gone and HISTORY has its summary naming the R-ids closed | `✅` |
 | R2.8 | CONVENTIONS adds the F prefix (flow `F1`, step `F1.1`, unique across all flow files) and `docs/flows/` to the layout (D36, D37) | CONVENTIONS' ID table has an F row; a fresh project after a grill run has `docs/flows/INDEX.md` | `✅` |
 | R2.9 | CONVENTIONS § Dev flow holds the pack's default dev flow as F-style steps: phase branch from main, task branches in worktrees, land, review, archive and JUMPPOINT on the phase branch, merge mode, then the user merges and opens a new window; a project's `docs/flows/dev-*.md` overrides it (D39, D40, D43) | Every git step implement-phase takes is a step in § Dev flow; with an override file present, skills follow the override | `✅` |
-| R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged (D40) | Both carry the warning | `✅` |
+| R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged, unless gather-jumppoint is given the phase branch (R10.3, D40, D61) | Both carry the warning and name the branch form of the command | `🟡` branch form not mentioned yet |
 
 ### R3: grill-requirements (main starting point) `🔵`
 
@@ -62,13 +62,14 @@ _Last updated: 2026-12-08_
 | R4.3 | Re-run keeps numbers and contents of started or done phases | A re-run after a requirements change only adds or edits unstarted phases | `✅` |
 | R4.4 | Asks "one phase or several?" before grouping any R-ids (D31) | The question comes before PLAN is written; on "one", PLAN has a single phase holding every In-Scope R-id | `✅` |
 
-### R5: to-phase-doc `✅`
+### R5: to-phase-doc `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R5.1 | Writes `phases/NN-slug/phase.md` for one phase, synthesized from PLAN, its R rows, Decisions and GLOSSARY (adapted from Pocock's to-spec) | phase.md names its R-ids and D-ids and uses GLOSSARY terms | `✅` |
 | R5.2 | Reads only the phase's R rows and the D-ids they touch, not all of REQUIREMENTS | Transcript shows grep/section reads only | `✅` |
 | R5.3 | When a needed decision is missing, asks the user inline and records the answer as a new D-id (+ why in HISTORY) | No phase.md names a decision that isn't a D-id | `✅` |
+| R5.4 | phase.md has a short Behaviours section in place of User Stories: one line per edge case the R rows don't already state, each with its R-id (D59) | A new phase.md has no user stories; each Behaviours line names an R-id; `grep -ri "user stor" skills templates README.md` finds nothing | `⬜` |
 
 ### R6: to-tasks `✅`
 
@@ -100,7 +101,7 @@ _Last updated: 2026-12-08_
 | R8.3 | Sets phase status in PLAN; done when all its tasks are ✅ | Phase flips only when every task is ✅ | `✅` |
 | R8.4 | Never edits JUMPPOINT | JUMPPOINT unchanged by update-status | `✅` |
 
-### R9: update-jumppoint `🔵`
+### R9: update-jumppoint `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -108,20 +109,26 @@ _Last updated: 2026-12-08_
 | R9.2 | Each writing skill except implement-phase (R7.6) offers it as its last step; on yes it runs in a subagent | The user is asked; the main context doesn't load the update | `🔵` |
 | R9.3 | Can be run by hand | `/update-jumppoint` works on its own | `✅` |
 | R9.4 | Proposes the next step from the project's state (e.g. no phase doc → to-phase-doc; phase done and next one not grilled → grill) and asks the user to confirm or change it; no fixed default (D23) | Each run asks with a stated proposal; the written Next matches the answer | `✅` |
+| R9.5 | JUMPPOINT's Next lists suggested next steps: one main step the user wrote, plus 2–3 alternatives in other directions, each with its exact command (D60) | After a run, Next holds one main step and 2–3 alternatives, each with a command; the file is still ≤ 100 lines (N1.1) | `⬜` |
+| R9.6 | After it writes JUMPPOINT, prints the exact gather-jumppoint command to paste into a new window, naming the branch when that JUMPPOINT isn't on the default branch yet (D61) | On an unmerged phase branch the printed command names the branch; on the default branch it names none | `⬜` |
 
-### R10: gather-jumppoint `✅`
+### R10: gather-jumppoint `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R10.1 | Reads JUMPPOINT, then only the files and IDs it links for the task; read-only | Passes the fresh-window test (N4.1) | `✅` |
+| R10.2 | Its brief shows every suggested next step in JUMPPOINT, main and alternatives, so the user picks (D60) | The brief lists each one with its command | `⬜` |
+| R10.3 | Takes an optional branch and reads JUMPPOINT and the docs it links from that branch, pushed or not, without checking it out (D61) | With JUMPPOINT only on an unpushed local branch, the command briefs from that branch and the current branch is unchanged | `⬜` |
 
-### R11: amend `✅`
+### R11: amend `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R11.1 | Edits a requirement or decision in place, IDs kept | Changed row keeps its ID | `✅` |
 | R11.2 | Appends the old text and the why to HISTORY | HISTORY has one entry per amend | `✅` |
 | R11.3 | Lists affected phases and tasks; updates unstarted ones, flags started ones stale for the user | Each affected item is updated or flagged; none silently left | `✅` |
+| R11.4 | Adds a queued idea to Stretch on request, with no interview: the next free S-id, one line marked as a queued idea, and one HISTORY entry (D54) | One request adds exactly one S line and one HISTORY entry; no question about scope is asked | `⬜` |
+| R11.5 | Adds one new child row under an existing capability, with its acceptance criterion and a HISTORY entry; tweak uses it (D55) | The row takes the capability's next free child ID; no other row's text changes | `⬜` |
 
 ### R12: restructure `✅`
 
@@ -142,12 +149,12 @@ _Last updated: 2026-12-08_
 |----|-------------|----------------------|--------|
 | R14.1 | Reviews a phase's branch against its phase.md, tasks and R rows, plus code standards; recreated from Pocock's code-review | Report lists each finding with file and the R/task it breaks | `✅` |
 
-### R15: stretch (Stretch viewer) `✅`
+### R15: _Retired 2026-12-24: the stretch skill is removed (D52)._ `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R15.1 | Lists every live S item with its one line and its "why stretch", reading only REQUIREMENTS' Stretch section; read-only (D22) | Output names every non-retired S-id; transcript shows a section read only; no file changed | `✅` |
-| R15.2 | The user picks items to promote; each is handed to amend (Stretch → In-Scope) | Each picked S-id ends retired with a new R-id, written by amend, not by stretch | `✅` |
+| R15.1 | _Retired 2026-12-24: the stretch skill is removed (D52)._ | | `✅` |
+| R15.2 | _Retired 2026-12-24: the stretch skill is removed (D52)._ | | `✅` |
 
 ### R16: prototype `✅`
 
@@ -210,6 +217,31 @@ _Last updated: 2026-12-08_
 | R22.2 | The script runs on demand, and implement-phase calls it on the phase branch before pushing in the push + PR and push + watch CI + merge modes; no git hook (D45) | A push-mode run on a fixture with a flagged commit calls the script before `git push` | `✅` |
 | R22.3 | On a hit, it strips the attribution from unpushed commits (drops the trailer and line, resets author and committer to the user's git identity); pushed commits are only listed (D46) | After a run, the branch's unpushed commits have no flagged commit | `✅` |
 
+### R23: tweak `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R23.1 | Makes one minor code change from the user's request, with no grill, plan, phase doc or tasks | `/tweak <change>` on a fixture changes the code and creates no phase or task file | `⬜` |
+| R23.2 | Handles code fixes, a reworded requirement, or one small behaviour under an existing capability; anything needing a new capability stops and names the full flow (D55) | A request needing a new capability changes no file and points to grill-requirements | `⬜` |
+| R23.3 | Works on the current branch, adds or updates a test when behaviour changes, runs the project's existing tests, shows the diff and never commits (D56) | After a run, HEAD is unchanged, the test result is reported and the diff is shown | `⬜` |
+| R23.4 | Updates docs only when a requirement is reworded or added, through amend; otherwise leaves docs/ untouched (D57) | A pure bug fix leaves no docs/ diff; a behaviour change leaves its row and one HISTORY entry | `⬜` |
+| R23.5 | Starts one Sonnet agent to write the change; the main window agrees the change with the user and shows the result (D63) | On a fixture run, the edits come from one agent started on Sonnet | `⬜` |
+
+### R24: get-takeaways `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R24.1 | Lists the current conversation's potential features, decisions and action items as three plain lists in chat, one line per item (D53) | After a prototype conversation, the reply has the three lists; an empty one says none | `⬜` |
+| R24.2 | Reads no docs and writes no files, so it works in a project without the pack's docs (D53) | The transcript shows no file read or written; it runs in an empty folder | `⬜` |
+
+### R25: Agent models `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R25.1 | CONVENTIONS holds one table of the pack's agents and their default model: writers (update-jumppoint, implementers, tweak's writer, review fixes, merge conflicts, to-flows) on Sonnet, review-phase's two reviewers on Opus (D58) | Every agent a pack skill starts has a row | `⬜` |
+| R25.2 | Every skill that starts an agent passes the model the table gives | On a fixture run, implementers start on Sonnet and reviewers on Opus | `⬜` |
+| R25.3 | A project overrides the defaults with one decision line in REQUIREMENTS (D58) | With an override line, agents start on the models it names; with none, on the table's | `⬜` |
+
 ## Stretch
 
 - **S1: notes/ research docs**: written once, linked from tasks. _Why stretch:_ deferred by the user.
@@ -222,10 +254,13 @@ _Last updated: 2026-12-08_
 _Queued ideas: not investigated yet, to be grilled later._
 
 - **S7: Expanded amend**: broader change handling beyond single requirement/decision edits. _Why stretch:_ queued idea.
-- **S8: Idea queue**: a skill that parks ideas as queued Stretch items without investigating them (what this request is doing by hand). _Why stretch:_ queued idea.
+- **S8:** _Retired 2026-12-24: replaced by R11.4 (amend adds queued ideas)._
 - **S9: End-to-end tests with screenshots** for front-end apps. _Why stretch:_ queued idea.
 - **S10:** _Retired 2026-12-07: replaced by R16 (prototype)._
 - **S11: Opinionated UI-dev skills**. _Why stretch:_ queued idea.
+- **S12:** _Retired 2026-12-24: replaced by R9.6 (update-jumppoint prints the gather-jumppoint command)._
+- **S13:** _Retired 2026-12-24: replaced by X11 (project summary skill)._
+- **S14:** _Retired 2026-12-24: replaced by R25 (agent models)._
 
 ## Out-of-Scope
 
@@ -239,6 +274,9 @@ _Queued ideas: not investigated yet, to be grilled later._
 - **X8: Personal ui-mvp-prototype, ui-mvp-app, frontend-design skills**: not ported; the pack writes new skills for current needs (D27).
 - **X9: Separate spike / POC skill**: prototype's logic branch covers it (D28).
 - **X10:** _Retired 2026-12-07: replaced by R21 (flows in docs/flows/, written by to-flows)._
+- **X11: Project summary skill**: gather-jumppoint already shows where the project stands.
+- **X12: Gallery across prototypes**: cycling through one prototype's variants is enough.
+- **X13: prototype on Sonnet by default**: prototype stays as is; the user asks for a Sonnet agent when they want one.
 
 ## Non-functional
 
@@ -315,7 +353,7 @@ _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security 
 - **D12:** GLOSSARY.md replaces the example repo's CONTEXT.md.
 - **D13:** grill-me stays external and is recommended in the README.
 - **D21:** A retired R or N row keeps its last tag, frozen; status roll-up skips it.
-- **D22:** Stretch items are shown by a new read-only `stretch` skill that hands picked items to amend.
+- **D22:** _Retired 2026-12-24: replaced by D52._
 - **D23:** update-jumppoint proposes the next step from the project's state and asks the user; no fixed default.
 - **D24:** How a finished phase reaches main is a per-project D-id (by hand, push + PR, push + watch CI + merge); default by hand, asked by grill-requirements, changed with amend.
 - **D25:** merge-docs keeps one set's IDs, renumbers the other's to the next free IDs, and writes the map to HISTORY.
@@ -345,6 +383,24 @@ _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security 
 - **D49:** The merge-mode decision line reads `Merge mode: ` then exactly `by hand`, `push + PR` or `push + watch CI + merge`; the last match wins.
 - **D50:** merge-docs asks which set keeps its IDs, suggesting the larger; the other set's phase numbers move in the same map.
 - **D51:** merge-docs renumbers in-flight phases too (branches included), after asking about live phases and JUMPPOINT state; the user has the final say.
+- **D52:** The stretch skill is removed; amend moves items between buckets, and the user reads Stretch in REQUIREMENTS.
+- **D53:** `get-takeaways` lists a conversation's potential features, decisions and action items in chat only, as plain lists.
+- **D54:** amend adds queued ideas to Stretch; there is no separate queue skill.
+- **D55:** `tweak` handles changes up to one small behaviour under an existing capability; a new capability goes through the full flow.
+- **D56:** tweak works on the current branch, runs the tests and leaves the commit to the user.
+- **D57:** tweak touches docs only when a requirement changes, through amend.
+- **D58:** Agent models are a fixed default in CONVENTIONS (writers Sonnet, reviewers Opus), overridable per project by one decision line.
+- **D59:** Phase docs replace User Stories with a short Behaviours list of edge cases.
+- **D60:** JUMPPOINT holds suggested next steps: one main step plus 2–3 alternatives.
+- **D61:** gather-jumppoint can read from a named branch, and update-jumppoint prints the command for it.
+- **D62:** Merge mode: by hand
+- **D63:** tweak hands the writing to one Sonnet agent.
+- **D64:** tweak sets the tag of a row it changed: `✅` if the acceptance check ran and passed, else `🔵`; the row counts under the phase that already holds its capability.
+- **D65:** Phase 07 tests at phase 06's three seams (D47); headless runs only for tweak, get-takeaways, resuming from a branch, and one implement-phase run for the agent models.
+- **D66:** The agent-models override line reads `Agent models: writers <model>, reviewers <model>`; the last match wins.
+- **D67:** update-jumppoint proposes 3–4 next steps in one question; the user's pick or own text is the main step, the rest are the alternatives.
+- **D68:** tweak runs on a dirty working tree, shows only its own changes, and asks first only when it must edit a file that already has uncommitted changes.
+- **D69:** When tests still fail after tweak's agent tried to fix them, tweak asks the user what to do.
 
 ## Open Questions
 
