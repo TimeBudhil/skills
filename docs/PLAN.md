@@ -16,7 +16,7 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 | 04 | Build | R7, R13, R14 | N3.2, N6.1 | 02, 03 | `🔵` |
 | 05 | Change and migration | R11, R12 | N1.2, N4.1, N5.1, N2.1 | 04 | `✅` |
 | 06 | Skill refinements and new skills | R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.4, R15, R16, R17, R18, R19, R20, R21, R22 | N1.6, N6.3, N6.4, N6.5 | 01, 02, 04 | `✅` |
-| 07 | Tweak, takeaways and agent models | R5.4, R9.5, R9.6, R10.2, R10.3, R11.4, R11.5, R23, R24, R25 | N1.1, N2.3, N4.1 | 06 | `⬜` |
+| 07 | Tweak, takeaways and agent models | R5.4, R9.5, R9.6, R10.2, R10.3, R11.4, R11.5, R23, R24, R25 | N1.1, N2.3, N4.1 | 06 | `🟡` |
 
 **Parallel:** 02 and 03 can run at the same time once 01 is done. 06 runs alone, after 01, 02 and 04. 07 runs alone, after 06.
 

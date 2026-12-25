@@ -6,7 +6,7 @@
 
 **Covers:** R11.4, R11.5
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t01`)
 
 - [ ] R11.4's criterion holds: a queue request on a fixture adds exactly one S line and one HISTORY entry, and amend's instructions ask nothing about scope for it.
 - [ ] R11.5's criterion holds: a new child takes its capability's next free ID, counting retired ones, and no other row's text changes.
