@@ -56,10 +56,9 @@ There is no way to greet someone from the command line.
 
 A `greet.py` script that prints a greeting, optionally shouted.
 
-## User Stories
+## Behaviours
 
-1. As a user, I want `python greet.py Ann` to print `Hello, Ann!` (R1.1).
-2. As a user, I want `--shout` to print it in capitals (R1.2).
+_None._
 
 ## Implementation Decisions
 
