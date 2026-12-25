@@ -77,7 +77,7 @@ Every skill that writes docs ends with this step, after its own docs are written
 
 1. **Ask.** Ask the user one question: "update JUMPPOINT now?" (with `AskUserQuestion` if it's available, recommended answer yes). Never skip the question and never treat silence or an earlier yes as a yes.
 2. **On no:** stop. Don't read, write or touch `docs/JUMPPOINT.md`; it stays unchanged. Say `/update-jumppoint` refreshes it anytime.
-3. **On yes:** start one subagent (the Agent tool) with this one-line brief, and do nothing else with JUMPPOINT yourself:
+3. **On yes:** start one subagent (the Agent tool), on the model § Agent models gives `update-jumppoint`, with this one-line brief, and do nothing else with JUMPPOINT yourself:
 
    > Run the update-jumppoint skill on this project's docs/ as the offer protocol's relay: reply first with only your proposed next step, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count and the next step it names, or the error.
 
@@ -86,6 +86,25 @@ Every skill that writes docs ends with this step, after its own docs are written
 **wireframe's exception** (R17.2): wireframe makes no offer, so a run leaves exactly one HISTORY entry in `docs/`. A skill it hands over to (grill-requirements, to-flows) still makes its own.
 
 **implement-phase's exception** (D30): at the end of a phase, implement-phase doesn't ask step 1's question. It always runs update-jumppoint with the relay above and commits JUMPPOINT on the phase branch through its script, never on the default branch, so one merge carries the code, the archive and the next step (§ Dev flow).
+
+## Agent models
+
+Every agent the pack starts, its role and its default model (D58). Skills point here and name no model themselves (D19).
+
+| Agent | Started by | Role | Default model |
+|---|---|---|---|
+| update-jumppoint | § Offer protocol; implement-phase, end of a phase | writer | `sonnet` |
+| implementer | implement-phase, one per claimed task | writer | `sonnet` |
+| tweak's writer | tweak | writer | `sonnet` |
+| review fixes | implement-phase, after review-phase | writer | `sonnet` |
+| merger | implement-phase, merge conflicts | writer | `sonnet` |
+| to-flows | grill-requirements | writer | `sonnet` |
+| Spec reviewer | review-phase | reviewer | `opus` |
+| Standards reviewer | review-phase | reviewer | `opus` |
+
+**Passing the model:** before starting an agent, run `python3 "${CLAUDE_PLUGIN_ROOT}/skills/implement-phase/scripts/agent_models.py"` from the project root, and pass the model it prints for the agent's role (`writers:` or `reviewers:`) as the Agent tool's `model`. Show the user each `ignored` line it prints. One run serves every agent a skill starts.
+
+**Override:** a project changes both roles with one decision line in REQUIREMENTS, `Agent models: writers <model>, reviewers <model>` (D66). Only decision lines count, never prose that mentions it, and the last well-formed one wins; a malformed one is ignored (D49). With none, the table's defaults apply.
 
 ## Free-text answers
 

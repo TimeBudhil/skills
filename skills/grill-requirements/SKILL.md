@@ -139,7 +139,7 @@ Done when the user confirms the files; REQUIREMENTS' `##` headings are exactly i
 
 Flows are written after REQUIREMENTS, so every id a step cites exists. If `docs/flows/INDEX.md` doesn't exist (check with `test -f`, don't read it), write it from `${CLAUDE_PLUGIN_ROOT}/templates/FLOWS-INDEX.md`'s skeleton with `_None._` as the whole `## Flows` section (R21.2). With no flows named in step 8, that's all: a project with no flows still has `docs/flows/INDEX.md` saying `_None._`.
 
-With flows named, run to-flows the way `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Offer protocol runs update-jumppoint, without the question (the user already answered the flow questions): start one subagent (the Agent tool) for all the flows, with this brief, followed by one entry per flow in the brief format `${CLAUDE_PLUGIN_ROOT}/skills/to-flows/SKILL.md` § Two ways in gives (read that section for it):
+With flows named, run to-flows the way `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Offer protocol runs update-jumppoint, without the question (the user already answered the flow questions): start one subagent (the Agent tool) for all the flows, on the model § Agent models gives `to-flows`, with this brief, followed by one entry per flow in the brief format `${CLAUDE_PLUGIN_ROOT}/skills/to-flows/SKILL.md` § Two ways in gives (read that section for it):
 
 > Run the to-flows skill on this project's docs/ from this brief, asking nothing, and reply with exactly one line: `flows: F<n> <file>, ...` (then `; not written: <names>` if any), or the error.
 
