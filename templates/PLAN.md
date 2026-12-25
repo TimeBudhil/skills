@@ -8,7 +8,7 @@
 - **Budget:** at most 150 lines (N1.5, D17).
 - **Headings:** the `##` headings and the `- **Label:**` fields in the skeleton below are fixed. Write them all, in this order, with this exact text. There is one `## NN: <Name>` section per phase that isn't done, in phase order.
 - **No task text** (D5). Tasks live only in task files; PLAN links to the folder.
-- **Phases table:** every In-Scope R-id appears in exactly one phase row (R4.1); a built (`🔵` or `✅`) row added under a capability a phase already lists, or whose children it lists, counts there and needs no edit (D64). Blocked by lists phase numbers or `none` (R4.2). Status is the phase's roll-up of its tasks (`⬜` until it has any).
+- **Phases table:** every In-Scope R-id with work to do appears in exactly one phase row (R4.1); a built (`🔵` or `✅`) row added under a capability a phase already lists, or whose children it lists, counts there and needs no edit (D64), and a capability whose live rows are all built needs no phase. Blocked by lists phase numbers or `none` (R4.2). Status is the phase's roll-up of its tasks (`⬜` until it has any).
 - **Started and done phases are frozen:** their numbers and R-ids never change on a re-run (R4.3).
 - **A done phase is one line** (D17): when it's archived its `## NN:` section is deleted and its table row is all that's left, with status `✅`.
 - **Not planned** says which Stretch items are waiting and what would give them a phase.

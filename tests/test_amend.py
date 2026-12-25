@@ -225,6 +225,73 @@ class AddChild(unittest.TestCase):
         self.assertEqual(self.fx.read("HISTORY.md"), HISTORY)
 
 
+class AddCapability(unittest.TestCase):
+    """R11.6: a new capability with its first child row."""
+
+    def setUp(self):
+        self.fx = Fixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def add(self, *extra, bucket="R", name="Gamma", text="Users import data",
+            criterion="A file loads", why="Asked for"):
+        args = ["--add-capability", bucket]
+        for flag, value in (("--name", name), ("--text", text), ("--new-criterion", criterion), ("--why", why)):
+            if value is not None:
+                args += [flag, value]
+        return self.fx.run(*args, *extra)
+
+    def assert_refused(self, r, before=REQUIREMENTS):
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertEqual(self.fx.read("REQUIREMENTS.md"), before)
+        self.assertEqual(self.fx.read("HISTORY.md"), HISTORY)
+
+    def block(self, cap, name):
+        return (f"### {cap}: {name} `⬜`\n\n"
+                "| ID | Requirement | Acceptance criterion | Status |\n"
+                "|----|-------------|----------------------|--------|\n"
+                f"| {cap}.1 | Users import data | A file loads | `⬜` |\n\n")
+
+    def test_adds_the_next_free_capability_at_the_end_of_in_scope(self):
+        r = self.add()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        req = self.fx.read("REQUIREMENTS.md")
+        self.assertIn(self.block("R3", "Gamma") + "## Non-functional", req)
+        self.assertEqual(req.replace(self.block("R3", "Gamma"), "").replace("2026-02-02", "2026-01-01"),
+                         REQUIREMENTS)
+        self.assertIn("added R3 (R3.1)", r.stdout)
+        self.assertIn("history: ## 2026-02-02: Added R3 (R3, R3.1)", r.stdout)
+        added = self.fx.new_history()
+        self.assertEqual(added.count("\n## "), 1, added)
+        self.assertIn("- **R3:** new capability: Gamma. Asked for.\n", added)
+        self.assertIn("- **R3.1:** new: Users import data | criterion: A file loads. Asked for.\n", added)
+
+    def test_a_non_functional_area(self):
+        r = self.add(bucket="N")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(self.block("N2", "Gamma") + "## Stretch", self.fx.read("REQUIREMENTS.md"))
+
+    def test_retired_ids_are_counted(self):
+        self.fx.write("HISTORY.md", HISTORY + "\n- **R7.1 old text:** gone\n")
+        self.assertIn("added R8 (R8.1)", self.add().stdout)
+
+    def test_refusals_write_nothing(self):
+        for kwargs in ({"bucket": "S"}, {"bucket": "R9"}, {"name": None}, {"text": "  "},
+                       {"criterion": None}, {"why": None}, {"text": "a | b"}, {"name": "a\nb"}):
+            with self.subTest(**kwargs):
+                self.assert_refused(self.add(**kwargs))
+
+    def test_runs_on_its_own(self):
+        self.assert_refused(self.add("--queue"))
+
+    def test_dry_run_writes_nothing(self):
+        r = self.add("--dry-run", why=None)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("R3 new: Gamma", r.stdout)
+        self.assertIn("R3.1 new: Users import data | criterion: A file loads", r.stdout)
+        self.assertEqual(self.fx.read("REQUIREMENTS.md"), REQUIREMENTS)
+        self.assertEqual(self.fx.read("HISTORY.md"), HISTORY)
+
+
 class AmendRequirementRow(unittest.TestCase):
     def setUp(self):
         self.fx = Fixture()
@@ -771,11 +838,23 @@ class PropagateCoverage(unittest.TestCase):
                 self.add_row("R1.11", tag)
                 self.assertEqual(self.coverage(), ["coverage: R1.11 in no phase"])
 
-    def test_a_built_capability_no_phase_lists_is_still_reported(self):
+    def test_a_fully_built_capability_needs_no_phase(self):
+        """PLAN orders work still to do."""
         self.fx.write("PLAN.md", PLAN.replace("| 02 | Beta | R2 |", "| 02 | Beta | none |"))
-        self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace(
-            "| A CSV downloads | `⬜` |", "| A CSV downloads | `✅` |"))
-        self.assertEqual(self.coverage(), ["coverage: R2 in no phase"])
+        for tag in ("🔵", "✅"):
+            with self.subTest(tag=tag):
+                self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace(
+                    "| A CSV downloads | `⬜` |", f"| A CSV downloads | `{tag}` |"))
+                self.assertEqual(self.coverage(), ["coverage: ok"])
+
+    def test_a_capability_with_unbuilt_work_and_no_phase_is_reported(self):
+        self.fx.write("PLAN.md", PLAN.replace("| 02 | Beta | R2 |", "| 02 | Beta | none |"))
+        for tag in ("⬜", "🟡"):
+            with self.subTest(tag=tag):
+                self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace(
+                    "| A CSV downloads | `⬜` |",
+                    f"| A CSV downloads | `✅` |\n| R2.2 | more | check | `{tag}` |"))
+                self.assertEqual(self.coverage(), ["coverage: R2 in no phase"])
 
     def test_a_retired_child_left_in_an_unstarted_phase_is_reported(self):
         self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace(

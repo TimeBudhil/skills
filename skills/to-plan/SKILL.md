@@ -5,7 +5,7 @@ description: Group a project's requirement IDs into ordered phases with dependen
 
 # To Plan
 
-Turn `docs/REQUIREMENTS.md` into `docs/PLAN.md`: an ordered list of phases, each closing a set of R-ids. You propose the phases, the user approves them, then you write the file. On a re-run, phases already started or done never change.
+Turn `docs/REQUIREMENTS.md` into `docs/PLAN.md`: an ordered list of phases, each closing a set of R-ids. You suggest the phases, the user approves them, then you write the file. On a re-run, phases already started or done never change.
 
 ## The doc you write
 
@@ -54,14 +54,14 @@ First, before grouping any R-ids, ask the user one question: "one phase or sever
 Cut the In-Scope R-ids into phases:
 
 - **Unit:** a phase closes whole capabilities (`R4`). Split a capability across phases only by its children (`R4.1, R4.2` here, `R4.3` later), never list a capability and its children both.
-- **Every In-Scope R-id in exactly one phase** (R4.1). Nothing from Stretch or Out-of-Scope. A built (`🔵` or `✅`) row in no phase, whose capability's other children a phase lists, is already counted there (D64): don't add a phase for it.
+- **Every In-Scope R-id with work to do in exactly one phase** (R4.1). Nothing from Stretch or Out-of-Scope. Two kinds need no phase of their own: a built (`🔵` or `✅`) row whose capability's other children a phase lists (D64), and a capability whose live rows are all built, since PLAN orders work still to do.
 - **Order:** foundations and shared formats first (templates, data models, the doc or API others build on); then whatever unblocks the most; last, the end-to-end or migration work that needs everything. Each phase sits after every phase it needs.
 - **Blocked by:** for each phase, the phase numbers it needs done first, or `none` (R4.2). Phases with the same blockers can run in parallel; say so in the **Parallel** line.
 - **N-ids checked here:** put each N-id in the phase where its check can first run for real (a budget where the doc that has it is first written, an end-to-end check in the last phase). Every N-id lands in at least one phase.
 - **Open questions:** an open O-id that blocks a phase goes into that phase's **Why here** ("waits on O2"). Don't plan around a guessed answer.
 - **Size:** a phase is one coherent deliverable with one observable **Done when**. If you can't write one check for it, split it; if two phases have the same check, merge them.
 
-Show the proposal as a table plus one line per phase: number, name, R-ids, N-ids, blocked by, why here, done when. On a re-run, mark frozen phases as "frozen" and show only what changes.
+Show it, as an AI-generated suggestion, as a table plus one line per phase: number, name, R-ids, N-ids, blocked by, why here, done when. On a re-run, mark frozen phases as "frozen" and show only what changes.
 
 Ask the user to approve, or to move, split, merge or reorder phases (use `AskUserQuestion` with "Approve (Recommended)" first if it's available). Apply their changes and show the result again until they approve. Write nothing before approval.
 
@@ -80,7 +80,7 @@ Write `docs/PLAN.md` from the template's skeleton:
 Then check the file you wrote:
 
 - `wc -l docs/PLAN.md` is at most 150 (N1.5). If not, shorten the **Closes** and **Why here** text.
-- Every In-Scope R-id from step 1 appears in exactly one Phases row, apart from the built rows D64 counts (§ rules above).
+- Every In-Scope R-id from step 1 appears in exactly one Phases row, apart from the built ones that need none (§ rules above).
 - Every `## ` heading and `- **Label:**` field is the template's, in its order.
 
 Done when all three checks pass and the user has seen the final table.
@@ -102,10 +102,10 @@ Then:
 - **Done and started phases are frozen.** Copy their table row and their `## NN:` section byte for byte: same number, name, R-ids, N-ids, blocked by, text. Never move an R-id into or out of one. The only change ever made to a frozen phase is collapsing a done one (below).
 - **Done phases are one line** (D17): a `✅` phase has no `## NN:` section, only its table row. If a done phase still has a section, delete the section and keep the row as is.
 - **Unstarted phases** may be re-cut, reordered among themselves or dropped, but keep their numbers where they keep their content. If one has a phase folder already, keep its number and tell the user its phase doc needs to-phase-doc re-run.
-- **New R-ids** (in REQUIREMENTS, in no phase) go into an unstarted phase or a new one. A new phase takes the next free number: one above the highest phase number ever used, in PLAN or in `docs/phases/`, or in HISTORY (`grep -oE 'Phase [0-9]{2}' docs/HISTORY.md`). Numbers are never reused.
+- **New R-ids** (in REQUIREMENTS, in no phase, and not among the built ones that need none) go into an unstarted phase or a new one. A new phase takes the next free number: one above the highest phase number ever used, in PLAN or in `docs/phases/`, or in HISTORY (`grep -oE 'Phase [0-9]{2}' docs/HISTORY.md`). Numbers are never reused.
 - **Retired R-ids** are removed from unstarted phases. If one sits in a frozen phase, leave it and tell the user.
 - A new R-id that only fits a frozen phase (it extends work in flight) still goes to a new or unstarted phase; say so in its **Why here**.
 
 - In step 3, edit the existing `docs/PLAN.md` in place instead of rewriting it: change only unstarted rows and sections, add new ones in number order, collapse done ones, and update `_Last updated_` and **Parallel**. Afterwards, check that every frozen phase's row and section are unchanged.
 
-The proposal in step 2 shows only the changes: new phases, re-cut unstarted ones, and where each new R-id went.
+The suggestion in step 2 shows only the changes: new phases, re-cut unstarted ones, and where each new R-id went.

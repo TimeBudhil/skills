@@ -46,6 +46,12 @@ REQUIREMENTS = """# Requirements
 | R1.1 | Adds | 1+1 is 2 | `⬜` |
 | R1.2 | Rounds | 1.5 is 2 | `{tag}` |
 
+### R2: Exports `{tag}`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R2.1 | Exports | a file | `{other}` |
+
 ## Stretch
 
 _None._
@@ -53,11 +59,11 @@ _None._
 
 
 class BuiltRowCoverage(unittest.TestCase):
-    def check(self, tag, closes="R1.1"):
+    def check(self, tag, closes="R1.1", other="✅"):
         with tempfile.TemporaryDirectory() as d:
             os.mkdir(os.path.join(d, "docs"))
             for name, text in (("PLAN.md", PLAN.format(closes=closes)),
-                               ("REQUIREMENTS.md", REQUIREMENTS.format(tag=tag))):
+                               ("REQUIREMENTS.md", REQUIREMENTS.format(tag=tag, other=other))):
                 with open(os.path.join(d, "docs", name), "w", encoding="utf-8") as f:
                     f.write(text)
             return subprocess.run([sys.executable, SCRIPT, d], capture_output=True, text=True)
@@ -79,6 +85,17 @@ class BuiltRowCoverage(unittest.TestCase):
         r = self.check("✅", closes="R9")
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("FAIL: R1 not in any phase", r.stdout)
+
+    def test_fully_built_capability_needs_no_phase(self):
+        for other in ("🔵", "✅"):
+            with self.subTest(other=other):
+                r = self.check("✅", other=other)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_unbuilt_capability_in_no_phase_fails(self):
+        r = self.check("✅", other="⬜")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("FAIL: R2 not in any phase", r.stdout)
 
 
 if __name__ == "__main__":

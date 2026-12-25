@@ -39,6 +39,11 @@ class ThreeLists(unittest.TestCase):
     def test_rejected_idea_is_not_open(self):
         self.assertRegex(self.text, r"(?i)rejected[^.\n]*isn't listed as open")
 
+    def test_an_idea_claude_raised_is_listed_with_the_mark(self):
+        self.assertRegex(self.text, r"(?i)hasn't taken up is listed too, marked `\(AI-generated suggestion\)`")
+        self.assertRegex(self.text, r"(?i)once the user adopts it, it's listed without the mark")
+        self.assertRegex(self.text, r"(?i)didn't answer isn't a decision")
+
     def test_only_what_was_said(self):
         self.assertRegex(self.text, r"(?i)only what was said in this conversation")
 

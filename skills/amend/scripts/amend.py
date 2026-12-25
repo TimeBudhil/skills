@@ -10,11 +10,15 @@ one HISTORY entry with the old text, the new text and the why.
   amend.py --docs docs --queue --name "..." --text "..." [--dry-run]
   amend.py --docs docs --add-child CAPABILITY --text "..." --new-criterion "..."
            --why "reason" [--dry-run]
+  amend.py --docs docs --add-capability R|N --name "..." --text "..." --new-criterion "..."
+           --why "reason" [--dry-run]
 
 --queue adds one Stretch line marked as a queued idea, with the next free S-id;
 it takes no why. --add-child adds one child row under an existing capability,
 with the next free child ID, and rolls the capability's tag up again. A retired
-or unknown capability, or a missing criterion, is refused.
+or unknown capability, or a missing criterion, is refused. --add-capability adds
+a new capability at the end of its bucket with its first child row, taking the
+next free R or N number.
 
 An R or N child row's "new text" is its Requirement cell; --criterion changes its
 Acceptance criterion cell; a Status cell, when the table has one, is kept. An S, X, D or O line's "new
@@ -198,6 +202,18 @@ def add_child_row(req_text, cap, new_id, text, crit):
     return req_text
 
 
+def add_capability_block(req_text, bucket, new_id, name, text, crit):
+    """A new capability goes last in its bucket (before N's _Skipped areas:_ line)."""
+    start, end = section_span(req_text, bucket)
+    skipped = re.search(r"^_Skipped areas:_", req_text[start:end], re.M)
+    cut = start + skipped.start() if skipped else end
+    block = (f"### {new_id}: {name} `⬜`\n\n"
+             "| ID | Requirement | Acceptance criterion | Status |\n"
+             "|----|-------------|----------------------|--------|\n"
+             f"| {new_id}.1 | {text} | {crit} | `⬜` |\n\n")
+    return req_text[:cut].rstrip("\n") + "\n\n" + block + req_text[cut:].lstrip("\n")
+
+
 class Move:
     """One bucket move, planned against REQUIREMENTS before anything is written."""
 
@@ -262,19 +278,8 @@ class Move:
         if self.bucket in "SX":
             return add_line(req_text, self.bucket, self.new_id, self.name, self.text)
         if self.child:
-            return self._add_capability(req_text)
+            return add_capability_block(req_text, self.bucket, self.new_id, self.name, self.text, self.crit)
         return add_child_row(req_text, self.target, self.new_id, self.text, self.crit)
-
-    def _add_capability(self, req_text):
-        """A new capability goes last in its bucket (before N's _Skipped areas:_ line)."""
-        start, end = section_span(req_text, self.bucket)
-        skipped = re.search(r"^_Skipped areas:_", req_text[start:end], re.M)
-        cut = start + skipped.start() if skipped else end
-        block = (f"### {self.new_id}: {self.name} `⬜`\n\n"
-                 "| ID | Requirement | Acceptance criterion | Status |\n"
-                 "|----|-------------|----------------------|--------|\n"
-                 f"| {self.child} | {self.text} | {self.crit} | `⬜` |\n\n")
-        return req_text[:cut].rstrip("\n") + "\n\n" + block + req_text[cut:].lstrip("\n")
 
     def history(self, why, rejected):
         ids = f"{self.old}, {self.new_id}"
@@ -357,6 +362,47 @@ class NewChild:
         return heading, f"\n{heading}\n\n{line}\n"
 
 
+class NewCapability:
+    """One new capability, with its first child row."""
+
+    needs_why = True
+
+    def __init__(self, req_text, hist_path, a):
+        bucket = a.add_capability
+        name, text, crit = ((v or "").strip() for v in (a.name, a.text, a.new_criterion))
+        if bucket not in ("R", "N"):
+            raise Refused(f"a new capability goes in R or N, not {bucket!r}")
+        if not name:
+            raise Refused("a new capability needs --name")
+        if not text:
+            raise Refused("a new capability needs --text: its first requirement")
+        if not crit:
+            raise Refused("a new capability needs --new-criterion: its acceptance criterion")
+        for t in (name, text, crit):
+            if "\n" in t or "|" in t:
+                raise Refused("a capability's name and row can't hold a newline or a `|`")
+        section_span(req_text, bucket)  # refuses a missing section before anything is written
+        self.bucket, self.name, self.text, self.crit, self.date = bucket, name, text, crit, a.date
+        self.new_id = f"{bucket}{next_free(req_text, hist_path, bucket)}"
+        self.child = f"{self.new_id}.1"
+        self.done = f"added {self.new_id} ({self.child})"
+
+    def dry_run_lines(self):
+        return [f"{self.new_id} new: {self.name}", f"{self.child} new: {self.text} | criterion: {self.crit}"]
+
+    def apply(self, req_text):
+        return add_capability_block(req_text, self.bucket, self.new_id, self.name, self.text, self.crit)
+
+    def history(self, why, rejected):
+        heading = f"## {self.date}: Added {self.new_id} ({self.new_id}, {self.child})"
+        tail = f" Rejected: {sentence(rejected)}." if rejected else ""
+        body = sentence(f"{self.text} | criterion: {self.crit}")
+        lines = ["", heading, "",
+                 f"- **{self.new_id}:** new capability: {sentence(self.name)}. {sentence(why)}.{tail}",
+                 f"- **{self.child}:** new: {body}. {sentence(why)}."]
+        return heading, "\n".join(lines) + "\n"
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--docs", default="docs")
@@ -372,10 +418,12 @@ def main(argv=None):
     p.add_argument("--new-criterion")
     p.add_argument("--queue", action="store_true")
     p.add_argument("--add-child", metavar="CAPABILITY")
+    p.add_argument("--add-capability", metavar="BUCKET")
     a = p.parse_args(argv)
-    modes = [bool(a.change or a.criterion), bool(a.move), a.queue, a.add_child is not None]
+    modes = [bool(a.change or a.criterion), bool(a.move), a.queue, a.add_child is not None,
+             a.add_capability is not None]
     if sum(modes) > 1:
-        print("refused: a move, a queued idea and a new child each run on their own", file=sys.stderr)
+        print("refused: a move, a queued idea, a new child and a new capability each run on their own", file=sys.stderr)
         return 2
     if a.move:
         return write_new(a, plan_move)
@@ -383,6 +431,8 @@ def main(argv=None):
         return write_new(a, QueuedIdea)
     if a.add_child is not None:
         return write_new(a, NewChild)
+    if a.add_capability is not None:
+        return write_new(a, NewCapability)
 
     req_path = os.path.join(a.docs, "REQUIREMENTS.md")
     hist_path = os.path.join(a.docs, "HISTORY.md")
