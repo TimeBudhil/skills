@@ -6,7 +6,7 @@
 
 **Covers:** R5.4
 
-**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t02`)
+**Status:** `✅` verified (branch `phase/07-tweak-takeaways-and-agent-models`)
 
 - [x] The template's headings include Behaviours and not User Stories, and its rules say what a line holds.
 - [x] Searching skills, templates and README for user stories finds nothing (R5.4's criterion).
