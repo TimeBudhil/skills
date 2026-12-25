@@ -59,9 +59,28 @@ class Repo(unittest.TestCase):
         self.assertTrue(first.startswith("snapshot: "), first)
         return first.split()[1], rest
 
+    def path(self, rel):
+        return os.path.join(self.dir, rel)
+
+    def diff(self, since):
+        """(finished id, the rest of the output) as the skill reads them."""
+        r = self.run_script("diff", since)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        first, rest = r.stdout.split("\n", 1)
+        self.assertTrue(first.startswith("finished: "), first)
+        return first.split()[1], rest
+
+    def undo(self, since, finished, *args, code=0):
+        before = self.state()
+        r = self.run_script("undo", since, finished, *args)
+        self.assertEqual(r.returncode, code, r.stdout + r.stderr)
+        self.assertEqual(r.stderr, "")
+        self.assertEqual(self.state(), before)
+        return r.stdout.splitlines()
+
     def state(self):
-        """What a run must leave as it was: HEAD, the stash list and the index."""
-        return (self.git("rev-parse", "HEAD"), self.git("stash", "list"),
+        """What a run must leave as it was: HEAD, the branch, the stash list and the index."""
+        return (self.git("rev-parse", "HEAD"), self.git("branch"), self.git("stash", "list"),
                 self.git("diff", "--cached"))
 
 
@@ -98,7 +117,7 @@ class Diff(Repo):
         self.write("app.py", self.text("app.py").replace("last", "tweaked"))
         self.write("test_new.py", "added by the tweak\n")
         before = self.state()
-        out = self.run_script("diff", tree).stdout
+        out = self.diff(tree)[1]
         self.assertEqual([l for l in out.splitlines() if l.startswith("changed: ")],
                          ["changed: app.py", "changed: test_new.py"])
         self.assertIn("+tweaked", out)
@@ -110,13 +129,13 @@ class Diff(Repo):
         self.write("app.py", self.text("app.py").replace("one", "users own edit"))
         tree, _ = self.snapshot()
         self.write("app.py", self.text("app.py").replace("last", "tweaked"))
-        out = self.run_script("diff", tree).stdout
+        out = self.diff(tree)[1]
         self.assertIn("+tweaked", out)
         self.assertNotIn("+users own edit", out)
 
     def test_nothing_changed(self):
         tree, _ = self.snapshot()
-        self.assertEqual(self.run_script("diff", tree).stdout, "no changes\n")
+        self.assertEqual(self.diff(tree)[1], "no changes\n")
 
 
 class Undo(Repo):
@@ -131,14 +150,208 @@ class Undo(Repo):
         self.write("scratch.txt", "rewritten\n")
         self.write("test_new.py", "new\n")
         os.remove(os.path.join(self.dir, "notes.txt"))
-        before = self.state()
-        r = self.run_script("undo", tree)
-        self.assertEqual(r.returncode, 0, r.stderr)
+        self.undo(tree, self.diff(tree)[0])
         self.assertEqual(self.text("app.py"), mine)
         self.assertEqual(self.text("scratch.txt"), "mine\n")
         self.assertEqual(self.text("notes.txt"), "notes\n")
-        self.assertFalse(os.path.exists(os.path.join(self.dir, "test_new.py")))
+        self.assertFalse(os.path.exists(self.path("test_new.py")))
+
+    def test_restores_staged_and_deleted_files_from_a_subfolder(self):
+        self.write("notes.txt", "staged by user\n")
+        self.git("add", "notes.txt")
+        os.remove(self.path("app.py"))
+        os.mkdir(self.path("sub"))
+        tree, _ = self.snapshot()
+        self.write("notes.txt", "tweaked\n")
+        self.write("app.py", "brought back by the tweak\n")
+        self.write("sub/made.py", "new\n")
+        finished = self.diff(tree)[0]
+        before = self.state()
+        r = subprocess.run([sys.executable, SCRIPT, "undo", tree, finished],
+                           cwd=self.path("sub"), capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.text("notes.txt"), "staged by user\n")
+        self.assertFalse(os.path.exists(self.path("app.py")))
+        self.assertFalse(os.path.exists(self.path("sub/made.py")))
         self.assertEqual(self.state(), before)
+
+
+class IgnoredFiles(Repo):
+    """A file that was there before the tweak is never deleted, and an ignored
+    file's contents are never printed, whatever the tweak does to the ignore rules."""
+
+    def setUp(self):
+        super().setUp()
+        self.write(".gitignore", ".env\nnode_modules/\n*.log\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "ignore")
+        self.write(".env", "SECRET=hunter2\n")
+        for d in ("node_modules/pkg", "logs"):
+            os.makedirs(self.path(d))
+        self.write("node_modules/pkg/index.js", "dependency_code\n")
+        self.write("logs/a.log", "log_line\n")
+
+    def test_removing_the_ignore_rules_exposes_nothing(self):
+        tree, rest = self.snapshot()
+        self.assertEqual(rest, [])
+        self.write(".gitignore", "")
+        finished, out = self.diff(tree)
+        for secret in ("hunter2", "dependency_code", "log_line"):
+            self.assertNotIn(secret, out)
+        self.assertIn("not shown: .env", out)
+        self.undo(tree, finished)
+        self.assertEqual(self.text(".env"), "SECRET=hunter2\n")
+        self.assertEqual(self.text("node_modules/pkg/index.js"), "dependency_code\n")
+        self.assertEqual(self.text("logs/a.log"), "log_line\n")
+        self.assertIn(".env", self.text(".gitignore"))
+
+    def test_a_new_file_beside_an_ignored_one_is_the_tweaks(self):
+        """Only folders that are themselves ignored are protected whole."""
+        tree, _ = self.snapshot()
+        self.write("logs/made.py", "new\n")
+        finished, out = self.diff(tree)
+        self.assertIn("changed: logs/made.py", out)
+        self.undo(tree, finished)
+        self.assertFalse(os.path.exists(self.path("logs/made.py")))
+        self.assertTrue(os.path.exists(self.path("logs/a.log")))
+
+    def test_new_rule_over_the_users_untracked_file_leaves_it_alone(self):
+        self.write("draft.txt", "users draft\n")
+        tree, _ = self.snapshot()
+        self.write(".gitignore", self.text(".gitignore") + "draft.txt\n")
+        finished, out = self.diff(tree)
+        self.assertNotIn("users draft", out)
+        self.assertNotIn("changed: draft.txt", out)
+        self.undo(tree, finished)
+        self.assertEqual(self.text("draft.txt"), "users draft\n")
+
+    def test_new_rule_over_an_untracked_file_the_tweak_edited_is_not_printed(self):
+        self.write("draft.txt", "users draft\n")
+        tree, _ = self.snapshot()
+        self.write(".gitignore", self.text(".gitignore") + "draft.txt\n")
+        self.write("draft.txt", "users draft\nadded\n")
+        finished, out = self.diff(tree)
+        self.assertNotIn("users draft", out)
+        self.assertIn("not shown: draft.txt", out)
+        self.undo(tree, finished)
+        self.assertEqual(self.text("draft.txt"), "users draft\n")
+
+    def test_new_rule_over_a_file_the_tweak_created_names_it(self):
+        tree, _ = self.snapshot()
+        self.write(".gitignore", self.text(".gitignore") + "made.txt\n")
+        self.write("made.txt", "made_by_tweak\n")
+        finished, out = self.diff(tree)
+        self.assertNotIn("made_by_tweak", out)
+        self.assertIn("not shown: made.txt", out)
+        lines = self.undo(tree, finished, code=2)
+        self.assertTrue(any(l.startswith("left: made.txt") for l in lines), lines)
+        self.assertTrue(os.path.exists(self.path("made.txt")))
+        self.assertNotIn("made.txt", self.text(".gitignore"))
+
+
+class UndoWhatCannotBeRestored(Repo):
+    """Leave it, name it, exit 2, and restore the rest."""
+
+    def assertLeft(self, lines, path):
+        self.assertTrue(any(l.startswith(f"left: {path} ") for l in lines), lines)
+
+    def test_file_turned_into_a_folder_is_restored(self):
+        tree, _ = self.snapshot()
+        os.remove(self.path("notes.txt"))
+        os.makedirs(self.path("notes.txt/deep"))
+        self.write("notes.txt/deep/a.py", "a\n")
+        self.undo(tree, self.diff(tree)[0])
+        self.assertEqual(self.text("notes.txt"), "notes\n")
+
+    def test_folder_turned_into_a_file_is_restored(self):
+        os.mkdir(self.path("pkg"))
+        self.write("pkg/a.py", "a\n")
+        tree, _ = self.snapshot()
+        os.remove(self.path("pkg/a.py"))
+        os.rmdir(self.path("pkg"))
+        self.write("pkg", "now a file\n")
+        self.undo(tree, self.diff(tree)[0])
+        self.assertEqual(self.text("pkg/a.py"), "a\n")
+
+    def test_folder_holding_something_else_is_left(self):
+        self.write(".git/info/exclude", "*.log\n")
+        tree, _ = self.snapshot()
+        os.remove(self.path("notes.txt"))
+        os.mkdir(self.path("notes.txt"))
+        self.write("notes.txt/a.py", "a\n")
+        self.write("notes.txt/run.log", "kept\n")
+        self.write("app.py", "tweaked\n")
+        lines = self.undo(tree, self.diff(tree)[0], code=2)
+        self.assertLeft(lines, "notes.txt")
+        self.assertEqual(self.text("notes.txt/run.log"), "kept\n")
+        self.assertTrue(self.text("app.py").startswith("one\n"))
+
+    def nested_repo(self, rel, commit):
+        os.makedirs(self.path(rel), exist_ok=True)
+        self.git("init", "-q", rel)
+        self.write(f"{rel}/inner.txt", "inner\n")
+        if commit:
+            self.git("-C", rel, "add", "-A")
+            self.git("-C", rel, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                     "commit", "-qm", "inner")
+
+    def test_new_nested_repo_is_never_deleted(self):
+        for commit in (True, False):
+            with self.subTest(commit=commit):
+                rel = f"vendor{int(commit)}"
+                tree, _ = self.snapshot()
+                self.nested_repo(rel, commit)
+                self.write("app.py", "tweaked\n")
+                finished, out = self.diff(tree)
+                self.assertNotIn("inner", out)
+                self.assertLeft(self.undo(tree, finished, code=2), f"{rel}/")
+                self.assertEqual(self.text(f"{rel}/inner.txt"), "inner\n")
+                self.assertTrue(self.text("app.py").startswith("one\n"))
+
+    def test_file_turned_into_a_nested_repo_is_left(self):
+        tree, _ = self.snapshot()
+        os.remove(self.path("notes.txt"))
+        self.nested_repo("notes.txt", True)
+        lines = self.undo(tree, self.diff(tree)[0], code=2)
+        self.assertLeft(lines, "notes.txt")
+        self.assertEqual(self.text("notes.txt/inner.txt"), "inner\n")
+
+
+class UndoKeepsLaterEdits(Repo):
+    """Edits made after the agent finished are the user's."""
+
+    def test_leaves_and_names_files_changed_since_the_agent_finished(self):
+        tree, _ = self.snapshot()
+        self.write("app.py", "tweaked\n")
+        self.write("notes.txt", "tweaked\n")
+        self.write("made.py", "made\n")
+        finished = self.diff(tree)[0]
+        self.write("app.py", "hand fix\n")
+        self.write("made.py", "hand fix\n")
+        self.write("mine.txt", "written meanwhile\n")
+        lines = self.undo(tree, finished, code=2)
+        self.assertEqual(self.text("app.py"), "hand fix\n")
+        self.assertEqual(self.text("made.py"), "hand fix\n")
+        self.assertEqual(self.text("mine.txt"), "written meanwhile\n")
+        self.assertEqual(self.text("notes.txt"), "notes\n")
+        for path in ("app.py", "made.py"):
+            self.assertTrue(any(l.startswith(f"left: {path} ") for l in lines), lines)
+
+    def test_diff_from_the_finished_id_shows_the_users_own_edits(self):
+        tree, _ = self.snapshot()
+        self.write("app.py", "tweaked\n")
+        finished = self.diff(tree)[0]
+        self.write("notes.txt", "hand fix\n")
+        out = self.diff(finished)[1]
+        self.assertIn("changed: notes.txt", out)
+        self.assertNotIn("changed: app.py", out)
+
+    def test_leave_names_a_file_the_user_fixed_before_the_agent_went_on(self):
+        tree, _ = self.snapshot()
+        self.write("app.py", "tweaked, with the users fix, tweaked again\n")
+        finished = self.diff(tree)[0]
+        self.undo(tree, finished, "--leave", "app.py", code=2)
+        self.assertEqual(self.text("app.py"), "tweaked, with the users fix, tweaked again\n")
 
 
 class Skill(unittest.TestCase):
@@ -165,7 +378,7 @@ class Skill(unittest.TestCase):
         """R23.3, D56, D68."""
         self.assertRegex(self.text, r"(?i)never commit")
         self.assertIn('tweak_diff.py', self.text)
-        for command in ("snapshot", "diff <id>", "undo <id>"):
+        for command in ("snapshot", "diff <id>", "undo <id> <finished>", "--leave"):
             self.assertIn(command, self.text)
 
     def test_asks_before_editing_an_uncommitted_file(self):
@@ -176,6 +389,10 @@ class Skill(unittest.TestCase):
         """D55, D69."""
         self.assertRegex(self.text, r"(?i)\*\*Tests still fail\*\*[^\n]*ask the user")
         self.assertRegex(self.text, r"(?i)\*\*Too big\*\*[^\n]*ask the user")
+
+    def test_keeps_the_agent_out_of_ignored_files_and_states_the_limit(self):
+        self.assertRegex(self.text, r"> Make one code change[^\n]*Don't edit or create ignored files")
+        self.assertRegex(self.text, r"(?i)ignored files[^\n]*neither shown nor restored")
 
     def test_says_when_the_project_has_no_tests(self):
         self.assertRegex(self.text, r"(?i)no tests[^\n]*say so")
