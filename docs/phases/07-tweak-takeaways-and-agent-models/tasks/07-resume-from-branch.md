@@ -6,7 +6,7 @@
 
 **Covers:** R9.6, R10.3
 
-**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t07`)
+**Status:** `✅` verified (branch `phase/07-tweak-takeaways-and-agent-models`)
 
 - [x] R9.6's criterion holds: the command names the branch on an unmerged branch and none on the default branch.
 - [x] With JUMPPOINT uncommitted on its branch, the command comes with the note to commit first.
