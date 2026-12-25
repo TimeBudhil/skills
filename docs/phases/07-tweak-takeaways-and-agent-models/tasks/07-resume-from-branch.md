@@ -6,11 +6,11 @@
 
 **Covers:** R9.6, R10.3
 
-**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t07`)
+**Status:** `✅` verified (branch `phase/07-tweak-takeaways-and-agent-models`)
 
-- [ ] R9.6's criterion holds: the command names the branch on an unmerged branch and none on the default branch.
-- [ ] With JUMPPOINT uncommitted on its branch, the command comes with the note to commit first.
-- [ ] R10.3's criterion holds in a headless run: with JUMPPOINT only on an unpushed local branch, the brief comes from that branch, and the current branch and files are unchanged.
-- [ ] An unknown branch, or one with no JUMPPOINT, is reported by name and the run stops; a branch only on the remote is read from its last fetched copy.
-- [ ] The warning in CONVENTIONS and in the README both name the branch form.
-- [ ] All the pack's unit and static tests pass.
+- [x] R9.6's criterion holds: the command names the branch on an unmerged branch and none on the default branch.
+- [x] With JUMPPOINT uncommitted on its branch, the command comes with the note to commit first.
+- [x] R10.3's criterion holds in a headless run: with JUMPPOINT only on an unpushed local branch, the brief comes from that branch, and the current branch and files are unchanged.
+- [x] An unknown branch, or one with no JUMPPOINT, is reported by name and the run stops; a branch only on the remote is read from its last fetched copy.
+- [x] The warning in CONVENTIONS and in the README both name the branch form.
+- [x] All the pack's unit and static tests pass.
