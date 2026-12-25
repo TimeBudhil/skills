@@ -6,11 +6,11 @@
 
 **Covers:** R25.1, R25.2, R25.3
 
-**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t03`)
+**Status:** `✅` verified (branch `phase/07-tweak-takeaways-and-agent-models`)
 
-- [ ] R25.1's criterion holds: a static check finds every place a skill or CONVENTIONS starts an agent and matches it to a table row.
-- [ ] Each of those places points to the table and names no model itself.
-- [ ] R25.2's criterion holds: in one headless implement-phase run on a fixture, implementers start on Sonnet and review-phase's two agents on Opus.
-- [ ] R25.3's criterion holds: with an override line the named models are used; with none, the table's; with two, the last.
-- [ ] A malformed override line is reported and the defaults are used; prose that mentions agent models isn't read as an override.
-- [ ] All the pack's unit and static tests pass.
+- [x] R25.1's criterion holds: a static check finds every place a skill or CONVENTIONS starts an agent and matches it to a table row.
+- [x] Each of those places points to the table and names no model itself.
+- [x] R25.2's criterion holds: in one headless implement-phase run on a fixture, implementers start on Sonnet and review-phase's two agents on Opus.
+- [x] R25.3's criterion holds: with an override line the named models are used; with none, the table's; with two, the last.
+- [x] A malformed override line is reported and the defaults are used; prose that mentions agent models isn't read as an override.
+- [x] All the pack's unit and static tests pass.
