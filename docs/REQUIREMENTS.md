@@ -110,7 +110,7 @@ _Last updated: 2026-12-24_
 | R9.3 | Can be run by hand | `/update-jumppoint` works on its own | `✅` |
 | R9.4 | Proposes the next step from the project's state (e.g. no phase doc → to-phase-doc; phase done and next one not grilled → grill) and asks the user to confirm or change it; no fixed default (D23) | Each run asks with a stated proposal; the written Next matches the answer | `✅` |
 | R9.5 | JUMPPOINT's Next lists suggested next steps: one main step the user wrote, plus 2–3 alternatives in other directions, each with its exact command (D60) | After a run, Next holds one main step and 2–3 alternatives, each with a command; the file is still ≤ 100 lines (N1.1) | `✅` |
-| R9.6 | After it writes JUMPPOINT, prints the exact gather-jumppoint command to paste into a new window, naming the branch when that JUMPPOINT isn't on the default branch yet (D61) | On an unmerged phase branch the printed command names the branch; on the default branch it names none | `⬜` |
+| R9.6 | After it writes JUMPPOINT, prints the exact gather-jumppoint command to paste into a new window, naming the branch when that JUMPPOINT isn't on the default branch yet (D61) | On an unmerged phase branch the printed command names the branch; on the default branch it names none | `🟡` |
 
 ### R10: gather-jumppoint `🟡`
 
@@ -118,7 +118,7 @@ _Last updated: 2026-12-24_
 |----|-------------|----------------------|--------|
 | R10.1 | Reads JUMPPOINT, then only the files and IDs it links for the task; read-only | Passes the fresh-window test (N4.1) | `✅` |
 | R10.2 | Its brief shows every suggested next step in JUMPPOINT, main and alternatives, so the user picks (D60) | The brief lists each one with its command | `✅` |
-| R10.3 | Takes an optional branch and reads JUMPPOINT and the docs it links from that branch, pushed or not, without checking it out (D61) | With JUMPPOINT only on an unpushed local branch, the command briefs from that branch and the current branch is unchanged | `⬜` |
+| R10.3 | Takes an optional branch and reads JUMPPOINT and the docs it links from that branch, pushed or not, without checking it out (D61) | With JUMPPOINT only on an unpushed local branch, the command briefs from that branch and the current branch is unchanged | `🟡` |
 
 ### R11: amend `✅`
 
