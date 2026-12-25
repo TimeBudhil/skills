@@ -6,7 +6,7 @@
 
 **Covers:** R9.5, R10.2, N1.1
 
-**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t05`)
+**Status:** `✅` verified (branch `phase/07-tweak-takeaways-and-agent-models`)
 
 - [x] R9.5's criterion holds: a written JUMPPOINT has one main step and 2–3 alternatives, each with a command.
 - [x] N1.1's criterion holds: that file is at most 100 lines.
