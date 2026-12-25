@@ -224,9 +224,9 @@ _Last updated: 2026-12-24_
 |----|-------------|----------------------|--------|
 | R23.1 | Makes one quick code change from the user's request (a fix, a changed behaviour or an addition), with no grill, plan, phase doc or tasks | `/tweak <change>` on a fixture changes the code and creates no phase or task file | `✅` |
 | R23.2 | Handles code fixes, changed behaviour and additions, one needing a new capability included; only a clearly too-big request stops, to let the user go on as a tweak or use the full planning flow (D55) | An addition needing a new capability is built and recorded through amend, never sent to grill-requirements; a clearly too-big request changes no file before the user chooses | `✅` |
-| R23.3 | Works on the current branch, adds or updates a test when behaviour changes, runs the project's existing tests, shows the diff and never commits (D56) | After a run, HEAD is unchanged, the test result is reported and the diff is shown | `✅` |
-| R23.4 | Updates docs only when a requirement is reworded or added, through amend; otherwise leaves docs/ untouched (D57) | A pure bug fix leaves no docs/ diff; a behaviour change leaves its row and one HISTORY entry | `✅` |
-| R23.5 | Starts one Sonnet agent to write the change; the main window asks before coding only when needed, checks the finished diff against the request and the requirement rows, and shows the result under an Asked, Changed, Extra and Conflicts block (D63, D70, D74) | On a fixture run the edits come from one agent started on Sonnet and the reply opens with the Asked, Changed, Extra and Conflicts block above the diff and test result; an extra change or a conflict is asked about before the work is shown as done or docs change | `✅` |
+| R23.3 | Works on its own branch `tweak/<slug>`, started from the current branch's HEAD in a separate worktree, where the change is committed; adds or updates a test when behaviour changes, runs the project's tests, summarizes what changed with the diff, and leaves the user's checkout as it was until they accept (D56) | At the final say the current branch, its HEAD and its uncommitted changes are as before, the change is committed on `tweak/<slug>`, and the test result and diff are shown | `✅` |
+| R23.4 | Updates docs only when a requirement is reworded or added, through amend and update-status on the tweak's branch once the user accepts, so code and docs merge together; otherwise leaves docs/ untouched (D57) | An accepted pure bug fix leaves no docs/ diff; an accepted behaviour change merges its code, its row and one HISTORY entry together; a rejected tweak leaves docs/ as it was | `✅` |
+| R23.5 | Starts one Sonnet agent to write the change; the main window asks before coding only when needed, checks the branch's diff against the request and the requirement rows, shows the result under an Asked, Changed, Extra and Requirements block, and asks every time whether to accept, adjust, keep the branch for later or reject (D63, D70, D74) | On a fixture run the edits come from one agent started on Sonnet, the reply opens with the Asked, Changed, Extra and Requirements block and the final question is asked; nothing reaches the user's branch before accept | `✅` |
 
 ### R24: get-takeaways `✅`
 
@@ -388,25 +388,25 @@ _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security 
 - **D53:** `get-takeaways` lists a conversation's potential features, decisions and action items in chat only, as plain lists, Claude's ideas the user hasn't taken up included and marked as AI-generated suggestions.
 - **D54:** amend adds queued ideas to Stretch; there is no separate queue skill.
 - **D55:** `tweak` handles fixes, changed behaviour and additions, new capabilities included, and the docs catch up afterwards through amend; a clearly too-big request is the user's call: tweak anyway, or the full planning flow.
-- **D56:** tweak works on the current branch, runs the tests and leaves the commit to the user.
-- **D57:** tweak touches docs only when a requirement changes, through amend.
+- **D56:** tweak works on its own branch `tweak/<slug>` in a worktree, runs the tests and commits there; the user has the final say (accept, adjust, keep for later, reject). Accept merges the finished commits into the branch the tweak started from and removes the tweak's branch and worktree, refusing rather than touch uncommitted work; reject removes both and prints the commit. tweak never pushes.
+- **D57:** tweak touches docs only when a requirement changes, through amend, on the tweak's branch after the user accepts.
 - **D58:** Agent models are a fixed default in CONVENTIONS (writers Sonnet, reviewers Opus), overridable per project by one decision line.
 - **D59:** Phase docs replace User Stories with a short Behaviours list of edge cases.
 - **D60:** JUMPPOINT holds suggested next steps: one main step plus 2–3 alternatives.
 - **D61:** gather-jumppoint can read from a named branch, and update-jumppoint prints the command for it.
 - **D62:** Merge mode: by hand
 - **D63:** tweak hands the writing to one Sonnet agent.
-- **D64:** tweak sets the tag of a row it changed: `✅` if the acceptance check ran and passed, else `🔵`; PLAN isn't edited: the row counts under the phase that already holds its capability, and a capability tweak builds needs none (D73).
+- **D64:** tweak sets the tag of a row it changed, on its branch before merging: `✅` if the acceptance check ran and passed, else `🔵`; PLAN isn't edited: the row counts under the phase that already holds its capability, and a capability tweak builds needs none (D73).
 - **D65:** Phase 07 tests at phase 06's three seams (D47); headless runs only for tweak, get-takeaways, resuming from a branch, and one implement-phase run for the agent models.
 - **D66:** The agent-models override line reads `Agent models: writers <model>, reviewers <model>`; the last match wins.
 - **D67:** update-jumppoint proposes 3–4 next steps in one question; the user's pick or own text is the main step, the rest are the alternatives.
-- **D68:** tweak runs on a dirty working tree, shows only its own changes, and asks first only when it must edit a file that already has uncommitted changes.
-- **D69:** When tests still fail after tweak's agent tried to fix them, tweak asks the user what to do.
-- **D70:** tweak has no standing go-ahead question: before coding it asks only when a request can be read more than one way, a file with uncommitted changes must be edited (D68), the request is clearly too big (warn and let the user choose) or it may conflict with a requirement (D71); a too-big finding midway is asked too, with undo as a further option.
-- **D71:** tweak asks whenever a potential conflict with a requirement is found, before or after the code; the rows it adds write no stale flags.
+- **D68:** tweak starts from the last commit, so uncommitted work isn't in its branch: it asks before coding only when a file the change needs has uncommitted changes (go ahead from the last commit, or stop and commit first), says so when it matters, and accept refuses to merge over them.
+- **D69:** When tests still fail or can't run after tweak's agent tried, tweak says so in its result and final question and doesn't recommend accepting; nothing reaches the user's branch unless they accept.
+- **D70:** tweak has no standing go-ahead question before coding: it asks then only when a request can be read more than one way, a needed file has uncommitted changes (D68), the request is clearly too big (warn and let the user choose) or it may conflict with a requirement (D71); a too-big finding midway is asked too, with reject as a further option. After coding it always asks for the final say (D56).
+- **D71:** tweak asks whenever a potential conflict with a requirement is found, before the code or at the final say, where accepting means rewording the row as shown; the rows it adds write no stale flags.
 - **D72:** Anything Claude came up with for the user is called an AI-generated suggestion; what the user wrote or adopted isn't marked. CONVENTIONS states the rule once.
 - **D73:** A capability whose live rows are all built needs no PLAN phase, because PLAN orders work still to do; an unstarted row in no phase is still reported.
-- **D74:** tweak checks its own finished diff before showing it, against the request (anything missing goes back to the agent, anything extra is asked about) and against the requirement rows, and opens the result with the Asked, Changed, Extra and Conflicts block; this replaces an announcement before the agent starts.
+- **D74:** tweak checks its branch's diff before showing it, against the request (anything missing goes back to the agent, anything extra is named) and against the requirement rows, and opens the result with the Asked, Changed, Extra and Requirements block; this replaces an announcement before the agent starts.
 
 ## Open Questions
 

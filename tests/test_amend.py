@@ -271,7 +271,7 @@ class AddCapability(unittest.TestCase):
         self.assertIn(self.block("N2", "Gamma") + "## Stretch", self.fx.read("REQUIREMENTS.md"))
 
     def test_an_empty_bucket_loses_its_none_line(self):
-        for bucket, heading, after in (("R", "In-Scope", "R"), ("N", "Non-functional", "N")):
+        for bucket, heading in (("R", "In-Scope"), ("N", "Non-functional")):
             with self.subTest(bucket=bucket):
                 empty = re.sub(rf"(^## {heading}\n).*?(?=^## )", r"\1\n_None._\n\n", REQUIREMENTS,
                                flags=re.M | re.S)
@@ -281,7 +281,7 @@ class AddCapability(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
                 body = self.fx.read("REQUIREMENTS.md").split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
                 self.assertNotIn("_None._", body)
-                self.assertRegex(body, rf"\A\n### {after}\d+: Gamma")
+                self.assertRegex(body, rf"\A\n### {bucket}\d+: Gamma")
 
     def test_retired_ids_are_counted(self):
         self.fx.write("HISTORY.md", HISTORY + "\n- **R7.1 old text:** gone\n")

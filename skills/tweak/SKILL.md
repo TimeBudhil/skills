@@ -1,162 +1,135 @@
 ---
 name: tweak
-description: "Make one quick code change on the current branch with no grill, plan or tasks: a fix, a changed behaviour or an addition, new capabilities included. One agent writes the code and any test and runs the project's tests; the finished diff is checked against the request and the requirements, shown with the test result, and nothing is committed. The docs catch up afterwards, through amend. A potential conflict with an existing requirement is put to the user, and so is a request that is clearly too big for a quick change. Use when the user runs /tweak with a change, or asks for a quick tweak, small fix or small addition without planning it."
+description: "Make one quick code change on its own branch with no grill, plan or tasks: a fix, a changed behaviour or an addition, new capabilities included. One agent writes, tests and commits it in a separate worktree; the result is checked against the request and the requirements and summarized, and the user accepts it (merged, docs included), adjusts it, keeps the branch or rejects it. Use when the user runs /tweak with a change, asks for a quick tweak, small fix or small addition without planning it, or wants to pick up a kept tweak."
 ---
 
 # Tweak
 
-Make one change quickly: a fix, a changed behaviour or an addition. This window asks what it has to, checks the finished diff and shows the result; one agent writes the code (D63). **Never edit the code yourself, and never commit:** the user commits (D56). The code comes first and the docs catch up afterwards, in step 7, through amend. There is no JUMPPOINT offer and no other follow-up.
-
-## What you read
-
-- **REQUIREMENTS,** when there is one: only by grep, never whole. Capability headings with `grep -nE '^#{2,3} |^### [RN][0-9]+' docs/REQUIREMENTS.md`, then the rows the change is likely to touch (step 2).
-- **The code** the change touches, and how the project runs its tests.
-- **If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.** Set `CLAUDE_PLUGIN_ROOT` to that absolute path before running a script.
-
-**Free-text answers:** when the user answers a question with `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
-
-## The diff script
+Make one change quickly, on a branch of its own, and let the user decide whether it comes in (D56). One agent writes the code (D63): **never edit the code yourself.** The user's checkout changes only through `accept`: run no `checkout`, `restore`, `stash`, `reset` or `merge` there, and never push. There is no JUMPPOINT offer and no other follow-up.
 
 ```bash
-T="${CLAUDE_PLUGIN_ROOT}/skills/tweak/scripts/tweak_diff.py"
-python3 "$T" snapshot    # the tree as it is now: `snapshot: <id>`, then `uncommitted: <path>` lines
-python3 "$T" diff <id>   # `finished: <finished>`, then only what changed since that snapshot
-python3 "$T" undo <id> <finished> [--leave <path> ...]   # put the files that changed between the two back as they were
+W="${CLAUDE_PLUGIN_ROOT}/skills/tweak/scripts/tweak_git.py"
+python3 "$W" start "<a few words>"   # branch tweak/<slug> from HEAD, in .worktrees/tweak-<slug>
+python3 "$W" diff <slug>             # what the branch changed, anything uncommitted, the diff
+python3 "$W" accept <slug>           # merge into the branch it started from, then remove it
+python3 "$W" reject <slug>           # remove the branch and worktree, print the commit
+python3 "$W" list                    # tweaks still open
 ```
 
-It leaves HEAD, the index and the stash alone. Use `undo` to take the tweak's edits back; `git checkout`, `git restore` or `git stash` would lose the user's own uncommitted changes. If `snapshot` fails (not a git repository), tell the user and stop.
+A `refused:` line (exit 2) means that command changed nothing, unless it says otherwise: show it to the user as it is, files included, and never do the job by hand.
 
-**What it can't see:** ignored files and files inside nested repositories are neither shown nor restored. It never deletes one that was there at the snapshot and never prints an ignored file's contents. `undo` also leaves any file changed since `<finished>`, and anything it can't restore without losing something else. It names each on a `left:` line and exits 2: pass those lines on to the user, and never finish the job by hand.
+- **If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.** Set `CLAUDE_PLUGIN_ROOT` to that absolute path before running a script.
+- **REQUIREMENTS,** when there is one, is read only by grep, never whole.
+- **Free-text answers:** on `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
+- **A kept tweak:** `list`, then continue from step 3. Its earlier agent may be gone: brief a new one for anything more.
 
 ## Process
 
-### 1. Check the size
+### 1. Start
 
-Find the code the request touches. Tweak takes a code fix, a change to a behaviour that already exists, or an addition, including one that needs a new capability.
+Find the code the request touches. With a `docs/REQUIREMENTS.md`, grep the capability headings (`grep -nE '^#{2,3} |^### [RN][0-9]+' docs/REQUIREMENTS.md`), then the likely rows (`grep -nE '^\| R2\.[0-9]+ \|' docs/REQUIREMENTS.md` for R2). Run `git status --porcelain -uall`.
 
-Only a request that is **clearly too big** for a quick change (a whole subsystem, several new capabilities, or design choices that need their own planning) stops to ask: say why, and let the user choose (with `AskUserQuestion` if it's available): **go ahead as a tweak anyway**, or **use the full planning flow** (`/budhilthijm-skills:grill-requirements`, then `to-plan`, `to-phase-doc`, `to-tasks` and `implement-phase`), which ends the tweak. A smaller first step you offer alongside is labelled `AI-generated suggestion:`. Change no file and start no agent before they answer. When in doubt, it isn't too big.
-
-Done when the change goes ahead as a tweak, or the user has picked the full flow.
-
-### 2. Compare with the requirements
-
-Without a `docs/REQUIREMENTS.md`, skip to step 3. Otherwise make a quick grep of the likely rows before any code is written: find the capabilities the change touches by their headings, then their rows (`grep -nE '^\| R2\.[0-9]+ \|' docs/REQUIREMENTS.md` for R2). Compare the change with each row's requirement and acceptance criterion. A fix that brings the code back to its row, and an addition no row contradicts, conflict with nothing: **no conflict means no question.**
-
-When you pick up a potential conflict (the change alters what a row says, or could contradict it), here or in step 6, ask, even when the user asked for exactly that behaviour. **Ask like this:** tell them plainly, giving for each such row the row's ID, its current text and acceptance criterion, and what differs. Then ask what to do (with `AskUserQuestion` if it's available):
-
-- **reword the row through amend** (the change goes ahead, and step 7 rewords it), shown with the new text and criterion as below;
-- **adjust the tweak** so it fits the row (say how);
-- **stop** (nothing more is changed; once code exists, stopping takes the tweak's edits back with step 5's `undo`).
-
-**Print the drafted wording with this label, word for word** (`CONVENTIONS.md` § AI-generated suggestions), in place of any heading of your own:
-
-```text
-1. Reword R2.1 through amend
-   AI-generated suggestion for R2.1:
-   - Requirement: <new text>
-   - Acceptance criterion: <new criterion>
-```
-
-**Show the blast radius before they pick.** A reword also reaches the phases and tasks that reference the row. So draft the new text and criterion first, then preview them with amend's own scripts, which write nothing without `--flag`:
-
-```bash
-A="${CLAUDE_PLUGIN_ROOT}/skills/amend/scripts"
-python3 "$A/amend.py" --docs docs --change <ID> "<new text>" [--criterion <ID> "<new criterion>"] --dry-run
-python3 "$A/propagate.py" --docs docs --ids <ID>[,<ID>...]
-```
-
-With the reword option, list every phase and task the second one prints: each `stale` line is a started phase doc or claimed task that will get a stale flag, each `update` line an unstarted doc that may be edited. If it prints neither, say no phase or task is affected.
-
-Never decide a conflict silently: the work waits until the user has picked.
-
-Done when you know which rows the change is likely to reword or add, and the user has picked for every conflict.
-
-### 3. See what is already changed, then start
-
-Run `snapshot` to see which files already have uncommitted changes. Then start: don't wait for a go-ahead.
-
-Besides a clearly too-big request (step 1) and a potential conflict (step 2), ask before coding only in these two cases:
+Don't wait for a go-ahead. Ask before coding only in these four cases, and change nothing until answered:
 
 - **The request can be read more than one way:** give the readings and let the user pick.
-- **The tweak must edit a file that already has uncommitted changes:** name it and ask before anything is edited (D68): go ahead (their changes stay, and the diff shows only the tweak's) or stop. Files with uncommitted changes that the tweak doesn't need are left alone and don't need a question. Docs the tweak will write count too: `docs/REQUIREMENTS.md` and `docs/HISTORY.md` when a requirement will be reworded or added, `docs/GLOSSARY.md` when amend would add a term to it, and for a reword every phase doc, task file and `docs/PLAN.md` that step 2's preview listed.
+- **It is clearly too big** for a quick change (a whole subsystem, several new capabilities, design choices that need planning): say why and let the user choose between a tweak anyway and the full planning flow (`/budhilthijm-skills:grill-requirements`, then `to-plan`, `to-phase-doc`, `to-tasks`, `implement-phase`). When in doubt, it isn't too big. A smaller first step you offer is labelled `AI-generated suggestion:`.
+- **A potential conflict with a row** (the change alters what it says, or could contradict it): give the row's ID, its text and criterion, and what differs; ask whether to go ahead (accepting then rewords it), adjust the request, or stop. A fix that brings code back to its row, or an addition no row contradicts: no conflict means no question.
+- **A file the change needs has uncommitted changes** (untracked counts, and so do the docs that accepting would write): name it and say its uncommitted edits won't be in the branch. The user can go ahead from the last commit (`accept` will refuse to merge over those edits until they're committed), or stop and commit them first.
 
-Done when you know the change and the expected files, and the user has answered any question those two cases raised.
+Then run `start "<a few words>"`. It prints the slug, the worktree, any `uncommitted:` files and any `note:` (what isn't covered: pass it on).
 
-### 4. Hand it to one agent
+Done when the branch and worktree exist, or the user stopped.
 
-Run `snapshot` again, right before starting the agent, and keep this id: the user may have edited files since step 3.
+### 2. Build
 
 **Start one agent to write the change** (the Agent tool, `run_in_background: false`): it is `tweak's writer` in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Agent models, so follow that section's passing the model rule. Brief it:
 
-> Make one code change in `<project root>`: <the change, with the row's new text and criterion when the user agreed to a reword>. Expected files: <files>. When behaviour changes, add or update a test for it. Then run the project's existing tests (<command, if you know it>); if they fail, fix your change and run them again. If the project has no tests, don't set up a test framework; say there are none. Don't read anything under `docs/` beyond what this brief gives you, and edit nothing there. Don't edit or create ignored files (`git check-ignore <path>` tells) or files inside a nested repository; if the change needs one, stop and report which. Don't commit, stage, stash, check out or restore anything. These files have changes the user hasn't committed: <list, or none>. Don't edit any of them except <those the user agreed to, or none>; if you need another, stop and report which. If the change turns out far bigger than this brief (a whole subsystem, or design choices it doesn't settle), stop and report why, leaving your edits as they are. Reply with the test command and its result (with the failure output, if any) and the files you changed, or with why you stopped.
+> Make one code change in the worktree `<worktree>` (branch `tweak/<slug>`): <the change, with the new requirement wording if agreed>. Expected files: <files>. Work only there: `cd` into it in every command, use paths under it, and touch nothing outside it. When behaviour changes, add or update a test. Run the project's tests (<command, if known>) against the worktree's code, and fix your change if they fail. With no tests, set up no framework and say so. If the tests can't run because untracked dependencies or ignored files such as `.env` are missing, say which; copy no ignored file and install nothing. Don't read anything under `docs/` beyond this brief, and edit nothing there. Then commit your change there, adding files by name, with no Claude author, `Co-Authored-By` or "Generated with" lines (the attribution check flags them) and no `--no-verify`. Leave `git status` clean there: delete only what your own runs created. Don't switch branches, merge or push. If the change is far bigger than this brief, stop, leave your edits uncommitted and say why. Reply with the test command and its result (failure output included), the files changed and the commit, or why you stopped.
 
-One agent does the whole tweak: anything further goes to that same agent (SendMessage), not to a new one.
+Anything further goes to that same agent (SendMessage); only if it can't be reached, a new one with the same brief. Then, by its reply:
 
-Done when the agent has replied.
+- **Missing dependencies or ignored files:** ask the user; copy or install into the worktree only, and not without the user's yes.
+- **Too big:** show why and ask as in step 1, with reject as a further option.
+- **It needs a file in a submodule or an ignored file:** tweak doesn't cover it; tell the user what to change there.
 
-### 5. Check the result
+Done when the change is committed on the branch, or the user chose otherwise.
 
-Run `diff <id>` with the id from step 4 as soon as the agent replies, and keep the `finished:` id it prints: it is how `undo` tells the agent's edits from any the user makes while answering.
+### 3. Check and summarize
 
-**The user may have edited files while the agent ran,** and the diff can't tell those from the agent's. Compare every `changed:` path with the files the agent reported. Name any other to the user as possibly theirs, and ask whether they changed it. A file that is theirs goes to every later `undo` as `--leave`, and isn't counted as the agent's (not under `Changed:` or `Extra:`). Run no `undo` before they answer.
+Run `diff <slug>`. Check the diff yourself:
 
-Before you send the agent on again (below), run `diff <finished>`: any `changed:` file is the user's own edit. Name those files to the user, and pass them to every later `undo` as `--leave`. When the agent replies, run `diff <id>` again and keep the new `finished:` id.
+- **Against the request:** is everything asked for there, and is any file or behaviour extra (even when a project instruction called for it)? What the request needs to work isn't extra: input checks, error messages, a test for the change.
+- **Against the requirements** (when there are any): grep the rows of every capability the diff touches and compare what the code now does.
 
-Then, by what the agent reported:
+Something missing: send the same agent to finish it, then check again. A `worktree uncommitted:` file goes back to it too. A `checkout uncommitted:` file that `git status` didn't show in step 1 is named to the user; leave it alone.
 
-- **Too big** (it found the change far bigger than the brief): show why and the diff so far, and ask the user as in step 1, with undo as a further option: go ahead as a tweak anyway (send the agent on), use the full planning flow (their edits stay as they are), or `undo <id> <finished>`. Label a smaller step you offer `AI-generated suggestion:`.
-- **It needs a file with uncommitted changes:** ask before it is edited, as in step 3, and on a yes send the agent on.
-- **Tests still fail** after its own attempts: show the failures and the diff, and ask the user what to do (D69): have the agent try again with their guidance, keep the edits as they are, or `undo <id> <finished>`. Never decide for them.
-- **It needs an ignored file or one in a nested repository:** tweak can't show or undo that edit. Tell the user which file and what to change in it, and leave it to them.
-- **The project has no tests:** say so in the report.
-
-Done when the diff is in front of you and every question the agent's reply raised is answered.
-
-### 6. Check the diff yourself, then show it
-
-Before the user sees it, check the diff from the last `diff <id>` yourself:
-
-- **Against the request:** is everything they asked for there, and is any file or behaviour extra? Extra is a file or behaviour the request doesn't need, even when a project instruction (CLAUDE.md) or the agent's own judgement called for it. What the request needs to work isn't extra, and isn't asked about: a new command's input checks, error messages and usage line, or a test the agent added for the change.
-- **Against the requirements** (skip without a REQUIREMENTS): grep the rows of every capability the diff touches and compare what the code now does with each.
-
-Something missing: send the same agent on to finish it (step 5's rules), then check again.
-
-Then reply. The result opens with this exact block, above the diff:
-
-```text
-Asked:     <the request in a few words>
-Changed:   <files>
-Extra:     <what wasn't asked for, or none>
-Conflicts: <row IDs, or none>
-```
-
-Below it give the diff in a `diff` code block as the script printed it (the user can't see your tool output): each file's diff whole, copied unchanged. When the diff is too long to copy exactly (over about 200 lines), don't shorten or retype it: name the changed files and give the `diff <id>` command, with the script's full path and the real id, that prints it. Then give any `not shown:` lines, then the test command and its result, or that the project has no tests. Say that nothing was committed.
-
-When there is something extra, or a conflict the user hasn't settled, end that reply by asking, and don't call the work done or touch docs until they answer:
-
-- **Extra:** keep it, adjust it (say how; send the agent on), or `undo <id> <finished>`.
-- **Conflict:** as step 2 says, label and preview included: reword the row, adjust the tweak, or stop with `undo <id> <finished>`.
-
-After an adjustment, check again from the top.
-
-Done when the reply opens with the `Asked:` / `Changed:` / `Extra:` / `Conflicts:` block above the diff and test result, nothing asked for is missing, and the user has answered for everything extra and every conflict.
-
-### 7. Update the docs
-
-Do this only after the tests passed, or after the user's answer when they didn't (or there are none). Wait for step 6's answers first. Edits taken back with `undo` change no docs.
-
-- **No `docs/REQUIREMENTS.md`:** say no docs were updated, and stop here.
-- **No requirement changed** (a bug fix, a code fix, a behaviour the rows already state): leave `docs/` untouched and say so.
-- **A requirement changed or the behaviour is new:** run amend (the Skill tool, `budhilthijm-skills:amend`; if it isn't installed, follow `${CLAUDE_PLUGIN_ROOT}/skills/amend/SKILL.md`), and tell it that tweak runs it, so its § When tweak runs amend applies. Amend rewords a row, adds a child row under the capability that covers the behaviour, or, when none does, adds a new capability. Word the row for what the code now does, acceptance criterion included, and when you show that wording for approval, print it under amend's label, word for word: `AI-generated suggestion for <ID>:` (`CONVENTIONS.md` § AI-generated suggestions). The why is the user's: take it from their request, and ask for it only when the request gives none. If amend would write a doc that step 3's `uncommitted:` lines name and they haven't agreed to, ask before it does (D68).
-
-Then tag each row amend changed or added, through update-status (D64):
+For a changed or new requirement, draft the wording for what the code now does, criterion included, and preview it with amend's scripts (neither writes; the dry run needs some `--why`):
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" --docs docs --row <ID> --status <verified|built>
+A="${CLAUDE_PLUGIN_ROOT}/skills/amend/scripts"
+python3 "$A/amend.py" --docs <worktree>/docs <--change <ID> "<text>", or an addition flag> --why "<why>" --dry-run
+python3 "$A/propagate.py" --docs <worktree>/docs --ids <ID>[,<ID>...]
 ```
 
-`verified` (`✅`) only when that row's acceptance check ran on the finished code and passed: a test that asserts it was in the passing run, or you ran the check yourself (outside the project's files). Otherwise `built` (`🔵`): no tests and no other check, a check that couldn't run, or tests the user chose to leave failing. The script rolls the capability up. Don't edit PLAN: its coverage rule (`${CLAUDE_PLUGIN_ROOT}/templates/PLAN.md` § Rules) already covers a row tweak adds (D64).
+The second is for a reword only: name every phase and task it lists, `stale` (started, will be flagged) and `update` (may be edited), or say none. A new row or capability flags nothing.
 
-End by naming each doc changed, with the row's ID, its text before and after and its tag, or that no docs were updated.
+Then reply. It opens with this exact block:
 
-Done when every changed requirement has its row, HISTORY entry and tag, or the user knows no docs changed.
+```text
+Asked:        <the request in a few words>
+Changed:      <files>
+Extra:        <what wasn't asked for, or none>
+Requirements: <untouched | changed: IDs | new: capability or ID | conflicts with: IDs>
+```
+
+`conflicts with:` is a row the code contradicts that the user hasn't yet agreed to reword. Below the block give, in this order:
+
+- what is different now, in a few plain sentences;
+- the test command and its result, or that there are none or they couldn't run;
+- for each changed or new requirement, under this label word for word (`CONVENTIONS.md` § AI-generated suggestions):
+
+  ```text
+  AI-generated suggestion for <ID>:
+  - Requirement: <text>
+  - Acceptance criterion: <criterion>
+  ```
+
+- the diff in a `diff` code block, as printed (the user can't see your tool output). Over about 200 lines, give the changed files and the `git diff` command instead; give that command (the `command:` line) every time.
+
+Say that nothing is on their branch yet, and, when an uncommitted file bears on the change, that it isn't in the tweak.
+
+Done when that reply is written.
+
+### 4. The final say
+
+Ask every time (with `AskUserQuestion` if it's available), even when everything looks right. Nothing reaches the user's branch before they accept.
+
+- **accept:** merge it, docs included. With a conflict, accept means rewording the row as shown. It also approves the drafted wording.
+- **adjust:** they say how; the same agent changes it on the same branch, then back to step 3.
+- **keep the branch for later:** nothing is merged.
+- **reject:** the branch and worktree are removed.
+
+When tests fail or couldn't run, say so in the question and don't recommend accept (D69). The why of a requirement change is the user's: take it from their request, and if it gives none, ask with this question.
+
+Done when the user has picked.
+
+### 5. Accept, keep or reject
+
+**Accept.** First the docs, in the worktree, so they merge with the code:
+
+- **No `docs/REQUIREMENTS.md` in the worktree, or no requirement changed:** write no docs, and say so.
+- **A requirement changed or is new:** run amend (the Skill tool, `budhilthijm-skills:amend`, or follow `${CLAUDE_PLUGIN_ROOT}/skills/amend/SKILL.md`), telling it tweak runs it from `<worktree>`, so its § When tweak runs amend applies. It rewords a row, adds a child row or adds a capability, in the words shown above. Then tag each such row (D64):
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" --docs <worktree>/docs --row <ID> --status <verified|built>
+```
+
+`verified` (`✅`) only when that row's acceptance check ran on the finished code and passed, else `built` (`🔵`). Don't edit PLAN for a new row (D64). Commit the changed docs on the tweak branch, by name, with no Claude marks.
+
+Then run `accept <slug>` and report the merge it prints and each doc changed. On a refusal the branch is kept: say what would let it through (commit or move those files, or switch back), and run `accept <slug>` again when they say so, without repeating the docs. For a conflict with commits made since, offer adjust: the agent merges their branch into the tweak branch in the worktree and resolves it.
+
+**Keep.** Name the branch `tweak/<slug>`, its worktree and commit, and say: run `/budhilthijm-skills:tweak pick up tweak/<slug>`, or merge it by hand. Its docs are written when it is accepted.
+
+**Reject.** Run `reject <slug>`. If it lists uncommitted files in the worktree, tell the user what they are, and only then pass each to `--discard`. Give the printed commit and `git branch tweak/<slug> <commit>`, which brings it back.
+
+Done when the user knows what happened to the branch, their checkout and the docs.
