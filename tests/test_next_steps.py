@@ -22,25 +22,23 @@ def section(text, heading):
     return re.search(rf"^##+ {re.escape(heading)}\n(.*?)(?=^##+ |\Z)", text, re.M | re.S).group(1)
 
 
-class OneRelayInThreePlaces(unittest.TestCase):
+class OneRelay(unittest.TestCase):
     """The offer protocol, implement-phase's relay and update-jumppoint describe the same relay."""
 
     def setUp(self):
         self.places = {
             "offer protocol": section(read("templates/CONVENTIONS.md"), "Offer protocol"),
-            "implement-phase": section(read("skills/implement-phase/SKILL.md"), "5. JUMPPOINT on the phase branch"),
             "update-jumppoint": section(read("skills/update-jumppoint/SKILL.md"), "3. Ask the user for the next step"),
         }
 
     def test_implement_phase_points_to_the_protocol(self):
         """D19: it keeps the pointer and only what differs, the brief."""
-        body = self.places.pop("implement-phase")
+        body = section(read("skills/implement-phase/SKILL.md"), "5. JUMPPOINT on the phase branch")
         self.assertRegex(body, r"§ Offer protocol step 4")
         self.assertIn("AI-generated suggested next steps", body)
         self.assertNotRegex(body, r"(?i)one question|3–4 numbered")
 
     def test_same_relay(self):
-        del self.places["implement-phase"]
         for name, body in self.places.items():
             for what, pattern in [
                 ("first reply holds the proposals", r"`AI-generated suggested next steps:`"),

@@ -271,7 +271,7 @@ class AddCapability(unittest.TestCase):
         self.assertIn(self.block("N2", "Gamma") + "## Stretch", self.fx.read("REQUIREMENTS.md"))
 
     def test_an_empty_bucket_loses_its_none_line(self):
-        for bucket, heading, after in (("R", "In-Scope", "R"), ("N", "Non-functional", "N")):
+        for bucket, heading in (("R", "In-Scope"), ("N", "Non-functional")):
             with self.subTest(bucket=bucket):
                 empty = re.sub(rf"(^## {heading}\n).*?(?=^## )", r"\1\n_None._\n\n", REQUIREMENTS,
                                flags=re.M | re.S)
@@ -281,7 +281,7 @@ class AddCapability(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
                 body = self.fx.read("REQUIREMENTS.md").split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
                 self.assertNotIn("_None._", body)
-                self.assertRegex(body, rf"\A\n### {after}\d+: Gamma")
+                self.assertRegex(body, rf"\A\n### {bucket}\d+: Gamma")
 
     def test_retired_ids_are_counted(self):
         self.fx.write("HISTORY.md", HISTORY + "\n- **R7.1 old text:** gone\n")
@@ -784,6 +784,19 @@ class PropagateFlag(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("HISTORY", r.stderr)
         self.assertEqual(self.fx.read("phases/01-alpha/phase.md"), PHASE_FILES["phases/01-alpha/phase.md"])
+
+    def test_an_id_quoted_in_an_older_flag_is_no_reference(self):
+        older = ('**Stale:** R2.1 changed, see HISTORY entry "2026-02-01: Amended R2.1, D9 (R2.1, D9)". '
+                 "Reconcile this doc with it, then delete this line.")
+        rels = ("phases/01-alpha/phase.md", "phases/01-alpha/tasks/01-sign-in.md")
+        for rel in rels:
+            title, rest = self.fx.read(rel).split("\n", 1)
+            self.fx.write(rel, f"{title}\n\n{older}\n{rest}")
+        before = [self.fx.read(rel) for rel in rels]
+        r = self.flag("D9")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotRegex(r.stdout, r"flagged")
+        self.assertEqual([self.fx.read(rel) for rel in rels], before)
 
     def test_update_status_keeps_the_flag(self):
         self.flag()

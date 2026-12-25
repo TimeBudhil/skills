@@ -8,7 +8,7 @@ A small change has no home in the pack: either it goes through a grill, a plan a
 
 ## Solution
 
-Two new skills: `tweak` makes a quick code change and lets the docs catch up, and `get-takeaways` lists what a conversation produced. CONVENTIONS gains one table of agent models that every skill follows. amend can add queued ideas, new child rows and new capabilities. JUMPPOINT lists suggested next steps, each with its command, and gather-jumppoint can read them from a branch that isn't merged. Phase docs replace user stories with a short Behaviours list, and the stretch skill is removed.
+Two new skills: `tweak` makes a quick code change on its own branch, for the user to accept or reject, and lets the docs catch up, and `get-takeaways` lists what a conversation produced. CONVENTIONS gains one table of agent models that every skill follows. amend can add queued ideas, new child rows and new capabilities. JUMPPOINT lists suggested next steps, each with its command, and gather-jumppoint can read them from a branch that isn't merged. Phase docs replace user stories with a short Behaviours list, and the stretch skill is removed.
 
 ## Behaviours
 
@@ -16,17 +16,27 @@ Only what the R rows don't already state.
 
 **tweak**
 
-- A request that is clearly too big for a quick change warns and lets the user tweak anyway or use the full planning flow, and nothing changes before the answer. The same question applies if the agent finds this midway, with undo as a further option (R23.2, D70).
+- The change is made on `tweak/<slug>`, from the current branch's HEAD, in `.worktrees/tweak-<slug>`; a slug already in use gets a number (R23.3, D56).
+- A request that is clearly too big for a quick change warns and lets the user tweak anyway or use the full planning flow, and nothing changes before the answer. The same question applies if the agent finds this midway, with reject as a further option (R23.2, D70).
 - What the diff check finds missing goes back to the same agent; what the request needs, a test added for the change included, isn't extra (R23.5, D74).
-- Uncommitted changes in other files are left alone and kept out of the diff shown. If the tweak must edit a file that already has uncommitted changes, it asks first; docs amend would write count, GLOSSARY included (R23.3, D68).
-- A file changed while the agent ran that the agent didn't report is named as possibly the user's and asked about; one that is theirs is left by `undo` (R23.3, D68).
-- A potential conflict with a row, found before the code or in the finished diff, is shown with the row's ID, its text and what differs, with the options reword, adjust the tweak or stop. No conflict means no question (R23.4, D71).
-- With the reword option, the phases and tasks that would be flagged stale or updated are listed first (R23.4).
-- If tests still fail after the agent tried to fix them, tweak shows the failures and asks the user what to do. No docs change before that answer (R23.3).
+- Uncommitted work isn't in the branch. If the change needs a file that has some (docs accepting would write count), tweak asks first: go ahead from the last commit, or stop and commit (R23.3, D68).
+- A potential conflict with a row, found before the code or in the finished diff, is shown with the row's ID, its text and what differs; accepting then means rewording the row as shown. No conflict means no question (R23.4, D71).
+- With a reword, the phases and tasks that would be flagged stale or updated are listed with the drafted wording (R23.4).
+- The final question is asked every time: accept, adjust (same agent, same branch, then checked again), keep the branch for later, or reject. Accepting approves the drafted wording too (R23.5, D56).
+- Accepting is for the commit shown, so a commit added since is refused. The tweak's branch is brought up to date with the user's branch in the worktree; a conflict changes nothing and names the files, and new commits mean the tests run again, with the final say repeated if they fail or the change now differs (R23.3, D56).
+- The docs are written after that, on the tweak's branch, once: a branch that already wrote them says so. The user's branch is only fast-forwarded, and only the pack's docs (REQUIREMENTS, HISTORY, GLOSSARY, PLAN, phases) may have been added since the commit shown (R23.4, D56).
+- It refuses, with the branch kept, after a branch switch, once the branch was rewritten (the user is told before the final say and offered a redo, keep or reject), over uncommitted, untracked or ignored files, or with uncommitted changes in the worktree (R23.3, D56).
+- Every doc accepting will change is named at the final say (R23.4).
+- Ignored files in the tweak's worktree are listed, and any made since the start are deleted only after the user was told (R23.3, D56).
+- A kept tweak's tests run again when it is picked up (R23.3).
+- Keep records what was asked and why, so a new window can pick the tweak up (R23.3, D56).
+- Reject removes only a branch and worktree tweak made, prints the commit, and refuses over uncommitted changes the user hasn't been told about (R23.3, D56).
+- Detached HEAD, a repository with no commits, a folder outside Git and a branch named `tweak` are refused. Submodules aren't covered, and tweak says so (R23.3).
+- If the tests fail or can't run, for example for want of an ignored file, tweak says so and doesn't recommend accepting; it copies no ignored file and installs nothing without a yes (R23.3, D69).
 - With no tests in the project, tweak says so, and a changed row is tagged `🔵` unless its acceptance check was run another way (R23.3, R23.4).
 - With no `docs/REQUIREMENTS.md`, tweak makes the code change and says no docs were updated (R23.4).
 - The why is asked for only when the request gives none (R23.4).
-- tweak never offers update-jumppoint, and neither does amend when tweak runs it (R23.4).
+- tweak never offers update-jumppoint, and neither does amend when tweak runs it (R23.4). It never pushes (D56).
 
 **get-takeaways**
 
@@ -63,8 +73,9 @@ Only what the R rows don't already state.
 
 ## Implementation Decisions
 
-- **tweak's split:** the main window asks before coding only when needed (D70), compares the change with the likely rows (D71) and notes which files already have uncommitted changes (D68). One Sonnet agent then writes the code and any test and runs the project's tests (D63). The main window checks the diff against the request and the rows (D74), shows it with the test result, and never commits (D56).
-- **tweak's docs step:** runs after the code, only after tests pass, or after the user's answer when they don't (D69). The finished diff was already compared with the rows (D74); it goes through amend: a reword, a new child or a new capability (D57). If no requirement changed, the step is skipped.
+- **tweak's split:** the main window asks before coding only when needed (D70), compares the request with the likely rows (D71) and makes the branch and worktree with tweak's script. One Sonnet agent then writes, tests and commits there, with no Claude marks (D63). The main window checks the branch's diff against the request and the rows (D74), summarizes it and asks for the final say (D56).
+- **tweak's script:** `tweak_git.py` (`start`, `diff`, `ready`, `accept`, `reject`, `keep`, `list`) holds the safety rules. It changes the user's checkout only through accept's fast-forward, forces no merge or checkout, and marks the branches it makes in their git config.
+- **tweak's docs step:** runs only after the user accepts and the branch is up to date, on the tweak's branch, so code and docs arrive together. It goes through amend: a reword, a new child or a new capability (D57). If no requirement changed, the step is skipped.
 - **tweak's status tag:** tweak passes the row and its new tag to update-status, which stays the only writer of tags and rolls the capability up. This needs a way to set one row without a task (D64).
 - **PLAN coverage for tweak's rows:** PLAN isn't edited. The coverage check counts a built row under any phase that lists its capability, or children of it (D64), and a capability whose live rows are all built needs no phase (D73). A row the user adds through amend by hand starts `⬜` and is placed in a phase as today.
 - **amend's additions:** three new modes in its script, for a queued idea (D54), a child row and a capability with its first row (D55). Each takes the next free ID and writes HISTORY first, as its other modes do.
@@ -92,10 +103,11 @@ Only what the R rows don't already state.
   - R11.4: one request adds one S line and one HISTORY entry.
   - R11.5: a new child takes the next free ID, no other row's text changes, and the refusals write nothing.
   - R11.6: a new capability takes the next free number, counting retired ones, and the refusals write nothing.
-  - R23.1, R23.3, R23.5: a tweak changes the code through one agent started on Sonnet, creates no phase or task file, and leaves HEAD unchanged.
+  - R23.1, R23.3, R23.5: a tweak changes the code through one agent started on Sonnet, on its own branch, creates no phase or task file, and leaves the checkout as it was until accept.
   - R23.2: an addition needing a new capability is built and recorded through amend; a clearly too-big request changes no file before the user chooses.
-  - R23.5: the reply opens with the Asked, Changed, Extra and Conflicts block, and an extra change or a conflict is asked about.
-  - R23.4: a bug fix leaves no docs change; a behaviour change leaves its row, the right tag and one HISTORY entry.
+  - R23.5: the reply opens with the Asked, Changed, Extra and Requirements block and the final question is asked.
+  - R23.3, D56: unit tests run tweak's script on real repositories for each of its safety rules.
+  - R23.4: a rejected fix leaves the checkout, branch and docs as before; an accepted behaviour change merges its code, row, tag and one HISTORY entry together.
   - R24.1, R24.2: the reply has three lists, an unanswered Claude idea carries the mark, and no file is read or written.
   - R25.1, R25.2: every place a skill starts an agent has a row in the table and points to it.
   - R25.3: an override line changes both roles' models; a malformed one is reported and ignored.

@@ -48,6 +48,9 @@ META_RE = re.compile(r"^_Written .*status `(?P<tag>.)`_$", re.M)
 PLAN_ROW_RE = re.compile(r"^\| (?P<nn>\d\d) \| (?P<name>[^|]*) \| (?P<rids>[^|]*) \|.*\| `(?P<tag>.)` \|$", re.M)
 
 
+STALE_LINE_RE = re.compile(r"^\*\*Stale:\*\*.*$", re.M)
+
+
 class Refused(Exception):
     pass
 
@@ -70,6 +73,7 @@ class Ref:
         self.rx = re.compile(r"(?<![A-Za-z0-9.])(?:" + "|".join(alts) + ")")
 
     def search(self, text):
+        text = STALE_LINE_RE.sub("", text)  # a flag quotes IDs; that isn't relying on them
         if self.rx.search(text):
             return True
         if self.num:

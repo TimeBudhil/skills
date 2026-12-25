@@ -106,10 +106,10 @@ Behaviour that no existing capability covers, with its first child row. A larger
 
 ## When tweak runs amend
 
-tweak calls amend for what its code change rewords or adds (D57): a row, a child row or a new capability. The steps above apply, with these exceptions. tweak has the finished code and may have the user's why from their request, so ask only for what's still missing. The text still needs approval: unless the user has already approved these exact words, requirement and criterion, show them as in § Showing drafted wording and wait before writing.
+tweak calls amend once the user has accepted a tweak, for what its code rewords or adds (D57): a row, a child row or a new capability. Every `docs` path here, `--docs` included, is the `docs:` folder in the tweak's worktree that tweak names, never the user's checkout, so the docs are committed on the tweak's branch and merge with the code. The steps above apply, with these exceptions. The user's accept approved the wording tweak showed, so don't ask again: write exactly those words, and only if they have to differ show the new ones and wait. The why is the user's, from their request or their answer; ask only if there is none.
 
 - **Always:** skip step 11. There is no JUMPPOINT offer.
-- **A reword:** tweak has already previewed it (amend.py `--dry-run`, propagate.py without `--flag`) and shown the user the new words and every phase and task to be updated or flagged, so step 3 doesn't ask again. If the words to write differ from the ones they approved, show the new words with that list and wait. Step 6 still flags the started work that relies on the row, and step 7 updates the unstarted docs.
+- **A reword:** tweak has already previewed it (amend.py `--dry-run`, propagate.py without `--flag`) and shown the user every phase and task to be updated or flagged. Step 6 still flags the started work that relies on the row, and step 7 updates the unstarted docs.
 - **A new child row or capability:** skip steps 6, 7 and 8. It changes no existing text and the behaviour is already built, so it writes no stale flag, and PLAN isn't edited: once tweak has tagged the row, PLAN's coverage rule (`templates/PLAN.md` § Rules) already covers it (D64).
 
 A row the user adds by hand is flagged and placed as § Additions says.
