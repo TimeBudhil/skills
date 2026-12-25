@@ -227,12 +227,12 @@ _Last updated: 2026-12-24_
 | R23.4 | Updates docs only when a requirement is reworded or added, through amend; otherwise leaves docs/ untouched (D57) | A pure bug fix leaves no docs/ diff; a behaviour change leaves its row and one HISTORY entry | `⬜` |
 | R23.5 | Starts one Sonnet agent to write the change; the main window agrees the change with the user and shows the result (D63) | On a fixture run, the edits come from one agent started on Sonnet | `⬜` |
 
-### R24: get-takeaways `⬜`
+### R24: get-takeaways `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R24.1 | Lists the current conversation's potential features, decisions and action items as three plain lists in chat, one line per item (D53) | After a prototype conversation, the reply has the three lists; an empty one says none | `⬜` |
-| R24.2 | Reads no docs and writes no files, so it works in a project without the pack's docs (D53) | The transcript shows no file read or written; it runs in an empty folder | `⬜` |
+| R24.1 | Lists the current conversation's potential features, decisions and action items as three plain lists in chat, one line per item (D53) | After a prototype conversation, the reply has the three lists; an empty one says none | `🟡` |
+| R24.2 | Reads no docs and writes no files, so it works in a project without the pack's docs (D53) | The transcript shows no file read or written; it runs in an empty folder | `🟡` |
 
 ### R25: Agent models `🟡`
 
