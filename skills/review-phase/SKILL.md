@@ -73,7 +73,7 @@ Done when you have the list of standards files (with `CODING_STANDARDS.md` or `C
 
 ### 4. Spawn both sub-agents in parallel
 
-Issue both sub-agent calls together, in the foreground, and collect the reports they return. Each finding in both briefs uses one line, and only findings are listed (nothing for items that are met):
+Issue both sub-agent calls together, in the foreground, on the models `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Agent models gives `Spec reviewer` and `Standards reviewer`, and collect the reports they return. Each finding in both briefs uses one line, and only findings are listed (nothing for items that are met):
 
 `- <file>[:line] · <R-id or task NN or the standard broken> · <finding> (hard | judgement)`
 
