@@ -5,7 +5,11 @@
   diff <slug>                  what the branch changed since it started, and what is uncommitted
   accept <slug>                merge the branch into the one it started from, then remove it
   reject <slug> [--discard P…] remove the branch and worktree; prints the commit to recover it
+  keep <slug> "<request>"      record what was asked and why, for a later window to pick up
   list                         the tweaks still open
+
+A slug already in use gets a number (`x`, `x-2`, ...). A detached HEAD, a repository with no
+commits and a folder outside Git are refused.
 
 The user's checkout changes only through accept's merge. accept and reject act only on a
 branch this script made (it marks them in the branch's git config), and neither a merge
@@ -174,6 +178,8 @@ def cmd_diff(a):
     t = Tweak(a.slug)
     base = t.diff_base()
     print(f"branch: {t.branch}\ninto: {t.into}\nworktree: {t.worktree}\ncommit: {t.tip}")
+    if config(t.branch, "tweakRequest"):
+        print(f"request: {config(t.branch, 'tweakRequest')}")
     print(f"command: git diff {base} {t.tip}")
     for p in names("diff", "--name-only", "--no-renames", "-z", base, t.tip):
         print(f"changed: {p}")
@@ -195,7 +201,15 @@ def cmd_list(a):
         except Refused:
             continue
         found.append(f"{branch} into {t.into} worktree {t.worktree}")
+        if config(branch, "tweakRequest"):
+            found.append(f"  request: {config(branch, 'tweakRequest')}")
     print("\n".join(found) or "none")
+
+
+def cmd_keep(a):
+    t = Tweak(a.slug)
+    git("config", "--local", f"branch.{t.branch}.tweakRequest", " ".join(a.request.split()))
+    print(f"kept: {t.branch}\nworktree: {t.worktree}\ncommit: {t.tip}")
 
 
 # ---- accept -----------------------------------------------------------------------
@@ -345,13 +359,16 @@ def main(argv=None):
         p.add_argument("slug")
         if command == "reject":
             p.add_argument("--discard", nargs="+", default=[], metavar="PATH")
+    p = sub.add_parser("keep")
+    p.add_argument("slug")
+    p.add_argument("request")
     sub.add_parser("list")
     a = ap.parse_args(argv)
     try:
         if a.command != "start" and git("rev-parse", "--git-dir", ok=(0, 128)).returncode:
             raise Refused("not a git repository")
         {"start": cmd_start, "diff": cmd_diff, "accept": cmd_accept,
-         "reject": cmd_reject, "list": cmd_list}[a.command](a)
+         "reject": cmd_reject, "keep": cmd_keep, "list": cmd_list}[a.command](a)
     except Refused as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2

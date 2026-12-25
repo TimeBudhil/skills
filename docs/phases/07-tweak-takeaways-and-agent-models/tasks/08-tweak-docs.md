@@ -8,9 +8,9 @@
 
 **Status:** `✅` verified (branch `phase/07-tweak-takeaways-and-agent-models`)
 
-- [ ] R23.4's criterion holds in headless runs: a rejected fix leaves docs as they were; an accepted behaviour change merges its row and one HISTORY entry with its code.
+- [x] R23.4's criterion holds in headless runs: a rejected fix leaves docs as they were; an accepted behaviour change merges its row and one HISTORY entry with its code.
 - [ ] The changed row is `✅` when its acceptance check ran and passed, and `🔵` when it couldn't run; its capability's tag is rolled up.
 - [x] Tagging a row that is retired or doesn't exist is refused with nothing written.
 - [x] The coverage check accepts a built row whose capability, or its children, a phase already lists, and still reports an unstarted row in no phase.
-- [ ] The instructions say that with no REQUIREMENTS no docs are written, and no run offers update-jumppoint.
+- [x] The instructions say that with no REQUIREMENTS no docs are written, and no run offers update-jumppoint.
 - [x] All the pack's unit and static tests pass.

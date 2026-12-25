@@ -24,6 +24,7 @@ Only what the R rows don't already state.
 - With a reword, the phases and tasks that would be flagged stale or updated are listed with the drafted wording (R23.4).
 - The final question is asked every time: accept, adjust (same agent, same branch, then checked again), keep the branch for later, or reject. Accepting approves the drafted wording too (R23.5, D56).
 - Accept writes the docs on the tweak's branch, merges it (fast-forward when it can) and removes the branch and worktree. It refuses, with the branch kept, after a branch switch, on a merge conflict, over uncommitted, untracked or ignored files, or with uncommitted changes in the worktree (R23.3, D56).
+- Keep records what was asked and why, so a new window can pick the tweak up (R23.3, D56).
 - Reject removes only a branch and worktree tweak made, prints the commit, and refuses over uncommitted changes the user hasn't been told about (R23.3, D56).
 - Detached HEAD, a repository with no commits and a folder outside Git are refused. Submodules aren't covered, and tweak says so (R23.3).
 - If the tests fail or can't run, for example for want of an ignored file, tweak says so and doesn't recommend accepting; it copies no ignored file and installs nothing without a yes (R23.3, D69).
@@ -68,7 +69,7 @@ Only what the R rows don't already state.
 ## Implementation Decisions
 
 - **tweak's split:** the main window asks before coding only when needed (D70), compares the request with the likely rows (D71) and makes the branch and worktree with tweak's script. One Sonnet agent then writes, tests and commits there, with no Claude marks (D63). The main window checks the branch's diff against the request and the rows (D74), summarizes it and asks for the final say (D56).
-- **tweak's script:** `tweak_git.py` (`start`, `diff`, `accept`, `reject`, `list`) holds the safety rules. It changes the user's checkout only through accept's merge, forces no merge or checkout, and marks the branches it makes in their git config. It replaces the snapshot and undo script, whose restoring could lose uncommitted work.
+- **tweak's script:** `tweak_git.py` (`start`, `diff`, `accept`, `reject`, `keep`, `list`) holds the safety rules. It changes the user's checkout only through accept's merge, forces no merge or checkout, and marks the branches it makes in their git config. It replaces the snapshot and undo script, whose restoring could lose uncommitted work.
 - **tweak's docs step:** runs only after the user accepts (D69), on the tweak's branch, so code and docs merge together. It goes through amend: a reword, a new child or a new capability (D57). If no requirement changed, the step is skipped.
 - **tweak's status tag:** tweak passes the row and its new tag to update-status, which stays the only writer of tags and rolls the capability up. This needs a way to set one row without a task (D64).
 - **PLAN coverage for tweak's rows:** PLAN isn't edited. The coverage check counts a built row under any phase that lists its capability, or children of it (D64), and a capability whose live rows are all built needs no phase (D73). A row the user adds through amend by hand starts `⬜` and is placed in a phase as today.

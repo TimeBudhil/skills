@@ -13,6 +13,7 @@ python3 "$W" start "<a few words>"   # branch tweak/<slug> from HEAD, in .worktr
 python3 "$W" diff <slug>             # what the branch changed, anything uncommitted, the diff
 python3 "$W" accept <slug>           # merge into the branch it started from, then remove it
 python3 "$W" reject <slug>           # remove the branch and worktree, print the commit
+python3 "$W" keep <slug> "<request>" # record what was asked and why
 python3 "$W" list                    # tweaks still open
 ```
 
@@ -21,7 +22,7 @@ A `refused:` line (exit 2) means that command changed nothing, unless it says ot
 - **If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md.** Set `CLAUDE_PLUGIN_ROOT` to that absolute path before running a script.
 - **REQUIREMENTS,** when there is one, is read only by grep, never whole.
 - **Free-text answers:** on `/huh`, `/wait-what` or `?`, follow `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Free-text answers.
-- **A kept tweak:** `list`, then continue from step 3. Its earlier agent may be gone: brief a new one for anything more.
+- **A kept tweak:** `list`, then `diff <slug>`, and continue from step 3. Its `request:` line is what was asked and why; without one, read the branch's commit messages and ask for the why if a requirement changes. Its earlier agent may be gone: brief a new one for anything more.
 
 ## Process
 
@@ -73,7 +74,7 @@ python3 "$A/propagate.py" --docs <worktree>/docs --ids <ID>[,<ID>...]
 
 The second is for a reword only: name every phase and task it lists, `stale` (started, will be flagged) and `update` (may be edited), or say none. A new row or capability flags nothing.
 
-Then reply. It opens with this exact block:
+Then reply. Its first line is `Asked:`, in this exact block: no sentence, heading or greeting comes before it.
 
 ```text
 Asked:        <the request in a few words>
@@ -126,9 +127,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" --
 
 `verified` (`✅`) only when that row's acceptance check ran on the finished code and passed, else `built` (`🔵`). Don't edit PLAN for a new row (D64). Commit the changed docs on the tweak branch, by name, with no Claude marks.
 
-Then run `accept <slug>` and report the merge it prints and each doc changed. On a refusal the branch is kept: say what would let it through (commit or move those files, or switch back), and run `accept <slug>` again when they say so, without repeating the docs. For a conflict with commits made since, offer adjust: the agent merges their branch into the tweak branch in the worktree and resolves it.
+Then run `accept <slug>` and report the merge it prints and each doc changed. On a refusal the branch is kept: say what would let it through (commit or move those files, or switch back). That is theirs to do: don't offer to commit, restore or move their files yourself, and never suggest discarding them. Run `accept <slug>` again when they say so, without repeating the docs. For a conflict with commits made since, offer adjust: the agent merges their branch into the tweak branch in the worktree and resolves it.
 
-**Keep.** Name the branch `tweak/<slug>`, its worktree and commit, and say: run `/budhilthijm-skills:tweak pick up tweak/<slug>`, or merge it by hand. Its docs are written when it is accepted.
+**Keep.** Run `keep <slug> "<the request, any adjustments, and the user's why>"`, so a new window can pick it up. Name the branch `tweak/<slug>`, its worktree and commit, and say: run `/budhilthijm-skills:tweak pick up tweak/<slug>`, or merge it by hand. Its docs are written when it is accepted.
 
 **Reject.** Run `reject <slug>`. If it lists uncommitted files in the worktree, tell the user what they are, and only then pass each to `--discard`. Give the printed commit and `git branch tweak/<slug> <commit>`, which brings it back.
 

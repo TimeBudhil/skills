@@ -226,6 +226,23 @@ class Diff(Repo):
         self.assertEqual(out.strip(), f"tweak/{name} into main worktree {wt}")
 
 
+class Keep(Repo):
+    def test_records_the_request_for_a_new_window(self):
+        name, wt = self.tweak()
+        before = self.state()
+        out = self.script("keep", name, "clear all notes,\nso I can start over")
+        self.assertIn(f"kept: tweak/{name}", out)
+        self.assertIn(wt, out)
+        self.assertEqual(self.state(), before)
+        request = "request: clear all notes, so I can start over"
+        self.assertIn(request, self.script("list").splitlines()[1].strip())
+        self.assertIn(request, self.script("diff", name).splitlines())
+
+    def test_only_a_branch_tweak_made(self):
+        self.git("branch", "tweak/mine")
+        self.assertIn("not made by tweak", self.script("keep", "mine", "x", code=2))
+
+
 class Accept(Repo):
     def refused(self, name, *words):
         """Refused: nothing of the user's changed and the branch and worktree are kept."""
@@ -479,6 +496,14 @@ class Skill(unittest.TestCase):
                       "Extra:        <what wasn't asked for, or none>\n"
                       "Requirements: <untouched | changed: IDs | new: capability or ID | conflicts with: IDs>", check)
 
+    def test_nothing_comes_before_the_block(self):
+        check = step(self.text, "Check and summarize")
+        self.assertRegex(check, r"(?i)first line is `Asked:`[^\n]*no sentence[^\n]*before")
+
+    def test_a_refused_accept_leaves_the_users_files_to_the_user(self):
+        end = step(self.text, "Accept, keep or reject")
+        self.assertRegex(end, r"(?i)theirs to do[^\n]*don't offer to[^\n]*never suggest discarding")
+
     def test_checks_the_branch_itself(self):
         """D74."""
         check = step(self.text, "Check and summarize")
@@ -504,6 +529,14 @@ class Skill(unittest.TestCase):
         self.assertRegex(say, r"(?i)conflict[^\n]*accept means rewording")
         self.assertRegex(say, r"(?i)nothing reaches[^\n]*before[^\n]*accept")
         self.assertRegex(say, r"(?i)tests? fail")
+
+    def test_a_kept_tweak_can_be_picked_up_in_a_new_window(self):
+        self.assertRegex(self.text, r"(?m)^- \*\*A kept tweak:\*\*[^\n]*`list`[^\n]*`diff <slug>`[^\n]*`request:`")
+        self.assertRegex(step(self.text, "Accept, keep or reject"), r"\*\*Keep\.\*\*[^\n]*`keep <slug> \"<[^\n]*why")
+
+    def test_says_what_to_do_when_tests_fail_are_missing_or_the_change_grows(self):
+        self.assertRegex(step(self.text, "Build"), r"(?i)\*\*Too big:\*\*[^\n]*ask[^\n]*reject")
+        self.assertRegex(step(self.text, "Check and summarize"), r"(?i)that there are none")
 
     def test_accept_writes_docs_in_the_worktree_then_merges(self):
         """R23.4, D57, D64."""

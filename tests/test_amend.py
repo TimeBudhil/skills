@@ -785,6 +785,19 @@ class PropagateFlag(unittest.TestCase):
         self.assertIn("HISTORY", r.stderr)
         self.assertEqual(self.fx.read("phases/01-alpha/phase.md"), PHASE_FILES["phases/01-alpha/phase.md"])
 
+    def test_an_id_quoted_in_an_older_flag_is_no_reference(self):
+        older = ('**Stale:** R2.1 changed, see HISTORY entry "2026-02-01: Amended R2.1, D9 (R2.1, D9)". '
+                 "Reconcile this doc with it, then delete this line.")
+        rels = ("phases/01-alpha/phase.md", "phases/01-alpha/tasks/01-sign-in.md")
+        for rel in rels:
+            title, rest = self.fx.read(rel).split("\n", 1)
+            self.fx.write(rel, f"{title}\n\n{older}\n{rest}")
+        before = [self.fx.read(rel) for rel in rels]
+        r = self.flag("D9")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotRegex(r.stdout, r"flagged")
+        self.assertEqual([self.fx.read(rel) for rel in rels], before)
+
     def test_update_status_keeps_the_flag(self):
         self.flag()
         r = subprocess.run([sys.executable, UPDATE_STATUS, "--docs", self.fx.docs, "--phase", "01",
