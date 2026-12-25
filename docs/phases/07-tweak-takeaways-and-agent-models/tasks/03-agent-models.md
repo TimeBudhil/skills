@@ -6,7 +6,7 @@
 
 **Covers:** R25.1, R25.2, R25.3
 
-**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t03`)
+**Status:** `✅` verified (branch `phase/07-tweak-takeaways-and-agent-models`)
 
 - [x] R25.1's criterion holds: a static check finds every place a skill or CONVENTIONS starts an agent and matches it to a table row.
 - [x] Each of those places points to the table and names no model itself.
