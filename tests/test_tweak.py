@@ -451,11 +451,23 @@ class Skill(unittest.TestCase):
     def test_frontmatter_name(self):
         self.assertRegex(self.text, r"\A---\nname: tweak\n")
 
-    def test_new_capability_stops_and_names_the_full_flow(self):
+    def test_takes_fixes_changes_and_additions(self):
         """R23.2, D55."""
-        self.assertRegex(self.text, r"(?i)new capability[^\n]*change no file[^\n]*start no agent")
-        for name in ("grill-requirements", "to-plan", "to-phase-doc", "to-tasks", "implement-phase"):
-            self.assertIn(name, self.text)
+        size = step(self.text, "Check the size")
+        self.assertRegex(size, r"(?i)addition, including one that needs a new capability")
+        self.assertNotRegex(self.text, r"(?i)new capability[^\n]*stops here")
+
+    def test_clearly_too_big_is_the_users_choice(self):
+        size = step(self.text, "Check the size")
+        self.assertRegex(size, r"(?i)clearly too big[^\n]*let the user choose")
+        self.assertRegex(size, r"(?i)go ahead as a tweak anyway[^\n]*full planning flow")
+        self.assertRegex(size, r"(?i)change no file and start no agent before they answer")
+
+    def test_no_standing_go_ahead_question(self):
+        say = step(self.text, "Say what will change, then start")
+        self.assertRegex(say, r"(?i)don't wait for a go-ahead")
+        self.assertRegex(say, r"(?i)read more than one way")
+        self.assertRegex(say, r"(?i)uncommitted changes[^\n]*ask before")
 
     def test_one_agent_writes_on_the_writer_model(self):
         """R23.5, D63."""
@@ -476,7 +488,7 @@ class Skill(unittest.TestCase):
     def test_asks_when_tests_fail_or_the_change_is_too_big(self):
         """D55, D69."""
         self.assertRegex(self.text, r"(?i)\*\*Tests still fail\*\*[^\n]*ask the user")
-        self.assertRegex(self.text, r"(?i)\*\*Too big\*\*[^\n]*ask the user")
+        self.assertRegex(self.text, r"(?i)\*\*Too big\*\*[^\n]*ask the user[^\n]*undo")
 
     def test_keeps_the_agent_out_of_ignored_files_and_states_the_limit(self):
         self.assertRegex(self.text, r"> Make one code change[^\n]*Don't edit or create ignored files")
@@ -512,6 +524,14 @@ class Conflicts(unittest.TestCase):
         self.assertLess(titles.index("Compare with the requirements"), titles.index("Update the docs"))
         self.assertRegex(self.step, r"grep -nE")
 
+    def test_no_conflict_means_no_question(self):
+        self.assertRegex(self.step, r"(?i)no conflict means no question")
+
+    def test_compared_again_once_before_anything_is_shown(self):
+        check = step(self.text, "Check the diff yourself, then show it")
+        self.assertRegex(check, r"(?i)\*\*Conflict:\*\*[^\n]*stop with `undo")
+        self.assertNotIn("Compare again", step(self.text, "Update the docs"))
+
     def test_says_what_differs_and_offers_the_choices(self):
         self.assertRegex(self.step, r"(?i)the row's ID, its current text[^\n]*what differs")
         for choice in (r"(?i)reword the row through amend", r"(?i)adjust the tweak", r"(?i)\bstop\b"):
@@ -531,9 +551,23 @@ class DocsStep(unittest.TestCase):
     def test_leaves_docs_alone_when_no_requirement_changed(self):
         self.assertRegex(self.step, r"(?i)bug fix[^\n]*leave `docs/` untouched")
 
+    def test_amend_owns_the_add_child_call(self):
+        """tweak hands the docs to amend and never calls amend.py --add-child itself,
+        so the flag is matched in amend, which tweak's step names."""
+        self.assertNotIn("--add-child", read(SKILL))
+        amend = read(os.path.join(ROOT, "skills", "amend", "SKILL.md"))
+        self.assertIn("--add-child", amend.split("### A new child row", 1)[1])
+        self.assertIn("§ When tweak runs amend", self.step)
+
+    def test_amend_rewords_adds_a_row_or_adds_a_capability(self):
+        self.assertRegex(self.step, r"(?i)rewords a row, adds a child row[^\n]*adds a new capability")
+
+    def test_asks_the_why_only_when_the_request_gives_none(self):
+        self.assertRegex(self.step, r"(?i)ask for it only when the request gives none")
+
     def test_goes_through_amend_then_tags_the_row(self):
         self.assertIn("budhilthijm-skills:amend", self.step)
-        self.assertRegex(self.step, r"--add-child|new child row")
+        self.assertRegex(self.step, r"child row")
         self.assertRegex(self.step, r"update_status\.py\S* --docs docs --row")
         self.assertRegex(self.step, r"`✅`[^\n]*acceptance[^\n]*ran[^\n]*passed[^\n]*`🔵`")
 
@@ -552,8 +586,11 @@ class AmendUnderTweak(unittest.TestCase):
         self.assertRegex(self.section, r"(?i)skip step 11")
 
     def test_a_new_child_writes_no_stale_flags_and_is_not_placed_in_a_phase(self):
-        self.assertRegex(self.section, r"(?i)new child[^\n]*skip steps 6[^\n]*8")
+        self.assertRegex(self.section, r"(?i)new child row or capability[^\n]*skip steps 6[^\n]*8")
         self.assertRegex(self.section, r"(?i)no stale flag")
+
+    def test_a_reword_was_previewed(self):
+        self.assertRegex(self.section, r"(?i)reword[^\n]*amend\.py `--dry-run`[^\n]*propagate\.py[^\n]*without `--flag`")
 
     def test_a_reword_is_still_flagged(self):
         self.assertRegex(self.section, r"(?i)reword[^\n]*step 6[^\n]*flag")
@@ -562,6 +599,100 @@ class AmendUnderTweak(unittest.TestCase):
         text = read(os.path.join(ROOT, "templates", "CONVENTIONS.md"))
         offer = text.split("## Offer protocol", 1)[1].split("\n## ", 1)[0]
         self.assertRegex(offer, r"\*\*tweak's exception\*\*[^\n]*amend[^\n]*no offer")
+
+
+class BlastRadius(unittest.TestCase):
+    """A reword's stale flags and updates are shown before the user approves it."""
+
+    def setUp(self):
+        self.text = read(SKILL)
+
+    def test_previewed_with_amends_scripts_before_the_user_picks(self):
+        compare = step(self.text, "Compare with the requirements")
+        self.assertRegex(compare, r"amend\.py\S* --docs docs --change [^\n]*--dry-run")
+        preview = re.search(r"^python3 [^\n]*propagate\.py[^\n]*$", compare, re.M)
+        self.assertIsNotNone(preview)
+        self.assertNotIn("--flag", preview.group(0))
+        self.assertRegex(compare, r"(?i)every phase and task[^\n]*stale")
+
+    def test_previewed_docs_count_as_docs_the_tweak_writes(self):
+        """D68."""
+        say = step(self.text, "Say what will change, then start")
+        self.assertRegex(say, r"Docs the tweak will write count too[^\n]*GLOSSARY[^\n]*phase doc[^\n]*task file[^\n]*preview")
+
+    def test_writer_reads_no_docs_beyond_its_brief(self):
+        self.assertRegex(self.text, r"> Make one code change[^\n]*Don't read anything under `docs/` beyond")
+
+
+class SelfCheck(unittest.TestCase):
+    """D74: tweak checks the finished diff itself before showing it."""
+
+    def setUp(self):
+        self.text = read(SKILL)
+        self.check = step(self.text, "Check the diff yourself, then show it")
+
+    def test_after_the_agent_and_before_the_docs(self):
+        titles = re.findall(r"^### \d+\. (.*)$", self.text, re.M)
+        at = titles.index("Check the diff yourself, then show it")
+        self.assertLess(titles.index("Check the result"), at)
+        self.assertLess(at, titles.index("Update the docs"))
+
+    def test_compares_with_the_request_and_the_rows(self):
+        self.assertRegex(self.check, r"(?i)against the request[^\n]*extra")
+        self.assertRegex(self.check, r"(?i)against the requirements[^\n]*grep the rows")
+        self.assertRegex(self.check, r"(?i)needs to work isn't extra[^\n]*input checks[^\n]*test the agent added")
+        self.assertRegex(self.check, r"(?i)missing[^\n]*send the same agent on[^\n]*check again")
+
+    def test_the_exact_block(self):
+        self.assertIn("Asked:     <the request in a few words>\nChanged:   <files>\n"
+                      "Extra:     <what wasn't asked for, or none>\nConflicts: <row IDs, or none>", self.check)
+        self.assertRegex(self.check, r"Done when the reply opens with the `Asked:`")
+
+    def test_asks_before_done_or_docs(self):
+        self.assertRegex(self.check, r"(?i)don't call the work done or touch docs until they answer")
+        self.assertRegex(self.check, r"(?i)\*\*Extra:\*\* keep it, adjust it[^\n]*undo")
+
+    def test_no_announcement_rule_is_left(self):
+        self.assertNotIn("Changing:", self.text)
+
+    def test_says_when_it_asks_before_coding(self):
+        say = step(self.text, "Say what will change, then start")
+        self.assertRegex(say, r"Besides a clearly too-big request[^\n]*conflict[^\n]*only in these two cases")
+
+
+class LabelElsewhere(unittest.TestCase):
+    """D72: a breakdown, a mapping and the rest carry the label."""
+
+    def test_skills_that_show_claudes_drafts(self):
+        for name, pattern in (("to-tasks", r"breakdown under the line `AI-generated suggestion:`"),
+                              ("restructure", r"mapping under the line `AI-generated suggestion:`"),
+                              ("to-plan", r"The AI-generated suggestion in step 2"),
+                              ("update-jumppoint", r"rules for the AI-generated suggestions"),
+                              ("tweak", r"smaller first step[^\n]*`AI-generated suggestion:`")):
+            with self.subTest(skill=name):
+                self.assertRegex(read(os.path.join(ROOT, "skills", name, "SKILL.md")), pattern)
+
+    def test_amends_description_names_the_new_capability(self):
+        text = read(os.path.join(ROOT, "skills", "amend", "SKILL.md"))
+        self.assertRegex(text, r"(?m)^description:.*add a new capability")
+
+
+class DraftedWordingLabel(unittest.TestCase):
+    """The exact label is given in a sample, so there is nothing to paraphrase."""
+
+    def test_tweak_prints_it_on_the_reword_option_and_at_approval(self):
+        text = read(SKILL)
+        compare = step(text, "Compare with the requirements")
+        self.assertRegex(compare, r"(?m)^\s*AI-generated suggestion for R2\.1:$")
+        self.assertRegex(compare, r"word for word\*?\*? \(`CONVENTIONS\.md` § AI-generated suggestions\)")
+        self.assertIn("`AI-generated suggestion for <ID>:`", step(text, "Update the docs"))
+
+    def test_amend_prints_it_wherever_it_shows_a_draft(self):
+        text = read(os.path.join(ROOT, "skills", "amend", "SKILL.md"))
+        shown = text.split("## Showing drafted wording\n", 1)[1].split("\n## ", 1)[0]
+        self.assertRegex(shown, r"(?m)^AI-generated suggestion for <ID>:$")
+        self.assertIn("§ AI-generated suggestions", shown)
+        self.assertEqual(text.count("as in § Showing drafted wording"), 4)
 
 
 class ReadmeRow(unittest.TestCase):

@@ -71,6 +71,10 @@ A phase is archived once every one of its tasks is `✅` (update-status reports 
 
 The phase's number is never reused. Anything that pointed into the deleted folder points to the HISTORY entry instead.
 
+## AI-generated suggestions
+
+Anything Claude came up with for the user to take or leave (a next step, a row's new wording, a mapping, a breakdown) is called an AI-generated suggestion wherever the user or a doc sees it. What the user writes or adopts is theirs and carries no such label. A plain verb ("suggest running X") and a quoted command stay as they are. A doc written earlier with `suggested` or `proposed` means the same.
+
 ## Offer protocol
 
 Every skill that writes docs ends with this step, after its own docs are written and checked. It's the only way a skill other than update-jumppoint touches JUMPPOINT (R9.2, N1.4, N6.2).
@@ -79,9 +83,9 @@ Every skill that writes docs ends with this step, after its own docs are written
 2. **On no:** stop. Don't read, write or touch `docs/JUMPPOINT.md`; it stays unchanged. Say `/update-jumppoint` refreshes it anytime.
 3. **On yes:** start one subagent (the Agent tool), on the model § Agent models gives `update-jumppoint`, with this one-line brief, and do nothing else with JUMPPOINT yourself:
 
-   > Run the update-jumppoint skill on this project's docs/ as the offer protocol's relay: reply first with only your proposed next steps, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count, the next step it names and the new-window command, or the error.
+   > Run the update-jumppoint skill on this project's docs/ as the offer protocol's relay: reply first with only your AI-generated suggested next steps, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count, the next step it names and the new-window command, or the error.
 
-4. **Relay, in two steps** (D48, D67). The subagent first replies with only its proposals: a `Proposed next steps:` line, then 3–4 numbered steps, each with its exact command, the recommended one first. Ask the user one question, with those steps as the options and free text allowed. Send the answer back to the same subagent (SendMessage). It writes JUMPPOINT with the user's pick or own text as the main step and the rest of its proposals as alternatives (at most three), then replies with its one line. Show the user that line as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
+4. **Relay, in two steps** (D48, D67). The subagent first replies with only its suggestions: an `AI-generated suggested next steps:` line, then 3–4 numbered steps, each with its exact command, the recommended one first. Ask the user one question, saying the options are AI-generated suggestions, with those steps as the options and free text allowed. Send the answer back to the same subagent (SendMessage). It writes JUMPPOINT with the user's pick or own text as the main step and the rest of its suggestions as alternatives (at most three), then replies with its one line. Show the user that line as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
 
 **tweak's exception** (R23.4): tweak makes no offer, and amend makes no offer either when tweak runs it.
 

@@ -60,7 +60,7 @@ Done when every slice has a title, its blocking edges, its Covers and a checklis
 
 ### 3. Quiz the user
 
-Present the breakdown as a numbered list, in dependency order (blockers first). On a re-run, first list the existing tasks by number with their status (locked or ready) and Covers, then number the new slices from the next free number: one above the highest existing task number. For each new slice show:
+Present the breakdown under the line `AI-generated suggestion:`, as a numbered list, in dependency order (blockers first). On a re-run, first list the existing tasks by number with their status (locked or ready) and Covers, then number the new slices from the next free number: one above the highest existing task number. For each new slice show:
 
 - **Title**
 - **Blocked by**: slice numbers, or none

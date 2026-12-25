@@ -7,7 +7,7 @@ what it says and leaves.
 Usage:
   python3 tests/check-jumppoint-relay.py proposal <run1-stream-json> <docs-dir>
       Run 1 (the subagent's first turn): its reply states a proposal on a
-      `Proposed next steps:` line then 3–4 numbered steps with commands, the first naming
+      `AI-generated suggested next steps:` line then 3–4 numbered steps with commands, the first naming
       to-phase-doc, and no JUMPPOINT was written.
   python3 tests/check-jumppoint-relay.py written <docs-dir> <answer-word> <proposal-word>
       Run 2 (after the answer is sent back): JUMPPOINT exists, its Next action holds the
@@ -35,7 +35,7 @@ def proposal(log, docs):
     events = [json.loads(l) for l in pathlib.Path(log).read_text().splitlines() if l.startswith("{")]
     result = [e for e in events if e.get("type") == "result"]
     text = result[-1].get("result", "") if result else ""
-    check("Proposed next steps:" in text, "the first reply states its proposals")
+    check("AI-generated suggested next steps:" in text, "the first reply states its proposals")
     steps = re.findall(r"^\s*\d\. .*$", text, re.M)
     check(3 <= len(steps) <= 4, f"3–4 proposed steps ({len(steps)})")
     check(all(re.search(r"`[^`]+`", s) for s in steps), "each proposed step has a command")

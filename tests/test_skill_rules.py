@@ -168,7 +168,7 @@ class ImplementPhase(unittest.TestCase):
         self.assertIn("land --phase NN --jumppoint", body)
         self.assertIn("update-jumppoint", body)
         self.assertIn("SendMessage", body)
-        self.assertRegex(body, r"[Pp]roposed next step")
+        self.assertRegex(body, r"[Ss]uggested next step")
         self.assertRegex(body, r"[Dd]on't ask[^.]*update JUMPPOINT now\?")
         self.assertIn("never on the default branch", body)
 
@@ -299,10 +299,10 @@ class UpdateJumppointRelay(unittest.TestCase):
         body = self.text
         self.assertIn("§ Offer protocol", body)
         # Subagent: proposal first, nothing written yet; then writes the answer, not the proposal.
-        self.assertRegex(body, r"(?i)in a subagent.*reply with .*proposal.*before writing")
-        self.assertRegex(body, r"(?i)write.*the user's (answer|next step).*not the proposal")
+        self.assertRegex(body, r"(?i)in a subagent.*reply with .*suggestion.*before writing")
+        self.assertRegex(body, r"(?i)write.*the user's (answer|next step).*not the suggestion")
         self.assertRegex(body, r"(?i)by hand.*ask")
-        self.assertIn("Proposed next steps:", body)
+        self.assertIn("AI-generated suggested next steps:", body)
 
 
 class GrillMergeModeAndFlows(unittest.TestCase):

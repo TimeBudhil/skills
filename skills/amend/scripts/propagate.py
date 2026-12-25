@@ -21,7 +21,8 @@ Output lines:
   coverage: ok | coverage: <R-id> in no phase | coverage: <R-id> in phases NN, NN
   coverage: retired <R-id> still in unstarted phase NN
 A built (`🔵` or `✅`) row in no phase of its own counts under the phase that
-lists its capability's other children (D64), so PLAN isn't edited for it.
+lists its capability's other children (D64), and a capability whose live rows are
+all built needs no phase: PLAN orders work still to do.
 
 Exit 0 on success, 2 on a refusal (nothing written). Paths are relative to --docs.
 """
@@ -180,7 +181,10 @@ def coverage(req_text, rows):
 
     for cap, kids in caps.items():
         whole = where.get(cap, [])
-        if whole or not any(where.get(k) for k in kids):
+        unplaced = not whole and not any(where.get(k) for k in kids)
+        if unplaced and kids and all(tags.get(k) in ("🔵", "✅") for k in kids):
+            continue  # fully built: nothing left to order
+        if whole or unplaced:
             place(cap, whole + sorted({nn for k in kids for nn in where.get(k, [])}))
         else:
             for k in kids:

@@ -114,7 +114,7 @@ for l in lines:
     if re.match(r"\s*- \[[ x]\]", l) or "**What to build:**" in l or "**Covers:**" in l:
         fail(f"task text in PLAN: {l.strip()}")
 
-# coverage (R4.1): every In-Scope capability in exactly one phase, whole or by children
+# coverage (R4.1): every In-Scope capability with work to do in exactly one phase, whole or by children
 inscope = req.split("\n## In-Scope", 1)[1].split("\n## ", 1)[0]
 caps = [m.group(1) for m in re.finditer(r"^### (R\d+):(.*)$", inscope, re.M)
         if "_Retired" not in m.group(2)]
@@ -136,6 +136,8 @@ for cap in caps:
     elif not whole:
         # D64: a built row counts under the phase that lists its capability's other children
         built = set(re.findall(r"^\| (R\d+\.\d+) \|.*\| `(?:🔵|✅)` \|$", inscope, re.M))
+        if kids and not any(kids.values()) and set(kids) <= built:
+            continue  # fully built: PLAN orders work still to do
         if not any(kids.values()) or any(not v and k not in built for k, v in kids.items()):
             fail(f"{cap} not in any phase (or some of its children missing)")
         for k, v in kids.items():

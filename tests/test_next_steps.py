@@ -35,7 +35,7 @@ class OneRelayInThreePlaces(unittest.TestCase):
     def test_same_relay(self):
         for name, body in self.places.items():
             for what, pattern in [
-                ("first reply holds the proposals", r"`Proposed next steps:`"),
+                ("first reply holds the proposals", r"`AI-generated suggested next steps:`"),
                 ("3–4 of them", r"3–4"),
                 ("each with its command", r"command"),
                 ("one question", r"(?i)one question"),
@@ -45,7 +45,7 @@ class OneRelayInThreePlaces(unittest.TestCase):
                 with self.subTest(place=name, what=what):
                     self.assertRegex(body, pattern)
             with self.subTest(place=name, what="no single-proposal wording"):
-                self.assertNotRegex(body, r"(?i)proposed next step\b(?!s)")
+                self.assertNotRegex(body, r"(?i)(proposed|suggested) next step\b(?!s)")
 
     def test_at_most_three_alternatives(self):
         self.assertRegex(self.places["update-jumppoint"], r"(?i)own text.*at most three")
@@ -67,8 +67,22 @@ class GatherShowsEveryStep(unittest.TestCase):
         brief = section(self.text, "4. Brief the user")
         self.assertRegex(brief, r"(?i)main step.*every alternative.*command")
 
+    def test_both_labels_for_the_alternatives_are_read(self):
+        self.assertRegex(self.text, r"`Alternatives \(AI-generated suggestions\)`, or `Alternatives`")
+
     def test_old_form_is_still_briefed(self):
         self.assertRegex(self.text, r"(?i)old form.*one next action")
+
+
+class AiGeneratedWording(unittest.TestCase):
+    def test_the_rule_is_stated_once_in_conventions(self):
+        body = section(read("templates/CONVENTIONS.md"), "AI-generated suggestions")
+        self.assertRegex(body, r"is called an AI-generated suggestion")
+
+    def test_the_users_main_step_is_not_marked(self):
+        template = read("templates/JUMPPOINT.md")
+        self.assertIn("- **Alternatives (AI-generated suggestions):**", template)
+        self.assertRegex(template, r"(?m)^- \*\*Next action:\*\*")
 
 
 class ReadmeRows(unittest.TestCase):
@@ -92,7 +106,7 @@ def jumppoint(main=MAIN, alts=ALTS[:2]):
     skeleton = re.search(r"```markdown\n(.*?)\n```", read("templates/JUMPPOINT.md"), re.S).group(1)
     nxt = "\n".join(["## Next", "",
                      "- **Phase 02: List:** `⬜`, blocked by nothing. Closes R2. See [PLAN.md § 02](PLAN.md#02-list).",
-                     main, "- **Alternatives:**", *alts, "- **After that:** nothing.", "", ""])
+                     main, "- **Alternatives (AI-generated suggestions):**", *alts, "- **After that:** nothing.", "", ""])
     text = re.sub(r"^## Next\n.*?(?=^## )", nxt, skeleton, flags=re.M | re.S)
     text = re.sub(r"^<O-ids.*$", "None blocking.", text, flags=re.M)
     text = re.sub(r"^\| \[(flows/INDEX|VISUAL-IDENTITY)\.md\].*\n", "", text, flags=re.M)
@@ -116,6 +130,11 @@ class CheckJumppoint(unittest.TestCase):
             with self.subTest(n=n):
                 r = self.run_check(jumppoint(alts=ALTS[:n]))
                 self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_the_old_alternatives_label_still_passes(self):
+        text = jumppoint().replace("**Alternatives (AI-generated suggestions):**", "**Alternatives:**")
+        r = self.run_check(text)
+        self.assertEqual(r.returncode, 0, r.stdout)
 
     def test_wrong_count_or_missing_command_fails(self):
         for name, text in [

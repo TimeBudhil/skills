@@ -55,7 +55,7 @@ Read what's there before asking anything:
 - **`docs/HISTORY.md`**, if it exists: never read it. Grep it for the highest number used with each prefix (`grep -oE '\*\*D[0-9]+' docs/HISTORY.md`), since retired and closed IDs may only be there.
 - **The codebase**, if there is one: explore it: stack, existing features, data models, routes, tests, config. Map each existing feature to a capability (an existing R row where one fits) and give it a status tag from the conventions (built and checked by a passing test: `✅`; built with no check you can run: `🔵`; incomplete: `🟡`). With no codebase, every row starts `⬜`.
 
-**First round.** Open with what you found, so the user can confirm or correct it: each existing feature with its proposed capability and tag ("I see login with email/password, built, with a passing test: `✅`. Keep it in scope as-is?"). In update mode, ask in the same round only about:
+**First round.** Open with what you found, so the user can confirm or correct it: each existing feature with an AI-generated suggestion for its capability and tag ("I see login with email/password, built, with a passing test: `✅`. Keep it in scope as-is?"). In update mode, ask in the same round only about:
 
 - **Gaps:** features in the code with no row, and template sections that are empty or missing.
 - **Changes:** what the user wants added, moved between buckets, or dropped.
@@ -71,7 +71,7 @@ Then skip every later step the existing file already settles, and run the rest o
 - A dropped item is retired, not deleted.
 - Every retirement and replaced text goes into this session's HISTORY entry, with the old text.
 
-Done when you know whether this is a fresh file or an update; every existing feature you found has a proposed capability and tag; and, in an update, you have the highest ID used for each prefix and the list of gaps, changes and untestable items to ask about.
+Done when you know whether this is a fresh file or an update; every existing feature you found has an AI-generated suggestion for its capability and tag; and, in an update, you have the highest ID used for each prefix and the list of gaps, changes and untestable items to ask about.
 
 ### 2. Context
 
