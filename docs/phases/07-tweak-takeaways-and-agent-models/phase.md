@@ -24,7 +24,7 @@ Only what the R rows don't already state.
 - With a reword, the phases and tasks that would be flagged stale or updated are listed with the drafted wording (R23.4).
 - The final question is asked every time: accept, adjust (same agent, same branch, then checked again), keep the branch for later, or reject. Accepting approves the drafted wording too (R23.5, D56).
 - Accepting is for the commit shown, so a commit added since is refused. The tweak's branch is brought up to date with the user's branch in the worktree; a conflict changes nothing and names the files, and new commits mean the tests run again, with the final say repeated if they fail or the change now differs (R23.3, D56).
-- The docs are written after that, on the tweak's branch, once: a branch that already wrote them says so. The user's branch is only fast-forwarded, and only docs/ may have been added since the commit shown (R23.4, D56).
+- The docs are written after that, on the tweak's branch, once: a branch that already wrote them says so. The user's branch is only fast-forwarded, and only the pack's docs (REQUIREMENTS, HISTORY, GLOSSARY, PLAN, phases) may have been added since the commit shown (R23.4, D56).
 - It refuses, with the branch kept, after a branch switch, once the branch was rewritten (the user is told before the final say and offered a redo, keep or reject), over uncommitted, untracked or ignored files, or with uncommitted changes in the worktree (R23.3, D56).
 - Every doc accepting will change is named at the final say (R23.4).
 - Ignored files in the tweak's worktree are listed, and any made since the start are deleted only after the user was told (R23.3, D56).

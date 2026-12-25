@@ -6,6 +6,8 @@ Run: python3 -m unittest tests/test_tweak.py
 """
 import os
 import re
+import shutil
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -484,6 +486,113 @@ class Docs(Flow):
         self.assertEqual(self.branches(), ["main"])
 
 
+class SmallFixes(Flow):
+    def late(self, name, rel):
+        self.write(rel, "late\n", cwd=self.tweak_wt(name))
+        self.commit("late", cwd=self.tweak_wt(name))
+
+    def test_code_after_the_commit_shown_goes_back_to_the_user(self):
+        name, _ = self.tweak()
+        commit = self.ready(name)
+        self.late(name, "late.txt")
+        self.refused(name, "accept", "show the user", "ask again", commit=commit)
+
+    def test_only_the_packs_files_under_docs_are_tweaks_own(self):
+        for i, rel in enumerate(("docs/evil.js", "docs/guide/REQUIREMENTS.md", "docs/phases.js")):
+            with self.subTest(rel=rel):
+                name, _ = self.tweak(slug=f"s{i}")
+                commit = self.ready(name)
+                self.late(name, rel)
+                self.assertIn("docs written: no", self.script("diff", name))
+                self.refused(name, "accept", rel, commit=commit)
+
+    def test_each_pack_file_may_follow_the_commit_shown(self):
+        name, _ = self.tweak()
+        commit = self.ready(name)
+        for rel in ("REQUIREMENTS.md", "HISTORY.md", "GLOSSARY.md", "PLAN.md", "phases/01-a/phase.md"):
+            self.add_docs(name, "docs/" + rel)
+        self.assertNotIn("docs written: no", self.script("diff", name))
+        self.accept(name, commit)
+
+    def test_printed_command_brings_back_a_deleted_worktree(self):
+        name, wt = self.tweak()
+        commit = self.shown(name)
+        shutil.rmtree(wt)
+        err = self.script("accept", name, commit, code=2)
+        command = re.search(r"git worktree add .*$", err, re.M).group(0)
+        subprocess.run(shlex.split(command), cwd=self.dir, check=True, capture_output=True)
+        self.accept(name, commit)
+
+    def test_expired_reflog_still_sees_a_dropped_commit_the_tweak_took_in(self):
+        for how in ("ready", "hand"):
+            with self.subTest(how=how):
+                self.setUp()
+                name, wt = self.tweak()
+                self.user_commits("secret.cfg")
+                if how == "ready":
+                    self.ready(name)
+                else:
+                    self.git("merge", "-q", "--no-edit", "main", cwd=wt)
+                    self.shown(name)  # diff after a conflict is resolved by hand
+                self.git("reset", "-q", "--hard", "HEAD~1")
+                self.git("reflog", "expire", "--expire=all", "--all")
+                self.assertRegex(self.script("diff", name), r"(?m)^rewritten: ")
+                self.refused(name, "ready", "rewritten")
+
+    def test_a_submodule_moved_after_the_commit_shown(self):
+        head = self.git("rev-parse", "HEAD")
+        self.write(".gitmodules", '[submodule "lib"]\n\tpath = lib\n\turl = ./lib\n\tignore = all\n')
+        self.git("add", ".gitmodules")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{head},lib")
+        self.git("commit", "-qm", "submodule")
+        os.mkdir(os.path.join(self.dir, "lib"))  # as a checkout leaves it, so status is clean
+        name, wt = self.tweak()
+        commit = self.ready(name)
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{self.git('rev-parse', 'HEAD')},lib", cwd=wt)
+        self.git("commit", "-qm", "move lib", cwd=wt)
+        self.refused(name, "accept", "change more than", "lib", commit=commit)
+
+    def test_a_user_who_is_called_claude_can_accept(self):
+        self.git("config", "user.name", "Claude Martin")
+        self.git("config", "user.email", "claude@example.invalid")
+        name, _ = self.tweak()
+        self.assertNotIn("claude marks:", self.script("diff", name))
+        self.accept(name)
+
+    def test_claude_as_author_is_still_a_mark(self):
+        name, wt = self.tweak()
+        self.git("commit", "--amend", "-qm", "tweak", "--author", "Claude <noreply@anthropic.com>", cwd=wt)
+        self.assertIn("claude marks:", self.script("diff", name))
+
+    def test_a_whitespace_only_difference_counts(self):
+        lines = [f"l{i}" for i in range(12)]
+        self.write("code.py", "\n".join(lines) + "\n")
+        self.commit("code")
+        name, _ = self.tweak({"code.py": "\n".join([*lines[:9], "tweaked", *lines[10:]]) + "\n"})
+        shown = self.shown(name)
+        self.user_commits("code.py", "\n".join([*lines[:7], "    l7", *lines[8:]]) + "\n")
+        self.assertEqual(self.field(self.script("ready", name, shown), "differs"), "yes")
+
+    def test_after_a_merge_stops_partway_the_retry_says_what_happened(self):
+        self.write(".gitattributes", "*.bin filter=x\n")
+        self.write("a.bin", "a\n")
+        self.commit("bin")
+        name, _ = self.tweak({"a.bin": "b\n"})
+        commit = self.shown(name)
+        for key, value in (("smudge", "false"), ("clean", "cat"), ("required", "true")):
+            self.git("config", "filter.x." + key, value)
+        self.script("accept", name, commit, code=2)
+        for command in ("ready", "accept"):
+            err = self.script(command, name, commit, code=2)
+            self.assertRegex(err, r"(?i)stopped partway[^\n]*a\.bin")
+            self.assertRegex(err, r"(?i)don't commit")
+            self.assertNotIn("Commit or move them", err)
+        self.git("config", "filter.x.smudge", "cat")
+        self.git("restore", "--source=HEAD", "--staged", "--worktree", "--", "a.bin")
+        self.write("a.bin", "mine\n")  # a later edit of the user's is theirs
+        self.assertNotIn("stopped partway", self.script("ready", name, commit, code=2))
+
+
 class Keep(Repo):
     def test_records_the_request_for_a_new_window(self):
         name, wt = self.tweak()
@@ -788,7 +897,7 @@ class Skill(unittest.TestCase):
         brief = re.search(r"^> .*$", build, re.M).group(0)
         for rule in (r"(?i)work only there", r"(?i)commit", r"Co-Authored-By", r"`\.env`",
                      r"(?i)copy no ignored file and install nothing",
-                     r"(?i)don't read anything under `docs/` beyond"):
+                     r"(?i)don't read them beyond"):
             self.assertRegex(brief, rule)
         self.assertRegex(self.text, r"(?i)never edit the code yourself")
         self.assertRegex(build, r"(?i)without the user's yes")
@@ -824,7 +933,12 @@ class Skill(unittest.TestCase):
         self.assertRegex(check, r"(?i)about 200 lines[^\n]*git diff")
 
     def test_the_writer_may_edit_docs_only_to_resolve_a_conflict(self):
-        self.assertRegex(step(self.text, "Build"), r"edit nothing there, except to resolve a merge conflict")
+        build = step(self.text, "Build")
+        self.assertRegex(build, r"REQUIREMENTS, HISTORY, GLOSSARY, PLAN[^\n]*`phases/`[^\n]*edit none of them, except to resolve a merge conflict")
+        self.assertRegex(build, r"(?i)anything else under `docs/` is code")
+
+    def test_no_path_doubles_the_docs_folder(self):
+        self.assertNotRegex(self.text, r"(docs/[^`\s]*` in `<docs>`|<docs>/docs)")
 
     def test_names_every_doc_accepting_will_change(self):
         check = step(self.text, "Check and summarize")
@@ -868,7 +982,7 @@ class Skill(unittest.TestCase):
         self.assertIn("§ When tweak runs amend", end)
         self.assertRegex(end, r"update_status\.py\S* --docs <docs> --row")
         self.assertRegex(end, r"`✅`[^\n]*acceptance[^\n]*ran[^\n]*passed[^\n]*`🔵`")
-        self.assertRegex(end, r"(?i)no `docs/REQUIREMENTS\.md`[^\n]*write none")
+        self.assertRegex(end, r"(?i)no `REQUIREMENTS\.md` in `<docs>`[^\n]*write none")
         self.assertRegex(end, r"reject <slug>")
         self.assertRegex(end, r"--discard")
         self.assertRegex(end, r"recover:")

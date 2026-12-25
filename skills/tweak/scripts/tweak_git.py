@@ -5,8 +5,8 @@
   diff <slug>                   what the branch changes, the commit shown, what is uncommitted
   ready <slug> <commit> [--docs]  bring that commit up to date with the user's branch, in the
                                 tweak's worktree; --docs when accepting will write docs
-  accept <slug> <commit> [--discard P…]  fast-forward the user's branch; only docs/ may follow
-                                <commit>
+  accept <slug> <commit> [--discard P…]  fast-forward the user's branch; only the pack's docs
+                                may follow <commit>
   reject <slug> [--discard P…]  remove the branch and worktree; prints the commit to recover it
   keep <slug> "<request>"       record what was asked and why, for a later window to pick up
   list                          the tweaks still open
@@ -36,6 +36,8 @@ HEADS = "refs/heads/"
 DIFF = ("-c", "diff.relative=false", "diff", "--no-relative", "--ignore-submodules=none",
         "--no-color", "--no-ext-diff", "--no-textconv", "--submodule=short")
 NAMES = (*DIFF, "--name-only", "--no-renames", "-z")
+# The pack's own files under docs/; anything else there is ordinary code.
+PACK = ("REQUIREMENTS.md", "HISTORY.md", "GLOSSARY.md", "PLAN.md", "phases/")
 NO_SUBMODULES = ("submodules are not covered: the tweak's worktree doesn't check them out, "
                  "and nothing inside one is changed")
 IN_SUBMODULE = ("this is a submodule, and a tweak covers only its own repository: "
@@ -97,6 +99,13 @@ def same(a, b):
     return os.path.realpath(a) == os.path.realpath(b)
 
 
+def stamped(checkout, path):
+    """`<blob or gone> <path>`: a file as it is now."""
+    full = os.path.join(checkout, path)
+    blob = out("hash-object", "--no-filters", "--", full) if os.path.isfile(full) else "gone"
+    return f"{blob} {path}"
+
+
 def worktrees():
     """{path: branch or None} for every registered worktree."""
     found, path = {}, None
@@ -115,9 +124,18 @@ def config(branch, key, every=False):
 
 
 def marked(revisions):
-    """`<hash> (<marks>) <subject>` for each commit carrying a Claude author or trailer (D44)."""
-    return [f"{c.hash[:10]} ({', '.join(check_attribution.reasons(c))}) {check_attribution.subject(c)}"
-            for c in check_attribution.commits([revisions]) if check_attribution.reasons(c)]
+    """`<hash> (<marks>) <subject>` for each commit carrying a Claude author or trailer (D44).
+    The user's own Git identity is never a mark, even when their name is Claude."""
+    mine = tuple(git("config", key, ok=(0, 1)).stdout.strip() for key in ("user.name", "user.email"))
+    found = []
+    for c in check_attribution.commits([revisions]):
+        own = {role for role, who in (("author", (c.author_name, c.author_email)),
+                                      ("committer", (c.committer_name, c.committer_email)))
+               if who == mine and not mine[1].endswith("@anthropic.com")}
+        why = [r for r in check_attribution.reasons(c) if r not in own]
+        if why:
+            found.append(f"{c.hash[:10]} ({', '.join(why)}) {check_attribution.subject(c)}")
+    return found
 
 
 class Tweak:
@@ -132,6 +150,18 @@ class Tweak:
         if not (self.into and self.base and self.checkout and self.worktree and self.docs and self.tip):
             raise Refused(f"{self.branch} was not made by tweak (or is gone); nothing was changed")
         self.into_ref = HEADS + self.into
+
+    def pack(self):
+        return [f"{self.docs}/{name}" for name in PACK]
+
+    def in_pack(self, path):
+        return any(path.startswith(p) if p.endswith("/") else path == p for p in self.pack())
+
+    def remember(self):
+        """Record what of the user's branch the tweak now carries, for when the reflog is gone."""
+        found = git("merge-base", self.tip, self.into_ref, ok=(0, 1, 128)).stdout.strip()
+        if found and found != self.base and found not in config(self.branch, "tweakTook", every=True):
+            git("config", "--local", "--add", f"branch.{self.branch}.tweakTook", found)
 
     def refuse(self, reason, paths=(), advice=""):
         listed = "".join(f"\n  {p}" for p in paths)
@@ -153,14 +183,15 @@ class Tweak:
 
     def rewritten(self):
         """Why merging would undo the user's rewrite, or None: the branch carries a commit that
-        was on the user's branch (its starting commit, or one the reflog remembers) and isn't now."""
+        was on the user's branch (its start, one it took in, or one the reflog remembers) and isn't now."""
         head = rev(self.into_ref)
         if not head:
             return None
         carried = set(out("rev-list", f"{head}..{self.tip}").split())
         past = out("log", "-g", "--format=%H", self.into_ref).split()
         gone = git("rev-list", "--ignore-missing", "--stdin", stdin="\n".join([*past, "^" + head]) + "\n")
-        dropped = carried & {self.base, *gone.stdout.split()}
+        took = config(self.branch, "tweakTook", every=True)
+        dropped = carried & {self.base, *took, *gone.stdout.split()}
         if not dropped:
             return None
         return (f"`{self.into}` was rewritten since this tweak started: an amend, reset or rebase dropped "
@@ -179,7 +210,8 @@ class Tweak:
 
     def docs_written(self):
         found = out("rev-list", "--no-merges", "--abbrev-commit", "--abbrev=10",
-                    f"{rev(self.into_ref) or self.base}..{self.tip}", "--", ":(top)" + self.docs)
+                    f"{rev(self.into_ref) or self.base}..{self.tip}", "--",
+                    *(":(top)" + p for p in self.pack()))
         return " ".join(found.split()) or "no"
 
 
@@ -252,6 +284,8 @@ def cmd_start(a):
 def cmd_diff(a):
     t = Tweak(a.slug)
     base, why = t.shown_base(), t.rewritten()
+    if not why:
+        t.remember()
     print(f"branch: {t.branch}\ninto: {t.into}\nworktree: {t.worktree}\n"
           f"docs: {os.path.join(t.worktree, t.docs)}")
     if config(t.branch, "tweakRequest"):
@@ -315,7 +349,8 @@ def checked(t, commit):
         if rev(head, cwd=t.checkout):
             t.refuse(f"{t.checkout} is in the middle of another merge, cherry-pick or revert")
     if not t.has_worktree():
-        t.refuse(f"its worktree is gone", advice=f"Bring it back: git worktree add \"{t.worktree}\" {t.branch}")
+        t.refuse("its worktree is gone",
+                 advice=f"Bring it back: git worktree add -f \"{t.worktree}\" {t.branch}")
     loose = uncommitted(t.worktree)
     if loose:
         t.refuse(f"the tweak's worktree {t.worktree} has uncommitted changes", loose,
@@ -353,18 +388,27 @@ def check_checkout(t, tree, docs=False):
     loose = set(uncommitted(t.checkout))
     hidden = {e[2:] for e in names("ls-files", "-v", "-z", cwd=t.checkout)
               if (e[0].islower() or e[0] == "S") and os.path.lexists(os.path.join(t.checkout, e[2:]))}
+    key = f"branch.{t.branch}.tweakLeft"
+    left = [p for p in sorted(loose) if stamped(t.checkout, p) in config(t.branch, "tweakLeft", every=True)]
+    if left:
+        t.refuse(f"an earlier accept stopped partway and left these changed: {', '.join(left)}",
+                 advice="They are not the user's edits, so don't commit them. Once what made Git fail (a "
+                        "filter, say) is fixed, and on the user's yes, `git restore --source=HEAD --staged "
+                        "--worktree -- <file>` puts a tracked one back; a new one can be deleted.")
+    git("config", "--local", "--unset-all", key, ok=None)
     blocked = touched & (loose | hidden)
     blocked |= set(in_the_way(t.checkout, names(*NAMES, "--diff-filter=A", "HEAD", tree, cwd=t.checkout)))
     if docs:
-        blocked |= {p for p in loose if p.startswith(t.docs + "/")}
+        blocked |= {p for p in loose if t.in_pack(p)}
     if blocked:
         t.refuse("the merge would touch files with uncommitted or untracked changes", sorted(blocked), THEIRS)
 
 
-def patch_id(t, old, new):
-    """The change outside docs/, line numbers aside."""
-    diff = git(*DIFF, old, new, "--", ":(top)", ":(exclude,top)" + t.docs).stdout
-    return git("patch-id", "--stable", stdin=diff).stdout.split(" ")[0]
+def change(t, old, new):
+    """The change outside the pack's docs, byte for byte but for line numbers and blob ids."""
+    diff = subprocess.run(["git", *DIFF, "--binary", "--no-renames", old, new, "--", ":(top)",
+                           *(":(exclude,top)" + p for p in t.pack())], capture_output=True, check=True).stdout
+    return re.sub(rb"(?m)^(index|@@) [^\n]*", rb"\1", diff)
 
 
 def cmd_ready(a):
@@ -379,15 +423,15 @@ def cmd_ready(a):
     if r.returncode:
         advice = (f"Have the agent merge {t.into} into the branch in {t.worktree} and resolve these, "
                   f"then run diff and ask the user again.")
-        if any(p.startswith(t.docs + "/") for p in conflicts):
-            advice += (" That includes editing the docs/ files, keeping both sides' entries; an ID both "
+        if any(t.in_pack(p) for p in conflicts):
+            advice += (" That includes editing the pack's files under docs/, keeping both sides' entries; an ID both "
                        "added goes to the tweak's row as the next free one, in REQUIREMENTS and HISTORY.")
         t.refuse(f"merging {t.into} would conflict", conflicts, advice)
     check_checkout(t, tree, a.docs)
     new = int(out("rev-list", "--count", f"{t.tip}..{head}"))
     differs = False
     if new:
-        before = patch_id(t, out("merge-base", head, t.tip), t.tip)
+        before = change(t, out("merge-base", head, t.tip), t.tip)
         r = git("merge", "--no-ff", "--no-squash", "--commit", "--no-autostash", "--no-edit",
                 "-m", f"Merge {t.into} into {t.branch}", head, cwd=t.worktree, ok=None)
         if r.returncode:
@@ -395,7 +439,8 @@ def cmd_ready(a):
                 git("merge", "--abort", cwd=t.worktree)
             t.refuse(f"git would not merge {t.into} into the tweak: {r.stderr.strip() or r.stdout.strip()}")
         t.tip = rev(HEADS + t.branch)
-        differs = patch_id(t, head, t.tip) != before
+        differs = change(t, head, t.tip) != before
+        t.remember()
     print(f"ready: {t.tip}\nnew commits: {f'{new} merged from {t.into}' if new else 'none'}\n"
           f"differs: {'yes' if differs else 'no'}\ndocs written: {t.docs_written()}")
     for p in ignored(t.worktree):
@@ -439,13 +484,15 @@ def cmd_accept(a):
     shown = checked(t, a.commit)
     again = "Run diff, then ready, again."
     if not is_ancestor(shown, t.tip):
-        t.refuse(f"{shown[:10]} is no longer on the branch", advice=again)
+        t.refuse(f"{shown[:10]} is no longer on the branch",
+                 advice="Run diff, show the user what it prints now and ask again.")
     later = out("rev-list", f"{shown}..{t.tip}").split()
     merges = out("rev-list", "--merges", f"{shown}..{t.tip}").split()
-    other = {p for c in later for p in names("diff-tree", "-r", "--no-commit-id", "--name-only",
-                                             "--no-renames", "-z", c) if not p.startswith(t.docs + "/")}
+    # Porcelain diff: diff-tree lets a submodule's `ignore = all` hide a moved pointer.
+    other = {p for c in later if c not in merges for p in names(*NAMES, c + "^", c) if not t.in_pack(p)}
     if merges or other:
-        t.refuse(f"commits after {shown[:10]}, the one shown, change more than docs/", sorted(other), again)
+        t.refuse(f"commits after {shown[:10]}, the one shown, change more than the pack's docs", sorted(other),
+                 "Run diff, show the user what it prints now and ask again.")
     head = rev(t.into_ref)
     if not is_ancestor(head, t.tip):
         t.refuse(f"{t.into} has new commits", advice=again)
@@ -460,6 +507,8 @@ def cmd_accept(a):
         why = f"git would not merge: {r.stderr.strip() or r.stdout.strip()}"
         left = sorted(set(uncommitted(t.checkout)) - set(loose))
         if left:
+            for path in left:
+                git("config", "--local", "--add", f"branch.{t.branch}.tweakLeft", stamped(t.checkout, path))
             raise Refused(f"{why}\nGit stopped partway and left these changed; they had no uncommitted "
                           f"work before, and {t.branch} is kept: {', '.join(left)}")
         t.refuse(why)
