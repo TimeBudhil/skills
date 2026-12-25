@@ -107,6 +107,7 @@ SITES = [
     ("skills/implement-phase/SKILL.md", "merger subagent", ["merger"]),
     ("skills/implement-phase/SKILL.md", "brief one implementer subagent (foreground", ["review fixes"]),
     ("skills/implement-phase/SKILL.md", "**Run update-jumppoint in one subagent**", ["update-jumppoint"]),
+    ("skills/tweak/SKILL.md", "**Start one agent to write the change**", ["tweak's writer"]),
     ("skills/review-phase/SKILL.md", "Issue both sub-agent calls", ["Spec reviewer", "Standards reviewer"]),
     ("skills/grill-requirements/SKILL.md", "start one subagent (the Agent tool) for all the flows", ["to-flows"]),
 ]
