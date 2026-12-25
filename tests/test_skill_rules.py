@@ -167,10 +167,15 @@ class ImplementPhase(unittest.TestCase):
         self.assertIn("jumppoint --phase NN", body)
         self.assertIn("land --phase NN --jumppoint", body)
         self.assertIn("update-jumppoint", body)
-        self.assertIn("SendMessage", body)
+        self.assertIn("§ Offer protocol step 4", body)
         self.assertRegex(body, r"[Ss]uggested next step")
         self.assertRegex(body, r"[Dd]on't ask[^.]*update JUMPPOINT now\?")
         self.assertIn("never on the default branch", body)
+
+    def test_after_a_merge_the_new_window_command_names_no_branch(self):
+        """R9.6: step 5's line named the phase branch, which step 6 may have merged."""
+        body = dict(steps(self.text))["7"]
+        self.assertRegex(body, r"(?i)step 6 merged it[^\n]*pull[^\n]*`/budhilthijm-skills:gather-jumppoint`")
 
     def test_unmerged_blocker_asks_wait_or_stack(self):
         """R7.8, D42: the first claim's exit 4 is asked each time: wait, or claim with --stack."""

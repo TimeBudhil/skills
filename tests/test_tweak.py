@@ -442,6 +442,112 @@ class NewIgnoreRuleOverAFolderThatWasThere(Repo):
         self.assertNotIn("a.log", out)
 
 
+class ExactBytes(Repo):
+    """R23.3: undo gives back the bytes that were there, whatever git would convert."""
+
+    def put(self, rel, data):
+        with open(self.path(rel), "wb") as f:
+            f.write(data)
+
+    def data(self, rel):
+        with open(self.path(rel), "rb") as f:
+            return f.read()
+
+    def round_trip(self, rel, before):
+        self.put(rel, before)
+        since, _ = self.snapshot()
+        self.put(rel, before + b"agent\n")
+        finished, out = self.diff(since)
+        self.assertIn(f"changed: {rel}", out)
+        self.assertEqual(self.undo(since, finished), [f"restored: {rel}"])
+        self.assertEqual(self.data(rel), before)
+
+    def test_autocrlf_leaves_the_users_line_endings(self):
+        self.git("config", "core.autocrlf", "true")
+        for before in (b"lf\nuser\n", b"crlf\r\nuser\r\n", b"mixed\r\nuser\n"):
+            with self.subTest(before=before):
+                self.round_trip("notes.txt", before)
+
+    def test_text_auto_leaves_the_users_line_endings(self):
+        self.write(".gitattributes", "* text=auto\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "attributes")
+        for rel in ("notes.txt", "untracked.txt"):
+            with self.subTest(rel=rel):
+                self.round_trip(rel, b"crlf\r\nuser\r\n")
+
+    def test_safecrlf_does_not_stop_the_snapshot(self):
+        self.git("config", "core.autocrlf", "true")
+        self.git("config", "core.safecrlf", "true")
+        self.round_trip("notes.txt", b"lf\nuser\n")
+
+    def test_a_change_of_line_endings_alone_is_a_change(self):
+        self.git("config", "core.autocrlf", "true")
+        since, _ = self.snapshot()
+        self.put("notes.txt", b"notes\r\n")
+        finished, out = self.diff(since)
+        self.assertIn("changed: notes.txt", out)
+        self.undo(since, finished)
+        self.assertEqual(self.data("notes.txt"), b"notes\n")
+
+
+class HiddenFromGit(Repo):
+    """R23.3: a file git is told to overlook is still seen and put back."""
+
+    FLAGS = ("--skip-worktree", "--assume-unchanged")
+
+    def test_an_agent_edit_is_shown_and_undone(self):
+        for flag in self.FLAGS:
+            with self.subTest(flag=flag):
+                self.git("update-index", flag, "notes.txt")
+                since, listed = self.snapshot()
+                self.assertEqual(listed, [])
+                self.write("notes.txt", "agent\n")
+                finished, out = self.diff(since)
+                self.assertIn("changed: notes.txt", out)
+                self.assertIn("+agent", out)
+                self.assertEqual(self.undo(since, finished), ["restored: notes.txt"])
+                self.assertEqual(self.text("notes.txt"), "notes\n")
+                self.git("update-index", "--no-" + flag[2:], "notes.txt")
+
+    def test_the_users_own_change_is_listed_and_kept(self):
+        for flag in self.FLAGS:
+            with self.subTest(flag=flag):
+                self.git("update-index", flag, "notes.txt")
+                self.write("notes.txt", "users\n")
+                since, listed = self.snapshot()
+                self.assertEqual(listed, ["uncommitted: notes.txt"])
+                self.write("notes.txt", "users\nagent\n")
+                finished, _ = self.diff(since)
+                self.undo(since, finished)
+                self.assertEqual(self.text("notes.txt"), "users\n")
+                self.write("notes.txt", "notes\n")
+                self.git("update-index", "--no-" + flag[2:], "notes.txt")
+
+    def test_a_deleted_file_comes_back(self):
+        for flag in self.FLAGS:
+            with self.subTest(flag=flag):
+                self.git("update-index", flag, "notes.txt")
+                since, _ = self.snapshot()
+                os.remove(self.path("notes.txt"))
+                finished, out = self.diff(since)
+                self.assertIn("changed: notes.txt", out)
+                self.undo(since, finished)
+                self.assertEqual(self.text("notes.txt"), "notes\n")
+                self.git("update-index", "--no-" + flag[2:], "notes.txt")
+
+    def test_a_file_left_out_by_sparse_checkout_is_no_change(self):
+        self.git("update-index", "--skip-worktree", "notes.txt")
+        os.remove(self.path("notes.txt"))
+        since, listed = self.snapshot()
+        self.assertEqual(listed, [])
+        self.write("app.py", "tweaked\n")
+        finished, out = self.diff(since)
+        self.assertNotIn("notes.txt", out)
+        self.assertEqual(self.undo(since, finished), ["restored: app.py"])
+        self.assertFalse(os.path.exists(self.path("notes.txt")))
+
+
 class Skill(unittest.TestCase):
     """The rules are written. Whether Claude follows them is the headless runs' job."""
 
@@ -464,7 +570,7 @@ class Skill(unittest.TestCase):
         self.assertRegex(size, r"(?i)change no file and start no agent before they answer")
 
     def test_no_standing_go_ahead_question(self):
-        say = step(self.text, "Say what will change, then start")
+        say = step(self.text, "See what is already changed, then start")
         self.assertRegex(say, r"(?i)don't wait for a go-ahead")
         self.assertRegex(say, r"(?i)read more than one way")
         self.assertRegex(say, r"(?i)uncommitted changes[^\n]*ask before")
@@ -617,7 +723,7 @@ class BlastRadius(unittest.TestCase):
 
     def test_previewed_docs_count_as_docs_the_tweak_writes(self):
         """D68."""
-        say = step(self.text, "Say what will change, then start")
+        say = step(self.text, "See what is already changed, then start")
         self.assertRegex(say, r"Docs the tweak will write count too[^\n]*GLOSSARY[^\n]*phase doc[^\n]*task file[^\n]*preview")
 
     def test_writer_reads_no_docs_beyond_its_brief(self):
@@ -654,10 +760,31 @@ class SelfCheck(unittest.TestCase):
 
     def test_no_announcement_rule_is_left(self):
         self.assertNotIn("Changing:", self.text)
+        self.assertNotRegex(self.text, r"(?i)announc|say what will change|say in a line")
 
     def test_says_when_it_asks_before_coding(self):
-        say = step(self.text, "Say what will change, then start")
+        say = step(self.text, "See what is already changed, then start")
         self.assertRegex(say, r"Besides a clearly too-big request[^\n]*conflict[^\n]*only in these two cases")
+
+
+class FilesTheAgentDidNotReport(unittest.TestCase):
+    """R23.3, D68: what the user edits while the agent runs is not the agent's to undo."""
+
+    def setUp(self):
+        self.result = step(read(SKILL), "Check the result")
+
+    def test_compared_with_the_agents_files_and_asked_about(self):
+        self.assertRegex(self.result, r"`changed:` path[^\n]*files the agent reported")
+        self.assertRegex(self.result, r"(?i)possibly (yours|theirs)[^\n]*ask")
+        self.assertRegex(self.result, r"(?i)theirs[^\n]*`--leave`")
+        self.assertRegex(self.result, r"(?i)no `undo` before they answer")
+
+
+class LongDiffs(unittest.TestCase):
+    def test_each_files_diff_is_whole_or_the_files_are_named(self):
+        check = step(read(SKILL), "Check the diff yourself, then show it")
+        self.assertRegex(check, r"(?i)each file's diff whole")
+        self.assertRegex(check, r"(?i)too long[^\n]*name the changed files")
 
 
 class LabelElsewhere(unittest.TestCase):

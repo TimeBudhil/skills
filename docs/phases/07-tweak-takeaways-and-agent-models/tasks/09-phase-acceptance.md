@@ -12,4 +12,5 @@
 - [x] N4.1's criterion holds: a new headless window, given the unmerged branch, names the next phase, its open tasks and their R-ids, having read only JUMPPOINT and the files it links.
 - [x] That brief lists every suggested next step with its command.
 - [x] The user has reviewed the tweak and get-takeaways drafts, and their changes are in (N2.3).
+- [x] R11.6's criterion holds: a new capability takes the next free R or N number, counting retired ones, and a missing name, requirement, criterion or why writes nothing (`tests/test_amend.py`, `AddCapability`).
 - [x] All the pack's unit and static tests pass.

@@ -54,7 +54,7 @@ First, before grouping any R-ids, ask the user one question: "one phase or sever
 Cut the In-Scope R-ids into phases:
 
 - **Unit:** a phase closes whole capabilities (`R4`). Split a capability across phases only by its children (`R4.1, R4.2` here, `R4.3` later), never list a capability and its children both.
-- **Every In-Scope R-id with work to do in exactly one phase** (R4.1). Nothing from Stretch or Out-of-Scope. Two kinds need no phase of their own: a built (`🔵` or `✅`) row whose capability's other children a phase lists (D64), and a capability whose live rows are all built, since PLAN orders work still to do.
+- **Every In-Scope R-id with work to do in exactly one phase** (R4.1). Nothing from Stretch or Out-of-Scope. Which built rows need no phase of their own: `${CLAUDE_PLUGIN_ROOT}/templates/PLAN.md` § Rules, Phases table.
 - **Order:** foundations and shared formats first (templates, data models, the doc or API others build on); then whatever unblocks the most; last, the end-to-end or migration work that needs everything. Each phase sits after every phase it needs.
 - **Blocked by:** for each phase, the phase numbers it needs done first, or `none` (R4.2). Phases with the same blockers can run in parallel; say so in the **Parallel** line.
 - **N-ids checked here:** put each N-id in the phase where its check can first run for real (a budget where the doc that has it is first written, an end-to-end check in the last phase). Every N-id lands in at least one phase.

@@ -5,7 +5,7 @@ description: "Make one quick code change on the current branch with no grill, pl
 
 # Tweak
 
-Make one change quickly: a fix, a changed behaviour or an addition. This window says what will change and shows the result; one agent writes the code (D63). **Never edit the code yourself, and never commit:** the user commits (D56). The code comes first and the docs catch up afterwards, in step 7, through amend. There is no JUMPPOINT offer and no other follow-up.
+Make one change quickly: a fix, a changed behaviour or an addition. This window asks what it has to, checks the finished diff and shows the result; one agent writes the code (D63). **Never edit the code yourself, and never commit:** the user commits (D56). The code comes first and the docs catch up afterwards, in step 7, through amend. There is no JUMPPOINT offer and no other follow-up.
 
 ## What you read
 
@@ -71,9 +71,9 @@ Never decide a conflict silently: the work waits until the user has picked.
 
 Done when you know which rows the change is likely to reword or add, and the user has picked for every conflict.
 
-### 3. Say what will change, then start
+### 3. See what is already changed, then start
 
-Run `snapshot` to see which files already have uncommitted changes. Say in a line what will change and where, then start: don't wait for a go-ahead.
+Run `snapshot` to see which files already have uncommitted changes. Then start: don't wait for a go-ahead.
 
 Besides a clearly too-big request (step 1) and a potential conflict (step 2), ask before coding only in these two cases:
 
@@ -97,6 +97,8 @@ Done when the agent has replied.
 ### 5. Check the result
 
 Run `diff <id>` with the id from step 4 as soon as the agent replies, and keep the `finished:` id it prints: it is how `undo` tells the agent's edits from any the user makes while answering.
+
+**The user may have edited files while the agent ran,** and the diff can't tell those from the agent's. Compare every `changed:` path with the files the agent reported. Name any other to the user as possibly theirs, and ask whether they changed it. A file that is theirs goes to every later `undo` as `--leave`, and isn't counted as the agent's (not under `Changed:` or `Extra:`). Run no `undo` before they answer.
 
 Before you send the agent on again (below), run `diff <finished>`: any `changed:` file is the user's own edit. Name those files to the user, and pass them to every later `undo` as `--leave`. When the agent replies, run `diff <id>` again and keep the new `finished:` id.
 
@@ -128,7 +130,7 @@ Extra:     <what wasn't asked for, or none>
 Conflicts: <row IDs, or none>
 ```
 
-Below it give the diff in a `diff` code block as the script printed it (the user can't see your tool output), any `not shown:` lines, then the test command and its result, or that the project has no tests. Say that nothing was committed.
+Below it give the diff in a `diff` code block as the script printed it (the user can't see your tool output): each file's diff whole, copied unchanged. When the diff is too long to copy exactly (over about 200 lines), don't shorten or retype it: name the changed files and give the `diff <id>` command, with the script's full path and the real id, that prints it. Then give any `not shown:` lines, then the test command and its result, or that the project has no tests. Say that nothing was committed.
 
 When there is something extra, or a conflict the user hasn't settled, end that reply by asking, and don't call the work done or touch docs until they answer:
 
@@ -153,7 +155,7 @@ Then tag each row amend changed or added, through update-status (D64):
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" --docs docs --row <ID> --status <verified|built>
 ```
 
-`verified` (`✅`) only when that row's acceptance check ran on the finished code and passed: a test that asserts it was in the passing run, or you ran the check yourself (outside the project's files). Otherwise `built` (`🔵`): no tests and no other check, a check that couldn't run, or tests the user chose to leave failing. The script rolls the capability up. Don't edit PLAN: the coverage rule counts the row under the phase that already holds its capability, and a fully built capability needs no phase.
+`verified` (`✅`) only when that row's acceptance check ran on the finished code and passed: a test that asserts it was in the passing run, or you ran the check yourself (outside the project's files). Otherwise `built` (`🔵`): no tests and no other check, a check that couldn't run, or tests the user chose to leave failing. The script rolls the capability up. Don't edit PLAN: its coverage rule (`${CLAUDE_PLUGIN_ROOT}/templates/PLAN.md` § Rules) already covers a row tweak adds (D64).
 
 End by naming each doc changed, with the row's ID, its text before and after and its tag, or that no docs were updated.
 

@@ -124,6 +124,17 @@ class Table(unittest.TestCase):
         self.assertEqual(agent_rows(), expected)
 
 
+class ScriptDefaults(unittest.TestCase):
+    """D19: the script's defaults are a second copy of the table's, so they're compared."""
+
+    def test_defaults_match_the_table(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = subprocess.run([sys.executable, SCRIPT], cwd=d, capture_output=True,
+                                 text=True, check=True).stdout.splitlines()
+        table = {f"{role}s: {model}" for role, model in agent_rows().values()}
+        self.assertEqual(sorted(out), sorted(table))
+
+
 class EveryStartMatchesARow(unittest.TestCase):
     """R25.1, R25.2, D19."""
 
