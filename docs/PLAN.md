@@ -41,13 +41,6 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 - **Done when:** implement-phase builds P5's tasks in at least two parallel windows without a collision, and the phase is archived per R2.7.
 - **Phase doc:** [phases/04-build/phase.md](phases/04-build/phase.md) · [6 tasks](phases/04-build/tasks/)
 
-## 07: Tweak, takeaways and agent models
-
-- **Closes:** R5.4 (Behaviours in place of user stories), R9.5 and R9.6 (suggested next steps, the new-window command), R10.2 and R10.3 (show every suggested step, read from a branch), R11.4, R11.5 and R11.6 (queued ideas, new child rows, new capabilities), R23 tweak, R24 get-takeaways, R25 agent models. Also removes the stretch skill (D52) and applies the reworded R2.10, which stays listed under 06.
-- **Why here:** it changes skills that 06 and earlier phases built; tweak needs amend's new child rows (R11.5) and the agent model table (R25).
-- **Done when:** on a fixture project, tweak makes a small behaviour change through a Sonnet agent and updates its row, and a new window then resumes from an unmerged branch and shows every suggested next step.
-- **Phase doc:** [phases/07-tweak-takeaways-and-agent-models/phase.md](phases/07-tweak-takeaways-and-agent-models/phase.md) · [9 tasks](phases/07-tweak-takeaways-and-agent-models/tasks/)
-
 ## Not planned
 
 Stretch S1–S5, S7, S9 and S11 wait; each gets a phase once `amend` moves it to In-Scope.
