@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t04`)
 
-- [ ] R24.1's criterion holds: after a headless conversation that holds a feature idea, a decision and an action item, the reply has the three lists with each item in the right one.
-- [ ] In that conversation, an idea the user rejected isn't listed as open.
-- [ ] With nothing to list, all three lists say none.
-- [ ] R24.2's criterion holds: the run works in an empty folder, and its transcript shows no project file read or written.
-- [ ] The README row exists, and all the pack's unit and static tests pass.
+- [x] R24.1's criterion holds: after a headless conversation that holds a feature idea, a decision and an action item, the reply has the three lists with each item in the right one.
+- [x] In that conversation, an idea the user rejected isn't listed as open.
+- [x] With nothing to list, all three lists say none.
+- [x] R24.2's criterion holds: the run works in an empty folder, and its transcript shows no project file read or written.
+- [x] The README row exists, and all the pack's unit and static tests pass.
