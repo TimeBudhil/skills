@@ -35,7 +35,7 @@ Done when you have the Phases table rows, the open O-ids, the folder list, and t
 - **Proposed next step**, from the project's state, first that applies (there's no fixed default, D23):
   - there's no `docs/REQUIREMENTS.md`: propose `grill-requirements`;
   - there's no PLAN (`docs/PLAN.md`): propose `to-plan`;
-  - every phase in the Phases table is `✅` (the last phase is done and the next one isn't grilled yet): propose `grill-requirements`, to scope the next round of work (or `stretch` to promote Stretch items);
+  - every phase in the Phases table is `✅` (the last phase is done and the next one isn't grilled yet): propose `grill-requirements`, to scope the next round of work;
   - the next phase has no folder under `docs/phases/`: propose `to-phase-doc` on it;
   - the folder has no `tasks/`: propose `to-tasks` on it;
   - there are frontier tasks (status `⬜` and every task in Blocked by is `✅`, or `None`): link each one, then propose `implement-phase` on the phase;

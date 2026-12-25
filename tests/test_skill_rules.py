@@ -378,11 +378,30 @@ class ReadmeSkillStatus(unittest.TestCase):
         self.assertFalse([l for l in rows if l.rstrip().endswith("`⬜` |")])
 
 
+class AmendAdditions(unittest.TestCase):
+    """R11.4, R11.5: amend's instructions for a queued idea and a new child."""
+
+    def section(self):
+        return re.search(r"^## Additions\n(.*?)(?=^## )", skill("amend"), re.M | re.S).group(1)
+
+    def test_both_go_through_the_script(self):
+        self.assertIn("--queue", self.section())
+        self.assertIn("--add-child", self.section())
+
+    def test_a_queued_idea_asks_nothing_about_scope(self):
+        queued = re.search(r"^### A queued idea\n(.*?)(?=^### )", self.section(), re.M | re.S).group(1)
+        self.assertIn("Ask nothing about scope", queued)
+        self.assertNotIn("AskUserQuestion", queued)
+
+    def test_the_first_step_sends_additions_there(self):
+        self.assertIn("§ Additions", dict(steps(skill("amend")))["1"])
+
+
 class PluginRootFallback(unittest.TestCase):
     def test_phase_06_skills_share_one_plugin_root_fallback(self):
         """One wording for an empty ${CLAUDE_PLUGIN_ROOT} in the skills phase 06 added."""
         wording = "If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md."
-        for name in ("prototype", "wireframe", "to-flows", "stretch", "merge-docs"):
+        for name in ("prototype", "wireframe", "to-flows", "merge-docs"):
             with self.subTest(skill=name):
                 text = skill(name)
                 self.assertIn(wording, text)

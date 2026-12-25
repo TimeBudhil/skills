@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t01`)
 
-- [ ] R11.4's criterion holds: a queue request on a fixture adds exactly one S line and one HISTORY entry, and amend's instructions ask nothing about scope for it.
-- [ ] R11.5's criterion holds: a new child takes its capability's next free ID, counting retired ones, and no other row's text changes.
-- [ ] A child for a retired or unknown capability, or one without an acceptance criterion, is refused with nothing written.
-- [ ] The capability's tag is rolled up again after a child is added.
-- [ ] No skill, template, README text or test names the stretch skill; the Stretch bucket is unchanged.
-- [ ] All the pack's unit and static tests pass.
+- [x] R11.4's criterion holds: a queue request on a fixture adds exactly one S line and one HISTORY entry, and amend's instructions ask nothing about scope for it.
+- [x] R11.5's criterion holds: a new child takes its capability's next free ID, counting retired ones, and no other row's text changes.
+- [x] A child for a retired or unknown capability, or one without an acceptance criterion, is refused with nothing written.
+- [x] The capability's tag is rolled up again after a child is added.
+- [x] No skill, template, README text or test names the stretch skill; the Stretch bucket is unchanged.
+- [x] All the pack's unit and static tests pass.
