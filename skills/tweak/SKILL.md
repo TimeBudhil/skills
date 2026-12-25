@@ -44,7 +44,7 @@ Without a `docs/REQUIREMENTS.md`, skip to step 3. Otherwise grep every row of ea
 
 - **The code falls short of a row** (a bug fix) or the change alters no behaviour: nothing conflicts and no requirement changes.
 - **A small new behaviour** that no row states and none contradicts: it will be a new child row (step 7).
-- **The change alters or conflicts with a row,** even when the user asked for exactly that behaviour: tell them plainly, giving for each such row the row's ID, its current text and acceptance criterion, and what differs. Then ask what to do (with `AskUserQuestion` if it's available): **reword the row through amend** (the change goes ahead, step 7 rewords it), **adjust the tweak** so it fits the row (say how), or **stop** (nothing is changed).
+- **The change alters or conflicts with a row,** even when the user asked for exactly that behaviour: tell them plainly, giving for each such row the row's ID, its current text and acceptance criterion, and what differs. Then ask what to do (with `AskUserQuestion` if it's available): **reword the row through amend** (show the row's proposed new text and criterion with this option; the change goes ahead, step 7 rewords it), **adjust the tweak** so it fits the row (say how), or **stop** (nothing is changed).
 
 Never decide that silently: no agent starts and nothing is written until the user has picked. A conflict you only see later (in the agent's diff or reply) is put to them the same way, with taking the edits back (step 5's `undo`) as part of stopping.
 

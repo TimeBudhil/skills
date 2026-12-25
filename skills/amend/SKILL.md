@@ -83,7 +83,7 @@ One new behaviour under an existing capability. A new capability isn't added her
 
 ## When tweak runs amend
 
-tweak calls amend for the one row its code change rewords or adds (D57). The steps above apply, with these exceptions. tweak has already told the user which row changes and may have their why: show the exact row text, and ask only for what's still missing.
+tweak calls amend for the one row its code change rewords or adds (D57). The steps above apply, with these exceptions. tweak has already told the user which row changes and may have their why, so ask only for what's still missing. The text still needs approval: unless the user has already approved these exact words, requirement and criterion, show them and wait before writing.
 
 - **Always:** skip step 11. There is no JUMPPOINT offer.
 - **A reword:** step 6 still flags the started work that relies on the row, and step 7 updates the unstarted docs.
