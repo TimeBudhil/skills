@@ -640,7 +640,7 @@ class SelfCheck(unittest.TestCase):
     def test_compares_with_the_request_and_the_rows(self):
         self.assertRegex(self.check, r"(?i)against the request[^\n]*extra")
         self.assertRegex(self.check, r"(?i)against the requirements[^\n]*grep the rows")
-        self.assertRegex(self.check, r"(?i)test the agent added[^\n]*isn't extra")
+        self.assertRegex(self.check, r"(?i)needs to work isn't extra[^\n]*input checks[^\n]*test the agent added")
         self.assertRegex(self.check, r"(?i)missing[^\n]*send the same agent on[^\n]*check again")
 
     def test_the_exact_block(self):

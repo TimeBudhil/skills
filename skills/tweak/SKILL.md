@@ -114,7 +114,7 @@ Done when the diff is in front of you and every question the agent's reply raise
 
 Before the user sees it, check the diff from the last `diff <id>` yourself:
 
-- **Against the request:** is everything they asked for there, and is any file or behaviour extra? Extra is whatever they didn't ask for, even when a project instruction (CLAUDE.md) or the agent's own judgement called for it. A test the agent added for the change isn't extra.
+- **Against the request:** is everything they asked for there, and is any file or behaviour extra? Extra is a file or behaviour the request doesn't need, even when a project instruction (CLAUDE.md) or the agent's own judgement called for it. What the request needs to work isn't extra, and isn't asked about: a new command's input checks, error messages and usage line, or a test the agent added for the change.
 - **Against the requirements** (skip without a REQUIREMENTS): grep the rows of every capability the diff touches and compare what the code now does with each.
 
 Something missing: send the same agent on to finish it (step 5's rules), then check again.

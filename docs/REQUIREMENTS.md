@@ -218,7 +218,7 @@ _Last updated: 2026-12-24_
 | R22.2 | The script runs on demand, and implement-phase calls it on the phase branch before pushing in the push + PR and push + watch CI + merge modes; no git hook (D45) | A push-mode run on a fixture with a flagged commit calls the script before `git push` | `✅` |
 | R22.3 | On a hit, it strips the attribution from unpushed commits (drops the trailer and line, resets author and committer to the user's git identity); pushed commits are only listed (D46) | After a run, the branch's unpushed commits have no flagged commit | `✅` |
 
-### R23: tweak `🔵`
+### R23: tweak `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -226,7 +226,7 @@ _Last updated: 2026-12-24_
 | R23.2 | Handles code fixes, changed behaviour and additions, one needing a new capability included; only a clearly too-big request stops, to let the user go on as a tweak or use the full planning flow (D55) | An addition needing a new capability is built and recorded through amend, never sent to grill-requirements; a clearly too-big request changes no file before the user chooses | `✅` |
 | R23.3 | Works on the current branch, adds or updates a test when behaviour changes, runs the project's existing tests, shows the diff and never commits (D56) | After a run, HEAD is unchanged, the test result is reported and the diff is shown | `✅` |
 | R23.4 | Updates docs only when a requirement is reworded or added, through amend; otherwise leaves docs/ untouched (D57) | A pure bug fix leaves no docs/ diff; a behaviour change leaves its row and one HISTORY entry | `✅` |
-| R23.5 | Starts one Sonnet agent to write the change; the main window asks before coding only when needed, checks the finished diff against the request and the requirement rows, and shows the result under an Asked, Changed, Extra and Conflicts block (D63, D70, D74) | On a fixture run the edits come from one agent started on Sonnet and the reply opens with the Asked, Changed, Extra and Conflicts block above the diff and test result; an extra change or a conflict is asked about before the work is shown as done or docs change | `🔵` |
+| R23.5 | Starts one Sonnet agent to write the change; the main window asks before coding only when needed, checks the finished diff against the request and the requirement rows, and shows the result under an Asked, Changed, Extra and Conflicts block (D63, D70, D74) | On a fixture run the edits come from one agent started on Sonnet and the reply opens with the Asked, Changed, Extra and Conflicts block above the diff and test result; an extra change or a conflict is asked about before the work is shown as done or docs change | `✅` |
 
 ### R24: get-takeaways `✅`
 
