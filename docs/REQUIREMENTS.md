@@ -28,7 +28,7 @@ _Last updated: 2026-12-24_
 | R1.4 | The global `~/.claude/skills/grill-requirements` is removed once the plugin version works | Only the plugin's grill-requirements triggers | `🔵` |
 | R1.5 | README recommends grill-me as an external, optional companion | README has a "Recommended with" line for grill-me | `✅` |
 
-### R2: Standard doc set `🟡`
+### R2: Standard doc set `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -41,7 +41,7 @@ _Last updated: 2026-12-24_
 | R2.7 | Phase folders are committed; when a phase is done, a summary goes to HISTORY and the folder is deleted | After archive, the folder is gone and HISTORY has its summary naming the R-ids closed | `✅` |
 | R2.8 | CONVENTIONS adds the F prefix (flow `F1`, step `F1.1`, unique across all flow files) and `docs/flows/` to the layout (D36, D37) | CONVENTIONS' ID table has an F row; a fresh project after a grill run has `docs/flows/INDEX.md` | `✅` |
 | R2.9 | CONVENTIONS § Dev flow holds the pack's default dev flow as F-style steps: phase branch from main, task branches in worktrees, land, review, archive and JUMPPOINT on the phase branch, merge mode, then the user merges and opens a new window; a project's `docs/flows/dev-*.md` overrides it (D39, D40, D43) | Every git step implement-phase takes is a step in § Dev flow; with an override file present, skills follow the override | `✅` |
-| R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged, unless gather-jumppoint is given the phase branch (R10.3, D40, D61) | Both carry the warning and name the branch form of the command | `🟡` branch form not mentioned yet |
+| R2.10 | README and § Dev flow warn that a new window sees the next step only after the phase PR (with its JUMPPOINT) is merged, unless gather-jumppoint is given the phase branch (R10.3, D40, D61) | Both carry the warning and name the branch form of the command | `✅` |
 
 ### R3: grill-requirements (main starting point) `🔵`
 
@@ -292,13 +292,13 @@ _Queued ideas: not investigated yet, to be grilled later._
 | N1.5 | PLAN.md stays at or under 150 lines; done phases are one line each (D17) | `wc -l` ≤ 150 after every to-plan or update-status | `✅` |
 | N1.6 | VISUAL-IDENTITY.md stays at or under 60 lines | `wc -l` ≤ 60 after every write | `✅` |
 
-### N2: Run consistency `✅`
+### N2: Run consistency `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N2.1 | Every doc is written from its pack template with fixed headings | Two runs produce the same headings in the same order | `✅` |
 | N2.2 | Every skill step ends with a "done when" check | Each step in every SKILL.md has one | `✅` |
-| N2.3 | Accuracy beats brevity: no size cap on SKILL.md; the user reviews drafts (D9) | User has reviewed each drafted skill | `✅` |
+| N2.3 | Accuracy beats brevity: no size cap on SKILL.md; the user reviews drafts (D9) | User has reviewed each drafted skill | `🟡` only the tweak and get-takeaways reviews are on record |
 
 ### N3: Portability `🔵`
 

@@ -16,11 +16,10 @@ Only what the R rows don't already state.
 
 **tweak**
 
-- Fixes, changed behaviour and additions are all taken, one needing a new capability included (R23.2).
 - A request that is clearly too big for a quick change warns and lets the user tweak anyway or use the full planning flow, and nothing changes before the answer. The same question applies if the agent finds this midway, with undo as a further option (R23.2, D70).
-- There is no standing go-ahead question. Before coding, tweak asks only when the request can be read more than one way, a file with uncommitted changes must be edited, the request is clearly too big or it may conflict with a row (R23.5, D70).
-- Before showing the diff, tweak checks it against the request and the rows. Anything missing goes back to the same agent; anything extra, or an unsettled conflict, is asked about before the work is called done or docs change. The result opens with the Asked, Changed, Extra and Conflicts block. A test added for the change isn't extra (R23.5, D74).
+- What the diff check finds missing goes back to the same agent; what the request needs, a test added for the change included, isn't extra (R23.5, D74).
 - Uncommitted changes in other files are left alone and kept out of the diff shown. If the tweak must edit a file that already has uncommitted changes, it asks first; docs amend would write count, GLOSSARY included (R23.3, D68).
+- A file changed while the agent ran that the agent didn't report is named as possibly the user's and asked about; one that is theirs is left by `undo` (R23.3, D68).
 - A potential conflict with a row, found before the code or in the finished diff, is shown with the row's ID, its text and what differs, with the options reword, adjust the tweak or stop. No conflict means no question (R23.4, D71).
 - With the reword option, the phases and tasks that would be flagged stale or updated are listed first (R23.4).
 - If tests still fail after the agent tried to fix them, tweak shows the failures and asks the user what to do. No docs change before that answer (R23.3).

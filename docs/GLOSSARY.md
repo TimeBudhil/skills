@@ -6,8 +6,8 @@ _Last updated: 2026-12-24_
 
 | Term | Meaning | Avoid |
 |---|---|---|
-| AI-generated suggestion | Anything Claude came up with for the user to take or leave; what the user wrote or adopted isn't one | suggestion, proposal |
 | Agent models | Which model each agent a skill starts runs on; defaults in CONVENTIONS, overridable per project | model split |
+| AI-generated suggestion | Anything Claude came up with for the user to take or leave; what the user wrote or adopted isn't one | suggestion, proposal |
 | Archive | Writing a finished phase's summary to HISTORY, then deleting its folder | |
 | Attribution check | The script (run by hand or before a skill pushes) that strips Claude author, committer or trailer marks from unpushed commits | |
 | Behaviours | The phase doc section listing edge cases the R rows don't state, each with its R-id | user stories |
@@ -32,7 +32,7 @@ _Last updated: 2026-12-24_
 | Suggested next steps | The main step and 2–3 alternatives (AI-generated suggestions) under Next in JUMPPOINT, each with its command | |
 | Takeaways | A conversation's potential features, decisions and action items, listed in chat by get-takeaways | |
 | Task | One vertical slice of a phase, `tasks/NN-slug.md`, with blockers and acceptance checks | |
-| Tweak | A quick code change (a fix, a changed behaviour or an addition) made without a grill, plan or tasks, with the docs catching up afterwards through amend | |
+| Tweak | A quick code change (fix, changed behaviour or addition) with no plan or tasks; docs catch up afterwards | |
 | Verdict | What a prototype settled: a D-id plus HISTORY line, or one HISTORY line | |
 | Visual identity | `docs/VISUAL-IDENTITY.md`, the optional short doc of a front end's principles, tokens and layout | style guide |
 | Wireframe | A low-fidelity, unstyled prototype of flows, in Figma or HTML, cheaper in tokens than a prototype | mockup |

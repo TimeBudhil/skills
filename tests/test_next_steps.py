@@ -32,7 +32,15 @@ class OneRelayInThreePlaces(unittest.TestCase):
             "update-jumppoint": section(read("skills/update-jumppoint/SKILL.md"), "3. Ask the user for the next step"),
         }
 
+    def test_implement_phase_points_to_the_protocol(self):
+        """D19: it keeps the pointer and only what differs, the brief."""
+        body = self.places.pop("implement-phase")
+        self.assertRegex(body, r"§ Offer protocol step 4")
+        self.assertIn("AI-generated suggested next steps", body)
+        self.assertNotRegex(body, r"(?i)one question|3–4 numbered")
+
     def test_same_relay(self):
+        del self.places["implement-phase"]
         for name, body in self.places.items():
             for what, pattern in [
                 ("first reply holds the proposals", r"`AI-generated suggested next steps:`"),

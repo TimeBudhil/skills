@@ -1,6 +1,6 @@
 # 08: tweak: the docs
 
-**What to build:** After tests pass, or after the user's answer when they don't (D69), tweak updates the docs only if a requirement changed (D57). A reworded requirement and a small new behaviour both go through amend, which makes no JUMPPOINT offer when tweak runs it. tweak then has update-status tag that row without a task: `✅` if its acceptance check ran and passed, else `🔵`, and the capability rolls up. PLAN isn't edited: the coverage check counts a built row under the phase that already holds its capability (D64). CONVENTIONS names tweak's exception to the offer protocol.
+**What to build:** After tests pass, or after the user's answer when they don't (D69), tweak updates the docs only if a requirement changed (D57). A reworded requirement and a new behaviour, a new capability included, both go through amend, which makes no JUMPPOINT offer when tweak runs it. tweak then has update-status tag that row without a task: `✅` if its acceptance check ran and passed, else `🔵`, and the capability rolls up. PLAN isn't edited: the coverage check counts a built row under the phase that already holds its capability (D64), and a capability whose live rows are all built needs no phase (D73). CONVENTIONS names tweak's exception to the offer protocol.
 
 **Blocked by:** 01, 06
 
@@ -14,5 +14,3 @@
 - [x] The coverage check accepts a built row whose capability, or its children, a phase already lists, and still reports an unstarted row in no phase.
 - [x] With no REQUIREMENTS, the code change is made and tweak says no docs were updated; no run offers update-jumppoint.
 - [x] All the pack's unit and static tests pass.
-
-_Superseded:_ the text above on D64 is replaced by HISTORY entry "2026-12-24: Amended R4.1, R23.1, R23.2, R23.5, R24.1, D53, D55, D64".

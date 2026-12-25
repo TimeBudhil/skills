@@ -122,6 +122,10 @@ def sentence(s):
     return s[:-1] if s.endswith(".") else s
 
 
+def rejected_tail(rejected):
+    return f" Rejected: {sentence(rejected)}." if rejected else ""
+
+
 def describe(text, crit, changed_crit):
     return f"{text} | criterion: {crit}" if changed_crit else text
 
@@ -129,7 +133,7 @@ def describe(text, crit, changed_crit):
 def history_entry(planned, why, rejected, date):
     ids = ", ".join(item.rid for item, *_ in planned)
     lines = [f"", f"## {date}: Amended {ids} ({ids})", ""]
-    tail = f" Rejected: {sentence(rejected)}." if rejected else ""
+    tail = rejected_tail(rejected)
     for item, old_text, old_crit, new_text, new_crit in planned:
         changed_crit = new_crit != old_crit
         lines.append(f"- **{item.rid}:** now: {sentence(describe(new_text, new_crit, changed_crit))}. "
@@ -207,6 +211,10 @@ def add_capability_block(req_text, bucket, new_id, name, text, crit):
     start, end = section_span(req_text, bucket)
     skipped = re.search(r"^_Skipped areas:_", req_text[start:end], re.M)
     cut = start + skipped.start() if skipped else end
+    none = re.search(r"^_None\._[ \t]*\n", req_text[start:cut], re.M)
+    if none:  # the bucket was empty
+        req_text = req_text[:start + none.start()] + req_text[start + none.end():]
+        cut -= none.end() - none.start()
     block = (f"### {new_id}: {name} `⬜`\n\n"
              "| ID | Requirement | Acceptance criterion | Status |\n"
              "|----|-------------|----------------------|--------|\n"
@@ -284,7 +292,7 @@ class Move:
     def history(self, why, rejected):
         ids = f"{self.old}, {self.new_id}"
         heading = f"## {self.date}: Moved {self.old} to {self.new_id} ({ids})"
-        tail = f" Rejected: {sentence(rejected)}." if rejected else ""
+        tail = rejected_tail(rejected)
         changed = self.item.kind == "row"
         lines = ["", heading, "",
                  f"- **{self.old}:** moved to {self.new_id}. {sentence(why)}.{tail}",
@@ -325,26 +333,53 @@ class QueuedIdea:
         return heading, f"\n{heading}\n\n{line}\n"
 
 
-class NewChild:
-    """One new row under an existing capability."""
+def row_fields(a, kind, requirement):
+    """(requirement, criterion) for a new row, both required."""
+    text, crit = (a.text or "").strip(), (a.new_criterion or "").strip()
+    if not text:
+        raise Refused(f"a new {kind} needs --text: its {requirement}")
+    if not crit:
+        raise Refused(f"a new {kind} needs --new-criterion: its acceptance criterion")
+    return text, crit
+
+
+def one_cell_each(values, what):
+    if any("\n" in v or "|" in v for v in values):
+        raise Refused(f"{what} can't hold a newline or a `|`")
+
+
+class Addition:
+    """A new ID with its requirement row, and the HISTORY entry that records it."""
 
     needs_why = True
+    child = None  # the first row's ID, when the new ID is a capability
+
+    def history(self, why, rejected):
+        ids = ", ".join(i for i in (self.new_id, self.child) if i)
+        heading = f"## {self.date}: Added {self.new_id} ({ids})"
+        why = sentence(why)
+        body = sentence(f"{self.text} | criterion: {self.crit}")
+        if self.child:
+            lines = [f"- **{self.new_id}:** new capability: {sentence(self.name)}. {why}.{rejected_tail(rejected)}",
+                     f"- **{self.child}:** new: {body}. {why}."]
+        else:
+            lines = [f"- **{self.new_id}:** new: {body}. {why}.{rejected_tail(rejected)}"]
+        return heading, "\n".join(["", heading, "", *lines]) + "\n"
+
+
+class NewChild(Addition):
+    """One new row under an existing capability."""
 
     def __init__(self, req_text, hist_path, a):
-        cap, text, crit = a.add_child, (a.text or "").strip(), (a.new_criterion or "").strip()
+        cap = a.add_child
         head = re.fullmatch(r"[RN]\d+", cap) and re.search(HEAD.format(id=cap), req_text, re.M)
         if not head:
             raise Refused(f"no capability {cap} in REQUIREMENTS")
         if head.group("name").startswith("_Retired"):
             raise Refused(f"{cap} is retired; it takes no new child")
-        if not text:
-            raise Refused("a new child needs --text: its requirement")
-        if not crit:
-            raise Refused("a new child needs --new-criterion: its acceptance criterion")
-        for t in (text, crit):
-            if "\n" in t or "|" in t:
-                raise Refused("a row's text can't hold a newline or a `|`")
-        self.cap, self.text, self.crit, self.date = cap, text, crit, a.date
+        self.text, self.crit = row_fields(a, "child", "requirement")
+        one_cell_each((self.text, self.crit), "a row's text")
+        self.cap, self.date = cap, a.date
         self.new_id = f"{cap}.{next_free(req_text, hist_path, cap + '.')}"
         self.done = f"added {self.new_id}"
 
@@ -354,35 +389,20 @@ class NewChild:
     def apply(self, req_text):
         return add_child_row(req_text, self.cap, self.new_id, self.text, self.crit)
 
-    def history(self, why, rejected):
-        heading = f"## {self.date}: Added {self.new_id} ({self.new_id})"
-        tail = f" Rejected: {sentence(rejected)}." if rejected else ""
-        body = sentence(f"{self.text} | criterion: {self.crit}")
-        line = f"- **{self.new_id}:** new: {body}. {sentence(why)}.{tail}"
-        return heading, f"\n{heading}\n\n{line}\n"
 
-
-class NewCapability:
+class NewCapability(Addition):
     """One new capability, with its first child row."""
 
-    needs_why = True
-
     def __init__(self, req_text, hist_path, a):
-        bucket = a.add_capability
-        name, text, crit = ((v or "").strip() for v in (a.name, a.text, a.new_criterion))
+        bucket, name = a.add_capability, (a.name or "").strip()
         if bucket not in ("R", "N"):
             raise Refused(f"a new capability goes in R or N, not {bucket!r}")
         if not name:
             raise Refused("a new capability needs --name")
-        if not text:
-            raise Refused("a new capability needs --text: its first requirement")
-        if not crit:
-            raise Refused("a new capability needs --new-criterion: its acceptance criterion")
-        for t in (name, text, crit):
-            if "\n" in t or "|" in t:
-                raise Refused("a capability's name and row can't hold a newline or a `|`")
+        self.text, self.crit = row_fields(a, "capability", "first requirement")
+        one_cell_each((name, self.text, self.crit), "a capability's name and row")
         section_span(req_text, bucket)  # refuses a missing section before anything is written
-        self.bucket, self.name, self.text, self.crit, self.date = bucket, name, text, crit, a.date
+        self.bucket, self.name, self.date = bucket, name, a.date
         self.new_id = f"{bucket}{next_free(req_text, hist_path, bucket)}"
         self.child = f"{self.new_id}.1"
         self.done = f"added {self.new_id} ({self.child})"
@@ -392,15 +412,6 @@ class NewCapability:
 
     def apply(self, req_text):
         return add_capability_block(req_text, self.bucket, self.new_id, self.name, self.text, self.crit)
-
-    def history(self, why, rejected):
-        heading = f"## {self.date}: Added {self.new_id} ({self.new_id}, {self.child})"
-        tail = f" Rejected: {sentence(rejected)}." if rejected else ""
-        body = sentence(f"{self.text} | criterion: {self.crit}")
-        lines = ["", heading, "",
-                 f"- **{self.new_id}:** new capability: {sentence(self.name)}. {sentence(why)}.{tail}",
-                 f"- **{self.child}:** new: {body}. {sentence(why)}."]
-        return heading, "\n".join(lines) + "\n"
 
 
 def main(argv=None):
@@ -420,19 +431,14 @@ def main(argv=None):
     p.add_argument("--add-child", metavar="CAPABILITY")
     p.add_argument("--add-capability", metavar="BUCKET")
     a = p.parse_args(argv)
-    modes = [bool(a.change or a.criterion), bool(a.move), a.queue, a.add_child is not None,
-             a.add_capability is not None]
-    if sum(modes) > 1:
+    # The modes that add a new ID, each with the flag that asks for it.
+    adds = [plan for plan, flag in ((plan_move, a.move), (QueuedIdea, a.queue), (NewChild, a.add_child),
+                                    (NewCapability, a.add_capability)) if flag not in (None, False)]
+    if len(adds) + bool(a.change or a.criterion) > 1:
         print("refused: a move, a queued idea, a new child and a new capability each run on their own", file=sys.stderr)
         return 2
-    if a.move:
-        return write_new(a, plan_move)
-    if a.queue:
-        return write_new(a, QueuedIdea)
-    if a.add_child is not None:
-        return write_new(a, NewChild)
-    if a.add_capability is not None:
-        return write_new(a, NewCapability)
+    if adds:
+        return write_new(a, adds[0])
 
     req_path = os.path.join(a.docs, "REQUIREMENTS.md")
     hist_path = os.path.join(a.docs, "HISTORY.md")
@@ -475,7 +481,7 @@ def plan_move(req_text, hist_path, a):
 
 
 def write_new(a, plan):
-    """Run a mode that adds a new ID: a move, a queued idea or a new child."""
+    """Run a mode that adds a new ID: a move, a queued idea, a new child or a new capability."""
     req_path = os.path.join(a.docs, "REQUIREMENTS.md")
     hist_path = os.path.join(a.docs, "HISTORY.md")
     try:
