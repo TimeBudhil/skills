@@ -1,11 +1,11 @@
 ---
 name: update-jumppoint
-description: Rewrite docs/JUMPPOINT.md, the read-first file, from its template - read/update rules, doc index, the next phase with links to its phase doc and R-ids, the open questions that block it, and the next step, which it proposes from the project's state and the user writes. Use when the user runs /update-jumppoint, asks to refresh or regenerate JUMPPOINT, or a writing skill's last step runs it after a yes.
+description: Rewrite docs/JUMPPOINT.md, the read-first file, from its template - read/update rules, doc index, the next phase with links to its phase doc and R-ids, the open questions that block it, and the suggested next steps with their commands (3–4 proposed from the project's state; the user's pick or own text is the main one). Use when the user runs /update-jumppoint, asks to refresh or regenerate JUMPPOINT, or a writing skill's last step runs it after a yes.
 ---
 
 # Update Jumppoint
 
-Rewrite `docs/JUMPPOINT.md` so a fresh session knows where things stand after reading only that file. This is the only skill that writes JUMPPOINT. It writes nothing else. The next step isn't fixed: the skill proposes one from the project's state and the user writes it (D23).
+Rewrite `docs/JUMPPOINT.md` so a fresh session knows where things stand after reading only that file. This is the only skill that writes JUMPPOINT. It writes nothing else. The next step isn't fixed: the skill proposes 3–4 from the project's state and the user picks one or writes their own (D23, D67). JUMPPOINT holds that main step and the alternatives (D60).
 
 ## The doc you write
 
@@ -29,10 +29,10 @@ Don't read HISTORY, GLOSSARY, phase docs or code. The old JUMPPOINT isn't an inp
 
 Done when you have the Phases table rows, the open O-ids, the folder list, and the picked phase's task status and blocker lines.
 
-### 2. Pick the next phase and propose a next step
+### 2. Pick the next phase and propose next steps
 
 - **Next phase:** the lowest-numbered phase in the Phases table whose status isn't `✅` and whose Blocked by phases are all `✅` (the template's rule). Use the table's tags as written.
-- **Proposed next step**, from the project's state, first that applies (there's no fixed default, D23):
+- **Recommended step**, from the project's state, first that applies (there's no fixed default, D23):
   - there's no `docs/REQUIREMENTS.md`: propose `grill-requirements`;
   - there's no PLAN (`docs/PLAN.md`): propose `to-plan`;
   - every phase in the Phases table is `✅` (the last phase is done and the next one isn't grilled yet): propose `grill-requirements`, to scope the next round of work;
@@ -41,20 +41,23 @@ Done when you have the Phases table rows, the open O-ids, the folder list, and t
   - there are frontier tasks (status `⬜` and every task in Blocked by is `✅`, or `None`): link each one, then propose `implement-phase` on the phase;
   - every unfinished task is claimed (`🟡`) or `🔵`: say which, with branches, and propose finishing or verifying them;
   - every task is `✅`: the phase is ready to review and archive (see the archive rule in CONVENTIONS); propose `implement-phase` on the phase, which does both.
+- **The other proposals:** 2–3 more steps, so there are 3–4 in all, each in a different direction from the others and possible in this state: finishing or verifying `🔵` or `🟡` tasks (`implement-phase`); starting another unblocked phase (`to-phase-doc`, `to-tasks` or `implement-phase` on it); settling an open question or changing a requirement (`amend`); scoping new work (`grill-requirements`); trying out an idea (`prototype` or `wireframe`). With no `docs/REQUIREMENTS.md`, offer only skills that work without one.
+- **Commands:** every proposal carries the exact command to paste, with its arguments: `/budhilthijm-skills:<skill> <args>`, or the shell command when no skill does the step.
 - **After that:** the phases that the next phase unblocks, and which can run in parallel (from the `**Parallel:**` line and the Blocked by column).
 - **Open questions:** only the O-ids that block the next phase: those the phase's PLAN section or Phases row names, or whose text names one of its R-ids. When none do, one line: `None blocking.`
 
-Done when you have one next phase (or know every phase is `✅`), one proposed next step, the phases it unblocks and the blocking O-ids.
+Done when you have one next phase (or know every phase is `✅`), 3–4 proposed steps with their commands (the recommended one first), the phases it unblocks and the blocking O-ids.
 
 ### 3. Ask the user for the next step
 
-The user writes the next step; your proposal is only the suggestion (D23, D48). Write nothing to `docs/JUMPPOINT.md` before you have the answer.
+One question settles it: the user's pick or own text is the main step, and your other proposals are the alternatives (D48, D60, D67). Write nothing to `docs/JUMPPOINT.md` before you have the answer.
 
-- **Run in a subagent** (CONVENTIONS § Offer protocol, step 4, or implement-phase's relay): reply with exactly one line, `Proposed next step: <proposal>.`, before writing anything, and stop there. The calling window asks the user and sends the answer back to you; go on with step 4 when it arrives. Never ask the user yourself and never write on the proposal alone.
-- **Run by hand** (`/update-jumppoint` in the user's own window): ask the user directly, with `AskUserQuestion` if it's available: "What's the next step?", the proposal as the recommended answer, free text allowed. A `/huh`, `/wait-what` or `?` answer follows CONVENTIONS § Free-text answers.
-- **The answer:** if the user takes the proposal, the next step is the proposal. If they write something else, write the user's answer, not the proposal, in their words.
+- **Run in a subagent** (CONVENTIONS § Offer protocol, step 4, or implement-phase's relay): reply with only your proposals before writing anything, and stop there. The reply is a `Proposed next steps:` line, then 3–4 numbered lines, `N. <step>: `<command>``, the recommended one first. The calling window asks the user and sends the answer back to you; go on with step 4 when it arrives. Never ask the user yourself and never write on a proposal alone.
+- **Run by hand** (`/update-jumppoint` in the user's own window): ask the user directly, with `AskUserQuestion` if it's available: "What's the next step?", the proposals as the options with their commands, the first recommended, free text allowed. A `/huh`, `/wait-what` or `?` answer follows CONVENTIONS § Free-text answers.
+- **The main step:** the proposal the user picked, or, if they write something else, write the user's answer, not the proposal, in their words. Give their own text a command too: the skill command that does it, or, when no skill does, their words as a prompt to paste.
+- **The alternatives:** the proposals not picked. When the user's own text replaces every proposal, it is the main step and the proposals become the alternatives, at most three: drop the last.
 
-Done when you have the user's next step.
+Done when you have the main step and 2–3 alternatives, each with its command.
 
 ### 4. Write the file
 
@@ -62,7 +65,7 @@ Write `docs/JUMPPOINT.md` from the skeleton, replacing the whole file:
 
 - **Project name:** from the PLAN title (`# <Project>: Plan`), or REQUIREMENTS' title if there's no PLAN.
 - **`_Last updated_`:** today's date.
-- **Next:** fill the three bullets as the skeleton shows. The **Next action** bullet holds the user's next step from step 3 (linked where it names a file or task), not your proposal when they differ. The phase bullet: phase tag, what blocks it, the R-ids from its Phases row, the link `[PLAN.md § NN](PLAN.md#<anchor>)` where the anchor is the heading `NN: Name` lowercased with spaces as hyphens and punctuation dropped (`01: Foundation` → `01-foundation`), and the phase doc link if the folder exists. When every phase is `✅`, the phase bullet says so instead.
+- **Next:** fill the bullets as the skeleton shows. The **Next action** bullet holds the main step from step 3 and its command (linked where it names a file or task), not your proposal when they differ. **Alternatives:** one indented line each, 2–3 lines, each with its command. The phase bullet: phase tag, what blocks it, the R-ids from its Phases row, the link `[PLAN.md § NN](PLAN.md#<anchor>)` where the anchor is the heading `NN: Name` lowercased with spaces as hyphens and punctuation dropped (`01: Foundation` → `01-foundation`), and the phase doc link if the folder exists. When every phase is `✅`, the phase bullet says so instead; Next still holds the main step and the alternatives.
 - **Read rules and Update rules:** copy them from the skeleton as they are. They are the generated form of CONVENTIONS and the templates' Rules headers. Change a line only if CONVENTIONS now says something different, and never add one that isn't there.
 - **The docs:** the skeleton's rows; in the `phases/NN-slug/` row, say which phase folders exist now and how far along they are (one short clause).
 
@@ -76,4 +79,4 @@ Done when `docs/JUMPPOINT.md` is rewritten whole from the skeleton, with today's
 - Every link target exists (for each `](path)`, test the path under `docs/`; for a `#anchor`, grep the target's headings).
 - The `##` headings are the skeleton's, in order.
 
-Fix any failure before you finish. Then reply with one line: `JUMPPOINT updated (<N> lines): next is phase NN <Name>, <the user's next step in a few words>.` When run in a subagent, that line is the whole second reply of the relay. Done when all three checks pass and the one line is sent.
+Fix any failure before you finish. Then reply with one line: `JUMPPOINT updated (<N> lines): next is phase NN <Name>, <the main step in a few words>.` When run in a subagent, that line is the whole second reply of the relay. Done when all three checks pass and the one line is sent.

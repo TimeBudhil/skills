@@ -302,7 +302,7 @@ class UpdateJumppointRelay(unittest.TestCase):
         self.assertRegex(body, r"(?i)in a subagent.*reply with .*proposal.*before writing")
         self.assertRegex(body, r"(?i)write.*the user's (answer|next step).*not the proposal")
         self.assertRegex(body, r"(?i)by hand.*ask")
-        self.assertIn("Proposed next step:", body)
+        self.assertIn("Proposed next steps:", body)
 
 
 class GrillMergeModeAndFlows(unittest.TestCase):

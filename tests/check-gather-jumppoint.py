@@ -66,6 +66,13 @@ def main():
         for rid in re.findall(r"R\d+\.\d+", re.search(r"\*\*Covers:\*\*(.*)", t).group(1)):
             check(rid in named_ids(result), f"brief names {rid} (task {tnum})")
 
+    # R10.2: every suggested next step (main and alternatives) is listed with its command.
+    nxt = re.search(r"^## Next\n(.*?)(?=^## |\Z)", jp, re.M | re.S)
+    for line in (nxt.group(1) if nxt else "").splitlines():
+        if line.startswith(("- **Next action:**", "  - ")):
+            for cmd in re.findall(r"`([^`]+)`", line):
+                check(cmd in result, f"brief lists `{cmd}`")
+
     # Reads: whole-file reads only of JUMPPOINT, the linked phase doc and its task files.
     allowed_whole = {docs / "JUMPPOINT.md", folder / "phase.md"} | set((folder / "tasks").glob("*.md"))
     grep_only = {docs / n for n in ("REQUIREMENTS.md", "PLAN.md")}
