@@ -616,6 +616,42 @@ class BlastRadius(unittest.TestCase):
         self.assertRegex(self.text, r"> Make one code change[^\n]*Don't read anything under `docs/` beyond")
 
 
+class StatementBeforeTheAgent(unittest.TestCase):
+    """With no go-ahead question, the message is the user's only notice before code."""
+
+    def setUp(self):
+        self.text = read(SKILL)
+
+    def test_the_message_sits_right_before_the_agent_call(self):
+        hand = step(self.text, "Hand it to one agent")
+        self.assertRegex(hand, r"Changing: <[^>]*>\nFiles I expect to edit: <files>")
+        self.assertRegex(hand, r"(?i)Agent call with no such text before it is wrong")
+        self.assertLess(hand.index("Run `snapshot` again"), hand.index("Changing: <"))
+        self.assertLess(hand.index("Changing: <"), hand.index("Start one agent to write the change"))
+
+    def test_it_is_in_the_done_when(self):
+        self.assertRegex(step(self.text, "Hand it to one agent"),
+                         r"Done when the `Changing:` message went out before the Agent call")
+
+
+class DraftedWordingLabel(unittest.TestCase):
+    """The exact label is given in a sample, so there is nothing to paraphrase."""
+
+    def test_tweak_prints_it_on_the_reword_option_and_at_approval(self):
+        text = read(SKILL)
+        compare = step(text, "Compare with the requirements")
+        self.assertRegex(compare, r"(?m)^\s*AI-generated suggestion for R2\.1:$")
+        self.assertRegex(compare, r"word for word\*?\*? \(`CONVENTIONS\.md` § AI-generated suggestions\)")
+        self.assertIn("`AI-generated suggestion for <ID>:`", step(text, "Update the docs"))
+
+    def test_amend_prints_it_wherever_it_shows_a_draft(self):
+        text = read(os.path.join(ROOT, "skills", "amend", "SKILL.md"))
+        shown = text.split("## Showing drafted wording\n", 1)[1].split("\n## ", 1)[0]
+        self.assertRegex(shown, r"(?m)^AI-generated suggestion for <ID>:$")
+        self.assertIn("§ AI-generated suggestions", shown)
+        self.assertEqual(text.count("as in § Showing drafted wording"), 4)
+
+
 class ReadmeRow(unittest.TestCase):
     def test_row_is_built(self):
         row = re.search(r"^\| `tweak` \|.*\| `✅` \|$", read(os.path.join(ROOT, "README.md")), re.M)

@@ -44,9 +44,18 @@ Without a `docs/REQUIREMENTS.md`, skip to step 3. Otherwise make a quick grep of
 
 When you pick up a potential conflict (the change alters what a row says, or could contradict it), here or in step 7, ask, even when the user asked for exactly that behaviour. **Ask like this:** tell them plainly, giving for each such row the row's ID, its current text and acceptance criterion, and what differs. Then ask what to do (with `AskUserQuestion` if it's available):
 
-- **reword the row through amend** (the change goes ahead, and step 7 rewords it). Show your AI-generated suggestion for the new text and criterion with this option;
+- **reword the row through amend** (the change goes ahead, and step 7 rewords it), shown with the new text and criterion as below;
 - **adjust the tweak** so it fits the row (say how);
 - **stop** (nothing more is changed; once code exists, stopping takes the tweak's edits back with step 5's `undo`).
+
+**Print the drafted wording with this label, word for word** (`CONVENTIONS.md` § AI-generated suggestions), in place of any heading of your own:
+
+```text
+1. Reword R2.1 through amend
+   AI-generated suggestion for R2.1:
+   - Requirement: <new text>
+   - Acceptance criterion: <new criterion>
+```
 
 **Show the blast radius before they pick.** A reword also reaches the phases and tasks that reference the row. So draft the new text and criterion first, then preview them with amend's own scripts, which write nothing without `--flag`:
 
@@ -64,18 +73,25 @@ Done when you know which rows the change is likely to reword or add, and the use
 
 ### 3. Say what will change, then start
 
-Run `snapshot` to see which files already have uncommitted changes. State in a few lines what behaviour will change and which files you expect to edit, then go straight on: don't wait for a go-ahead.
+Run `snapshot` to see which files already have uncommitted changes. Work out what behaviour will change and which files you expect to edit; you tell the user at the start of step 4, right before the agent starts. Don't wait for a go-ahead.
 
 Ask first only in two cases:
 
 - **The request can be read more than one way:** give the readings and let the user pick.
 - **The tweak must edit a file that already has uncommitted changes:** name it and ask before anything is edited (D68): go ahead (their changes stay, and the diff shows only the tweak's) or stop. Files with uncommitted changes that the tweak doesn't need are left alone and don't need a question. Docs the tweak will write count too: `docs/REQUIREMENTS.md` and `docs/HISTORY.md` when a requirement will be reworded or added, `docs/GLOSSARY.md` when amend would add a term to it, and for a reword every phase doc, task file and `docs/PLAN.md` that step 2's preview listed.
 
-Done when the user has the few lines, and has answered any question those two cases raised.
+Done when you know the change and the expected files, and the user has answered any question those two cases raised.
 
 ### 4. Hand it to one agent
 
-Run `snapshot` again, right before starting the agent, and keep this id: the user may have edited files since step 3.
+Run `snapshot` again and keep this id: the user may have edited files since step 3. Get the agent's model (below) now too, so nothing is left to run between the message and the agent.
+
+**Then write this to the user, as text in your response, and make the Agent call right after it in the same response.** With no go-ahead question, it is their only notice before code is written, so **an Agent call with no such text before it is wrong**, however small or clear the change:
+
+```text
+Changing: <what behaviour will change>
+Files I expect to edit: <files>
+```
 
 **Start one agent to write the change** (the Agent tool, `run_in_background: false`): it is `tweak's writer` in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Agent models, so follow that section's passing the model rule. Brief it:
 
@@ -83,7 +99,7 @@ Run `snapshot` again, right before starting the agent, and keep this id: the use
 
 One agent does the whole tweak: anything further goes to that same agent (SendMessage), not to a new one.
 
-Done when the agent has replied.
+Done when the `Changing:` message went out before the Agent call, and the agent has replied.
 
 ### 5. Check the result
 
@@ -114,7 +130,7 @@ Do this only after the tests passed, or after the user's answer when they didn't
 - **No `docs/REQUIREMENTS.md`:** say no docs were updated, and stop here.
 - **Compare again, with the finished diff:** grep the rows of every capability the diff touches and compare what the code now does with each. A potential conflict you haven't put to the user (or a diff that goes beyond what they picked) is asked now, as step 2 says, preview included. Adjusting the tweak sends the agent on (step 5's rules), then compare again; stopping takes the edits back with `undo <id> <finished>`.
 - **No requirement changed** (a bug fix, a code fix, a behaviour the rows already state): leave `docs/` untouched and say so.
-- **A requirement changed or the behaviour is new:** run amend (the Skill tool, `budhilthijm-skills:amend`; if it isn't installed, follow `${CLAUDE_PLUGIN_ROOT}/skills/amend/SKILL.md`), and tell it that tweak runs it, so its § When tweak runs amend applies. Amend rewords a row, adds a child row under the capability that covers the behaviour, or, when none does, adds a new capability. Word the row for what the code now does, acceptance criterion included. The why is the user's: take it from their request, and ask for it only when the request gives none. If amend would write a doc that step 3's `uncommitted:` lines name and they haven't agreed to, ask before it does (D68).
+- **A requirement changed or the behaviour is new:** run amend (the Skill tool, `budhilthijm-skills:amend`; if it isn't installed, follow `${CLAUDE_PLUGIN_ROOT}/skills/amend/SKILL.md`), and tell it that tweak runs it, so its § When tweak runs amend applies. Amend rewords a row, adds a child row under the capability that covers the behaviour, or, when none does, adds a new capability. Word the row for what the code now does, acceptance criterion included, and when you show that wording for approval, print it under amend's label, word for word: `AI-generated suggestion for <ID>:` (`CONVENTIONS.md` § AI-generated suggestions). The why is the user's: take it from their request, and ask for it only when the request gives none. If amend would write a doc that step 3's `uncommitted:` lines name and they haven't agreed to, ask before it does (D68).
 
 Then tag each row amend changed or added, through update-status (D64):
 
