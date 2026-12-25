@@ -297,7 +297,7 @@ _Queued ideas: not investigated yet, to be grilled later._
 |----|-------------|----------------------|--------|
 | N2.1 | Every doc is written from its pack template with fixed headings | Two runs produce the same headings in the same order | `✅` |
 | N2.2 | Every skill step ends with a "done when" check | Each step in every SKILL.md has one | `✅` |
-| N2.3 | Accuracy beats brevity: no size cap on SKILL.md; the user reviews drafts (D9) | User has reviewed each drafted skill | `⬜` |
+| N2.3 | Accuracy beats brevity: no size cap on SKILL.md; the user reviews drafts (D9) | User has reviewed each drafted skill | `🟡` |
 
 ### N3: Portability `🔵`
 
@@ -306,11 +306,11 @@ _Queued ideas: not investigated yet, to be grilled later._
 | N3.1 | No personal names, paths or emails in the pack; the only exceptions are the plugin name `budhilthijm-skills` (D1) and the GitHub owner `TimeBudhil` in the repo address | `grep` for the author's name, home path and emails finds nothing except the plugin name, `TimeBudhil/skills` and the marketplace owner | `✅` |
 | N3.2 | No dependency on skills outside the pack | Every skill runs with only this plugin installed | `🔵` |
 
-### N4: Resumability `✅`
+### N4: Resumability `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N4.1 | Fresh-window test | In a new window, gather-jumppoint alone lets Claude name the next phase, its open tasks and their R-ids, having read only JUMPPOINT and the files it links | `✅` |
+| N4.1 | Fresh-window test | In a new window, gather-jumppoint alone lets Claude name the next phase, its open tasks and their R-ids, having read only JUMPPOINT and the files it links | `🟡` |
 
 ### N5: Traceability `✅`
 
