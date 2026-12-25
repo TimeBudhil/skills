@@ -81,6 +81,16 @@ One new behaviour under an existing capability. A new capability isn't added her
 - Run it without `--dry-run`. It takes the next free child ID, starts the row at `` `⬜` `` and rolls the capability's tag up again. A retired or unknown capability, or a missing criterion, is refused and nothing is written.
 - Then continue from step 6 with the new ID; step 8 places it in a phase.
 
+## When tweak runs amend
+
+tweak calls amend for the one row its code change rewords or adds (D57). The steps above apply, with these exceptions. tweak has already told the user which row changes and may have their why, so ask only for what's still missing. The text still needs approval: unless the user has already approved these exact words, requirement and criterion, show them and wait before writing.
+
+- **Always:** skip step 11. There is no JUMPPOINT offer.
+- **A reword:** step 6 still flags the started work that relies on the row, and step 7 updates the unstarted docs.
+- **A new child row:** skip steps 6, 7 and 8. It changes no existing text and the behaviour is already built, so it writes no stale flag, and PLAN isn't edited: the coverage rule counts it under the phase that holds its capability, once tweak has tagged it (D64).
+
+A child the user adds by hand is flagged and placed as § Additions says.
+
 ## Rules
 
 - **Never renumber or reuse an ID.** amend changes text, never the ID; a move takes the next free ID.

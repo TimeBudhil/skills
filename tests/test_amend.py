@@ -746,6 +746,37 @@ class PropagateCoverage(unittest.TestCase):
         self.fx.write("PLAN.md", PLAN.replace("| 01 | Alpha | R1 |", "| 01 | Alpha | R1.1, R1.2 |"))
         self.assertEqual(self.coverage(), ["coverage: R1.10 in no phase"])
 
+    def add_row(self, rid, tag):
+        """A row added after `R1.10`, as tweak's new child is."""
+        head = REQUIREMENTS.index("### R2")
+        req = REQUIREMENTS[:head].rstrip("\n") + f"\n| {rid} | new | check | `{tag}` |\n\n" + REQUIREMENTS[head:]
+        self.fx.write("REQUIREMENTS.md", req)
+
+    def test_a_built_row_counts_under_the_phase_listing_its_capability_or_its_children(self):
+        """D64: PLAN isn't edited for tweak's rows."""
+        by_children = PLAN.replace("| 01 | Alpha | R1 |", "| 01 | Alpha | R1.1, R1.2, R1.10 |")
+        split = PLAN.replace("| 01 | Alpha | R1 |", "| 01 | Alpha | R1.1, R1.2 |").replace(
+            "| 02 | Beta | R2 |", "| 02 | Beta | R2, R1.10 |")
+        for tag in ("🔵", "✅"):
+            for name, plan in (("capability", PLAN), ("children", by_children), ("split", split)):
+                with self.subTest(tag=tag, plan=name):
+                    self.add_row("R1.11", tag)
+                    self.fx.write("PLAN.md", plan)
+                    self.assertEqual(self.coverage(), ["coverage: ok"])
+
+    def test_an_unstarted_or_partial_row_in_no_phase_is_still_reported(self):
+        self.fx.write("PLAN.md", PLAN.replace("| 01 | Alpha | R1 |", "| 01 | Alpha | R1.1, R1.2, R1.10 |"))
+        for tag in ("⬜", "🟡"):
+            with self.subTest(tag=tag):
+                self.add_row("R1.11", tag)
+                self.assertEqual(self.coverage(), ["coverage: R1.11 in no phase"])
+
+    def test_a_built_capability_no_phase_lists_is_still_reported(self):
+        self.fx.write("PLAN.md", PLAN.replace("| 02 | Beta | R2 |", "| 02 | Beta | none |"))
+        self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace(
+            "| A CSV downloads | `⬜` |", "| A CSV downloads | `✅` |"))
+        self.assertEqual(self.coverage(), ["coverage: R2 in no phase"])
+
     def test_a_retired_child_left_in_an_unstarted_phase_is_reported(self):
         self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace(
             "| R2.1 | Users export their data | A CSV downloads | `⬜` |",

@@ -10,6 +10,9 @@
                             were in the snapshot. A file changed since <id2>, or named
                             by --leave, or that can't be restored without losing
                             something else is left and named, and the exit code is 2.
+                            A --leave path is as printed, absolute, or starting with
+                            ./ or ../ from the current folder. One that matches no
+                            changed file is refused (exit 1) and nothing is changed.
 
 A snapshot is a git tree built in a throwaway copy of the index, so HEAD, the index,
 the stash list and the files are all left as they are. Ignored files and nested
@@ -62,11 +65,22 @@ def ignored():
 
 
 def new_ignored(files, since, existed):
-    """Files an ignore rule the tweak changed now hides, made after the snapshot."""
+    """Paths an ignore rule the tweak changed now hides, made after the snapshot.
+
+    A folder that already held something is never called new: the new files in it are.
+    """
     if not any(os.path.basename(p) == ".gitignore" for p in files):
         return []
     known = set(git("ls-tree", "-r", "--name-only", "-z", since).split("\0"))
-    return [p for p in ignored() if p not in known and not covers(existed, p)]
+    found = []
+    for path in ignored():
+        if path.endswith("/") and any(p.startswith(path) for p in known | existed):
+            inside = git("--literal-pathspecs", "ls-files", "-z", "--others", "--ignored",
+                         "--exclude-standard", "--", path)
+            found += [p for p in inside.split("\0") if p]
+        else:
+            found.append(path)
+    return [p for p in found if p not in known and not covers(existed, p)]
 
 
 def covers(paths, path):
@@ -120,6 +134,10 @@ def plan(since, finished, existed, leave):
     then, finished = since.partition(".")[0], finished.partition(".")[0]
     now, nested = tree(then)
     edited, since_then = changed(then, finished), changed(finished, now)
+    unknown = sorted(p for p, path in leave.items() if path not in edited and path not in since_then)
+    if unknown:
+        sys.exit(f"undo: nothing changed. --leave matches no changed file: {', '.join(unknown)}")
+    leave = set(leave.values())
     differs = changed(then, now)
     remove, restore, left = [], [], {}
     for path, (letter, submodule) in edited.items():
@@ -163,6 +181,16 @@ def plan(since, finished, existed, leave):
     return remove, restore, left
 
 
+def from_root(path, root, cwd):
+    """A --leave path as git names it. A bare path is already from the root, as printed;
+    an absolute one, or one starting ./ or ../, is resolved first."""
+    if os.path.isabs(path) or path.split("/")[0] in (".", ".."):
+        full = os.path.normpath(os.path.join(cwd, path))
+        folder, name = os.path.split(full)
+        return os.path.relpath(os.path.join(os.path.realpath(folder), name), root)
+    return os.path.normpath(path)
+
+
 def undo(since, finished, existed, leave):
     then = since.partition(".")[0]
     remove, restore, left = plan(since, finished, existed, leave)
@@ -186,10 +214,15 @@ def main(argv):
     command, *args = argv or [None]
     leave = []
     if command == "undo" and "--leave" in args:
-        args, leave = args[:args.index("--leave")], args[args.index("--leave") + 1:]
+        at = args.index("--leave")
+        args, leave = args[:at], [a for a in args[at + 1:] if a != "--leave"]
+        if not leave:
+            sys.exit("undo: nothing changed. --leave needs at least one path")
     if {"snapshot": 0, "diff": 1, "undo": 2}.get(command) != len(args):
         sys.exit(__doc__)
-    os.chdir(git("rev-parse", "--show-toplevel").strip())
+    cwd = os.getcwd()
+    root = git("rev-parse", "--show-toplevel").strip()
+    os.chdir(root)
     if command == "snapshot":
         now, nested = tree()
         paths = git("hash-object", "-w", "--stdin", stdin="".join(p + "\0" for p in ignored() + nested))
@@ -202,7 +235,7 @@ def main(argv):
     if command == "diff":
         diff(since, existed)
         return 0
-    return undo(since, args[1], existed, leave)
+    return undo(since, args[1], existed, {p: from_root(p, root, cwd) for p in leave})
 
 
 if __name__ == "__main__":

@@ -4,11 +4,14 @@
 #   clean       nothing (the default)
 #   other-dirty README.md, which a change to the listing doesn't need
 #   same-dirty  notes.py, which a change to the listing does need
-# Usage: bash tests/make-tweak-fixture.sh <empty-or-new-dir> [clean|other-dirty|same-dirty]
+# Two more are clean, for the docs step (phase 07 task 08: R23.4):
+#   started     phase 02 is claimed and relies on R2 and R2.1, so amend can flag it
+#   no-reqs     no docs/ folder at all
+# Usage: bash tests/make-tweak-fixture.sh <empty-or-new-dir> [clean|other-dirty|same-dirty|started|no-reqs]
 set -eu
 root=${1:?fixture dir}
 variant=${2:-clean}
-case "$variant" in clean|other-dirty|same-dirty) ;; *) echo "unknown variant: $variant" >&2; exit 1;; esac
+case "$variant" in clean|other-dirty|same-dirty|started|no-reqs) ;; *) echo "unknown variant: $variant" >&2; exit 1;; esac
 mkdir -p "$root"; cd "$root"
 [ -z "$(ls -A .)" ] || { echo "fixture dir must be empty: $root" >&2; exit 1; }
 git init -q -b main
@@ -156,6 +159,60 @@ Append-only, newest at bottom.
 
 - **D1:** one JSON file. No database is needed.
 MD
+
+if [ "$variant" = started ]; then
+  python3 - <<'PY'
+def edit(path, old, new):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    assert old in text, (path, old)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text.replace(old, new, 1))
+
+edit("docs/REQUIREMENTS.md", "## Stretch\n", """### R3: Search notes `🟡`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R3.1 | Search the listing for a word | `notes.py search x` prints the matching notes in listing order | `🟡` |
+
+## Stretch
+""")
+edit("docs/PLAN.md", "| none | `✅` |\n", """| none | `✅` |
+| 02 | Search | R3 | none | 01 | `🟡` |
+
+## 02: Search
+
+- **Closes:** R3 (search)
+- **Why here:** builds on R2's listing.
+- **Done when:** a search prints the matching notes.
+- **Phase doc:** [phases/02-search/phase.md](phases/02-search/phase.md)
+""")
+PY
+  mkdir -p docs/phases/02-search/tasks
+  cat > docs/phases/02-search/phase.md <<'MD'
+# Phase 02: Search
+
+_Written 2026-12-01 · closes R3 · checks none · decisions D1 · blocked by: 01 · status `🟡`_
+
+## Problem Statement
+
+Search filters what R2 lists, keeping R2.1's order.
+MD
+  cat > docs/phases/02-search/tasks/01-search.md <<'MD'
+# 01: Search
+
+**What to build:** `notes.py search <word>` over the listing (R2), in R2.1's order.
+
+**Blocked by:** None (can start immediately)
+
+**Covers:** R3.1
+
+**Status:** `🟡` in progress (branch `phase/02-search-t01`)
+
+- [ ] a search prints the matching notes
+MD
+fi
+[ "$variant" != no-reqs ] || rm -r docs
 
 git add -A
 git commit -qm "fixture: notes app with add and list"
