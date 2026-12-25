@@ -106,7 +106,7 @@ Behaviour that no existing capability covers, with its first child row. A larger
 
 ## When tweak runs amend
 
-tweak calls amend once the user has accepted a tweak, for what its code rewords or adds (D57): a row, a child row or a new capability. Every `docs` path here, `--docs` included, is under the tweak's worktree, never the user's checkout, so the docs are committed on the tweak's branch and merge with the code. The steps above apply, with these exceptions. The user's accept approved the wording tweak showed, so don't ask again: write exactly those words, and only if they have to differ show the new ones and wait. The why is the user's, from their request or their answer; ask only if there is none.
+tweak calls amend once the user has accepted a tweak, for what its code rewords or adds (D57): a row, a child row or a new capability. Every `docs` path here, `--docs` included, is the `docs:` folder in the tweak's worktree that tweak names, never the user's checkout, so the docs are committed on the tweak's branch and merge with the code. The steps above apply, with these exceptions. The user's accept approved the wording tweak showed, so don't ask again: write exactly those words, and only if they have to differ show the new ones and wait. The why is the user's, from their request or their answer; ask only if there is none.
 
 - **Always:** skip step 11. There is no JUMPPOINT offer.
 - **A reword:** tweak has already previewed it (amend.py `--dry-run`, propagate.py without `--flag`) and shown the user every phase and task to be updated or flagged. Step 6 still flags the started work that relies on the row, and step 7 updates the unstarted docs.

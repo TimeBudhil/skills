@@ -179,7 +179,8 @@ class Start(Repo):
         self.write("g.txt", "g\n", cwd=wt)
         self.commit("tweak", cwd=wt)
         main = self.git("rev-parse", "main")
-        self.script("accept", "x")  # run from the main checkout
+        tip = self.git("rev-parse", "tweak/x")
+        self.script("accept", "x", tip)  # run from the main checkout
         self.assertEqual(self.text("g.txt", cwd=other), "g\n")
         self.assertEqual(self.git("rev-parse", "main"), main)
 
@@ -200,12 +201,61 @@ class Start(Repo):
         self.assertRegex(out, r"note: .*submodule.*not covered")
         self.write("m.txt", "m\n", cwd=wt)
         self.commit("tweak", cwd=wt)
-        self.script("accept", "y", cwd=inside)
+        self.script("accept", "y", self.git("rev-parse", "HEAD", cwd=wt), cwd=inside)
         self.assertEqual(self.text("m.txt", cwd=inside), "m\n")
 
 
-class Rewritten(Repo):
-    """The user's branch dropped the tweak's starting commit: a merge would bring it back."""
+class Flow(Repo):
+    """diff, ready, (docs), accept: the commands as the skill runs them."""
+
+    def shown(self, name):
+        return self.field(self.script("diff", name), "commit")
+
+    def ready(self, name, *args, code=0):
+        out = self.script("ready", name, self.shown(name), *args, code=code)
+        return self.field(out, "ready") if code == 0 else out
+
+    def accept(self, name, commit=None, *args, code=0):
+        return self.script("accept", name, commit or self.ready(name), *args, code=code)
+
+    def tweak_wt(self, name):
+        return os.path.join(self.dir, ".worktrees", "tweak-" + name)
+
+    def refused(self, name, command, *words, commit=None, args=()):
+        """Refused: nothing of the user's changed, and the branch and worktree are as they were."""
+        commit = commit or self.shown(name)
+        wt = self.tweak_wt(name)
+        before, tip = self.state(), self.git("rev-parse", "refs/heads/tweak/" + name)
+        loose = self.git("status", "--porcelain", "-uall", cwd=wt)
+        err = self.script(command, name, commit, *args, code=2)
+        for w in words:
+            self.assertIn(w, err)
+        self.assertEqual(self.state(), before)
+        self.assertEqual(self.git("rev-parse", "refs/heads/tweak/" + name), tip)
+        self.assertEqual(self.git("status", "--porcelain", "-uall", cwd=wt), loose)
+        return err
+
+    def cleaned_up(self, name):
+        self.assertNotIn("tweak/" + name, self.branches())
+        self.assertFalse(os.path.exists(self.tweak_wt(name)))
+        self.assertNotIn("tweak", self.git("config", "--local", "--list"))
+
+    def user_commits(self, rel="theirs.txt", text="t\n"):
+        self.write(rel, text)
+        self.git("add", "--", rel)
+        self.git("commit", "-qm", "user commit")
+
+    def add_docs(self, name, rel="docs/HISTORY.md", line="- row\n"):
+        wt = self.tweak_wt(name)
+        path = os.path.join(wt, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "a") as f:
+            f.write(line)
+        self.commit("docs: tweak", cwd=wt)
+
+
+class Rewritten(Flow):
+    """The user's branch dropped something the tweak carries: a merge would bring it back."""
 
     def prepare(self):
         self.write("secret.cfg", "key\n")
@@ -219,79 +269,113 @@ class Rewritten(Repo):
             self.git("commit", "-q", "--amend", "-m", "without the secret")
         elif how == "reset":
             self.git("reset", "-q", "--hard", "HEAD~1")
-        else:  # rebase the secret's commit away, keeping a later one
-            self.write("later.txt", "l\n")
-            self.commit("later")
+        else:
+            self.user_commits("later.txt")
             self.git("rebase", "-q", "--onto", "HEAD~2", "HEAD~1")
 
-    def test_accept_refuses_and_diff_says_so_first(self):
+    def assert_rewritten(self, name):
+        diff = self.script("diff", name)
+        self.assertRegex(diff, r"(?m)^rewritten: .*main.*rewritten")
+        for command in ("ready", "accept"):
+            err = self.refused(name, command, "rewritten", "nothing was changed", "redo", "reject")
+            self.assertIn("by hand", err)
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "secret.cfg")))
+
+    def test_amend_reset_and_rebase(self):
         for how in ("amend", "reset", "rebase"):
             with self.subTest(how=how):
                 self.setUp()
                 name = self.prepare()
                 self.assertNotIn("rewritten:", self.script("diff", name))
                 self.rewrite(how)
-                diff = self.script("diff", name)
-                self.assertRegex(diff, r"(?m)^rewritten: .*main.*rewritten")
-                self.assertEqual(re.findall(r"^changed: (.*)$", diff, re.M), ["app.py"])
-                before, tip = self.state(), self.git("rev-parse", "tweak/" + name)
-                err = self.script("accept", name, code=2)
-                self.assertIn("rewritten", err)
-                self.assertIn("nothing was changed", err)
-                self.assertEqual(self.state(), before)
-                self.assertEqual(self.git("rev-parse", "tweak/" + name), tip)
-                self.assertFalse(os.path.exists(os.path.join(self.dir, "secret.cfg")))
+                self.assert_rewritten(name)
+                changed = re.findall(r"^changed: (.*)$", self.script("diff", name), re.M)
+                self.assertEqual(changed, ["app.py"])
 
-    def test_a_later_commit_the_branch_merged_and_the_user_then_dropped(self):
+    def test_a_commit_the_branch_merged_or_was_rebased_onto_then_dropped(self):
+        for how in ("merge", "rebase"):
+            with self.subTest(how=how):
+                self.setUp()
+                name, wt = self.tweak()
+                self.user_commits("secret.cfg")
+                self.git(how, "-q", "main", cwd=wt)
+                self.user_commits("more.txt")  # so the dropped commit was not the last tip
+                self.git("reset", "-q", "--hard", "HEAD~2")
+                self.assert_rewritten(name)
+
+    def test_merging_some_other_branch_is_not_a_rewrite(self):
         name, wt = self.tweak()
-        self.write("secret.cfg", "key\n")
-        self.commit("secret")
-        self.git("merge", "-q", "--no-edit", "main", cwd=wt)
-        self.git("reset", "-q", "--hard", "HEAD~1")
-        self.assertIn("rewritten:", self.script("diff", name))
-        self.assertIn("rewritten", self.script("accept", name, code=2))
-        self.assertFalse(os.path.exists(os.path.join(self.dir, "secret.cfg")))
+        self.git("checkout", "-q", "-b", "side")
+        self.user_commits("side.txt")
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "--no-edit", "side", cwd=wt)
+        self.assertNotIn("rewritten:", self.script("diff", name))
+        self.assertIn("changed: side.txt", self.script("diff", name))
 
 
-class Ignored(Repo):
-    """Ignored files in the tweak's worktree go with it, so they are named."""
+class Help(Repo):
+    def test_help_describes_every_command(self):
+        out = self.script("--help")
+        for line in ("ready <slug> <commit> [--docs]", "accept <slug> <commit>", "reject <slug>", "keep <slug>"):
+            self.assertIn(line, out)
 
-    def test_accept_and_diff_name_them(self):
+
+class Names(Flow):
+    """A tag with a branch's name never stands in for the branch."""
+
+    def test_tags_named_like_the_users_branch_and_the_tweak(self):
+        old = self.git("rev-parse", "HEAD")
+        self.user_commits()
         name, wt = self.tweak()
-        self.write("local.env", "SECRET\n", cwd=wt)
-        diff = self.script("diff", name)
-        self.assertIn("worktree ignored: local.env", diff)
-        out = self.script("accept", name)
-        self.assertIn("deleting ignored: local.env", out)
-        self.assertNotIn("SECRET", out + diff)
+        self.git("tag", "main", old)
+        self.git("tag", "tweak/" + name, old)
+        out = self.script("diff", name)
+        self.assertNotIn("rewritten:", out)
+        self.assertEqual(re.findall(r"^changed: (.*)$", out, re.M), ["app.py"])
+        self.assertIn(f"tweak/{name} into main", self.script("list"))
+        self.assertIn("fast-forward", self.accept(name))
+        self.assertEqual(self.text("app.py"), "tweaked\n")
 
-    def test_reject_refuses_new_ones_until_the_user_was_told(self):
-        name, wt = self.tweak()
-        self.write("sub/local.env", "SECRET\n", cwd=wt)
-        err = self.script("reject", name, code=2)
-        self.assertIn("sub/local.env", err)
-        self.assertNotIn("SECRET", err)
-        self.assertTrue(os.path.isdir(wt))
-        out = self.script("reject", name, "--discard", "sub/local.env")
-        self.assertIn("deleting ignored: sub/local.env", out)
-        self.assertFalse(os.path.exists(wt))
 
-    def test_reject_does_not_stop_for_caches_or_what_start_brought(self):
-        self.write(".gitignore", "*.env\n__pycache__/\nnode_modules/\n*.pyc\n")
+class Ignored(Flow):
+    """Ignored files in the tweak's worktree go with it, so the new ones are asked about."""
+
+    def test_whole_ignored_folders_are_one_line(self):
+        self.write(".gitignore", "*.env\n*.pyc\n")
         self.commit("ignores")
+        name, wt = self.tweak()
+        for rel in ("__pycache__/a.pyc", "__pycache__/b.pyc", "local.env"):
+            self.write(rel, "SECRET\n", cwd=wt)
+        out = self.script("diff", name)
+        self.assertEqual(re.findall(r"^worktree ignored: (.*)$", out, re.M), ["__pycache__/", "local.env"])
+        self.assertNotIn("SECRET", out)
+
+    def test_accept_and_reject_want_the_new_ones_named(self):
+        for command in ("accept", "reject"):
+            with self.subTest(command=command):
+                self.setUp()
+                name, wt = self.tweak()
+                commit = self.ready(name)
+                self.write("build/out.env", "SECRET\n", cwd=wt)
+                args = (name, commit) if command == "accept" else (name,)
+                err = self.script(command, *args, code=2)
+                self.assertIn("build/", err)
+                self.assertIn("--discard", err)
+                self.assertTrue(os.path.isdir(wt))
+                out = self.script(command, *args, "--discard", "build/")
+                self.assertIn("deleting ignored: build/", out)
+                self.assertFalse(os.path.exists(wt))
+
+    def test_what_start_brought_is_not_asked_about(self):
         hook = os.path.join(self.dir, ".git", "hooks", "post-checkout")
         with open(hook, "w") as f:
             f.write("#!/bin/sh\necho from-hook > hook.env\n")
         os.chmod(hook, 0o755)
         name, wt = self.tweak()
-        for rel in ("__pycache__/a.pyc", "node_modules/x/i.js", "b.pyc"):
-            self.write(rel, "x\n", cwd=wt)
-        out = self.script("reject", name)
-        self.assertIn("deleting ignored: hook.env", out)
-        self.assertIn("deleting ignored: node_modules/", out)
+        self.assertIn("deleting ignored: hook.env", self.script("reject", name))
 
 
-class FromInsideTheWorktree(Repo):
+class FromInsideTheWorktree(Flow):
     def test_reject_prints_the_commit_and_finishes(self):
         name, wt = self.tweak()
         tip = self.git("rev-parse", "tweak/" + name)
@@ -302,13 +386,13 @@ class FromInsideTheWorktree(Repo):
 
     def test_accept_finishes(self):
         name, wt = self.tweak()
-        out = self.script("accept", name, cwd=wt)
+        out = self.script("accept", name, self.ready(name), cwd=wt)
         self.assertIn("removed:", out)
         self.assertEqual(self.branches(), ["main"])
         self.assertEqual(self.text("app.py"), "tweaked\n")
 
 
-class Diff(Repo):
+class Diff(Flow):
     def test_compares_the_branch_with_its_starting_commit(self):
         name, wt = self.tweak({"app.py": "tweaked\n", "added.txt": "new\n"})
         self.write("loose.txt", "x\n", cwd=wt)
@@ -321,15 +405,45 @@ class Diff(Repo):
         self.assertNotIn("+mine", out)
         base, tip = self.git("rev-parse", "main"), self.git("rev-parse", "tweak/" + name)
         self.assertEqual(self.field(out, "commit"), tip)
-        self.assertEqual(self.field(out, "command"), f"git diff {base} {tip}")
+        self.assertEqual(self.field(out, "command"), f"git diff --no-relative --ignore-submodules=none {base} {tip}")
+        self.assertIn("docs written: no", out)
 
     def test_leaves_out_commits_the_target_gained(self):
         name, wt = self.tweak()
-        self.write("theirs.txt", "t\n")
-        self.commit("user commit")
+        self.user_commits()
         self.git("merge", "-q", "--no-edit", "main", cwd=wt)
         out = self.script("diff", "tweak/" + name)
         self.assertEqual(re.findall(r"^changed: (.*)$", out, re.M), ["app.py"])
+
+    def test_diff_relative_from_a_subfolder_hides_nothing(self):
+        self.write("sub/a.txt", "a\n")
+        self.commit("sub")
+        name, _ = self.tweak({"app.py": "tweaked\n", "sub/a.txt": "b\n"})
+        self.git("config", "diff.relative", "true")
+        out = self.script("diff", name, cwd=os.path.join(self.dir, "sub"))
+        self.assertEqual(re.findall(r"^changed: (.*)$", out, re.M), ["app.py", "sub/a.txt"])
+        self.assertIn("+tweaked", out)
+
+    def test_a_submodule_set_to_ignore_all_is_still_shown(self):
+        head = self.git("rev-parse", "HEAD")
+        self.write(".gitmodules", '[submodule "lib"]\n\tpath = lib\n\turl = ./lib\n\tignore = all\n')
+        self.git("add", ".gitmodules")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{head},lib")
+        self.git("commit", "-qm", "submodule")
+        name, wt = self.tweak()
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{self.git('rev-parse', 'HEAD')},lib", cwd=wt)
+        self.git("commit", "-qm", "move lib", cwd=wt)
+        out = self.script("diff", name)
+        self.assertIn("changed: lib", out)
+        self.assertIn("Subproject commit", out)
+
+    def test_names_commits_that_carry_claude_marks_and_rewrites_none(self):
+        name, wt = self.tweak()
+        self.git("commit", "--amend", "-qm",
+                 "tweak\n\nCo-Authored-By: Claude <noreply@anthropic.com>", cwd=wt)
+        tip = self.git("rev-parse", "HEAD", cwd=wt)
+        self.assertIn(f"claude marks: {tip[:10]}", self.script("diff", name))
+        self.refused(name, "accept", "Claude", tip[:10], commit=tip)
 
     def test_list_names_the_tweaks_still_open(self):
         self.assertEqual(self.script("list").strip(), "none")
@@ -337,6 +451,37 @@ class Diff(Repo):
         self.git("branch", "tweak/mine")  # not made by tweak
         out = self.script("list")
         self.assertEqual(out.strip(), f"tweak/{name} into main worktree {wt}")
+
+
+class Docs(Flow):
+    def test_the_project_folder_it_was_run_from(self):
+        self.write("packages/app/docs/REQUIREMENTS.md", "r\n")
+        self.write("packages/app/src/x.py", "x\n")
+        self.commit("monorepo")
+        for where in ("packages/app", "packages/app/src"):
+            with self.subTest(where=where):
+                _, wt, out = self.start("x", cwd=os.path.join(self.dir, where))
+                self.assertEqual(self.field(out, "docs"), os.path.join(wt, "packages", "app", "docs"))
+        name, wt, out = self.start("y")
+        self.assertEqual(self.field(out, "docs"), os.path.join(wt, "docs"))
+
+    def test_a_branch_that_already_wrote_docs_says_so(self):
+        name, _ = self.tweak()
+        self.add_docs(name)
+        tip = self.git("rev-parse", "--short=10", "tweak/" + name)
+        self.assertIn(f"docs written: {tip}", self.script("diff", name))
+        self.assertIn(f"docs written: {tip}", self.script("ready", name, self.shown(name)))
+
+    def test_two_tweaks_that_each_append_history_both_go_in(self):
+        self.user_commits("docs/HISTORY.md", "# History\n")
+        one, _ = self.tweak({"one.txt": "1\n"}, slug="one")
+        two, _ = self.tweak({"two.txt": "2\n"}, slug="two")
+        for name in (one, two):
+            commit = self.ready(name, "--docs")
+            self.add_docs(name, line=f"- {name}\n")
+            self.accept(name, commit)
+        self.assertEqual(self.text("docs/HISTORY.md"), "# History\n- one\n- two\n")
+        self.assertEqual(self.branches(), ["main"])
 
 
 class Keep(Repo):
@@ -356,165 +501,211 @@ class Keep(Repo):
         self.assertIn("not made by tweak", self.script("keep", "mine", "x", code=2))
 
 
-class Accept(Repo):
-    def refused(self, name, *words):
-        """Refused: nothing of the user's changed and the branch and worktree are kept."""
-        before, tip = self.state(), self.git("rev-parse", "tweak/" + name)
-        err = self.script("accept", name, code=2)
-        for w in words:
-            self.assertIn(w, err)
+class Ready(Flow):
+    def test_nothing_new_leaves_everything_as_it_was(self):
+        name, _ = self.tweak()
+        before, tip = self.state(), self.shown(name)
+        out = self.script("ready", name, tip)
+        self.assertEqual(self.field(out, "ready"), tip)
+        self.assertEqual(self.field(out, "new commits"), "none")
         self.assertEqual(self.state(), before)
-        self.assertEqual(self.git("rev-parse", "tweak/" + name), tip)
-        self.assertTrue(os.path.isdir(os.path.join(self.dir, ".worktrees", "tweak-" + name)))
-        return err
 
-    def cleaned_up(self, name):
-        self.assertNotIn("tweak/" + name, self.branches())
-        self.assertFalse(os.path.exists(os.path.join(self.dir, ".worktrees", "tweak-" + name)))
-        self.assertNotIn("tweak", self.git("config", "--local", "--list"))
-
-    def test_fast_forwards_keeps_unrelated_edits_and_cleans_up(self):
-        name, _ = self.tweak()
-        tip = self.git("rev-parse", "tweak/" + name)
-        self.write("notes.txt", "mine\n")
-        self.write("staged.txt", "s\n")
-        self.git("add", "staged.txt")
-        self.write("untracked.txt", "u\n")
-        status = self.git("status", "--porcelain", "-uall")
-        out = self.script("accept", name)
-        self.assertIn("fast-forward", out)
-        self.assertEqual(self.git("rev-parse", "HEAD"), tip)
-        self.assertEqual(self.text("app.py"), "tweaked\n")
-        self.assertEqual(self.text("notes.txt"), "mine\n")
-        self.assertEqual(self.git("status", "--porcelain", "-uall"), status)
-        self.cleaned_up(name)
-
-    def test_merges_when_the_user_committed_meanwhile(self):
-        name, _ = self.tweak()
-        self.write("theirs.txt", "t\n")
-        self.commit("user commit")
-        self.write("notes.txt", "mine\n")
-        self.git("config", "merge.ff", "only")
-        self.git("config", "merge.autostash", "true")
-        out = self.script("accept", name)
-        self.assertIn("merge commit", out)
-        self.assertEqual(len(self.git("log", "-1", "--format=%P").split()), 2)
-        self.assertEqual(self.text("app.py"), "tweaked\n")
-        self.assertEqual(self.text("notes.txt"), "mine\n")
-        self.assertEqual(self.git("stash", "list"), "")
-        self.cleaned_up(name)
-
-    def test_strips_claude_marks_from_its_commits(self):
+    def test_merges_new_commits_into_the_tweak_not_the_checkout(self):
         name, wt = self.tweak()
-        self.git("commit", "--amend", "-qm",
-                 "tweak\n\nCo-Authored-By: Claude <noreply@anthropic.com>", cwd=wt)
-        self.script("accept", name)
-        self.assertEqual(self.git("log", "-1", "--format=%B"), "tweak")
+        shown = self.shown(name)
+        self.user_commits()
+        self.write("notes.txt", "mine\n")
+        before = self.state()
+        out = self.script("ready", name, shown)
+        self.assertEqual(self.state(), before)
+        self.assertIn("1 merged from main", self.field(out, "new commits"))
+        self.assertEqual(self.field(out, "differs"), "no")
+        self.assertEqual(self.field(out, "ready"), self.git("rev-parse", "tweak/" + name))
+        self.assertEqual(self.text("theirs.txt", cwd=wt), "t\n")
 
-    def test_refuses_when_the_user_switched_branch(self):
+    def test_says_when_what_was_shown_now_differs(self):
+        name, _ = self.tweak({"app.py": "one\n" + "keep\n" * 10 + "tweaked\n"})
+        shown = self.shown(name)
+        self.user_commits("app.py", "theirs\n" + "keep\n" * 10 + "tweaked\n")
+        self.assertEqual(self.field(self.script("ready", name, shown), "differs"), "yes")
+
+    def test_a_commit_added_after_diff_is_refused(self):
+        name, wt = self.tweak()
+        shown = self.shown(name)
+        self.write("unseen.txt", "u\n", cwd=wt)
+        self.commit("after the diff", cwd=wt)
+        for command in ("ready", "accept"):
+            self.refused(name, command, "diff", commit=shown)
+
+    def test_refuses_a_conflict_and_names_the_files(self):
+        self.user_commits("docs/HISTORY.md", "h\n")
+        name, _ = self.tweak()
+        self.add_docs(name)
+        self.user_commits("docs/HISTORY.md", "theirs\n")
+        err = self.refused(name, "ready", "conflict", "docs/HISTORY.md")
+        self.assertRegex(err, r"(?i)docs/.*keeping both")
+
+    def test_refuses_a_switched_branch(self):
         name, _ = self.tweak()
         self.git("checkout", "-q", "-b", "elsewhere")
-        self.refused(name, "elsewhere", "main")
+        self.refused(name, "ready", "elsewhere", "main")
         self.git("checkout", "-q", "--detach")
-        self.refused(name, "detached")
+        self.refused(name, "ready", "detached")
 
-    def test_refuses_a_conflict(self):
-        name, _ = self.tweak()
-        self.write("app.py", "theirs\n")
-        self.commit("user commit")
-        self.refused(name, "conflict", "app.py")
-
-    def test_refuses_to_touch_an_uncommitted_file(self):
+    def test_refuses_to_touch_an_uncommitted_file_before_any_merge(self):
         for stage in (False, True):
             with self.subTest(staged=stage):
                 name, _ = self.tweak(slug=f"s{stage}")
+                self.user_commits(f"other{stage}.txt")
                 self.write("app.py", "mine\n")
                 if stage:
                     self.git("add", "app.py")
-                self.refused(name, "app.py")
+                self.refused(name, "ready", "app.py", "discard")
                 self.git("reset", "-q", "--hard")
+
+    def test_refuses_over_uncommitted_docs_when_docs_will_be_written(self):
+        self.user_commits("docs/REQUIREMENTS.md", "r\n")
+        name, _ = self.tweak()
+        self.write("docs/REQUIREMENTS.md", "mine\n")
+        self.refused(name, "ready", "docs/REQUIREMENTS.md", args=("--docs",))
+        self.ready(name)
 
     def test_refuses_to_overwrite_an_untracked_or_ignored_file(self):
         name, wt = self.tweak({"new.txt": "n\n"})
         self.write("new.txt", "mine\n")
-        self.refused(name, "new.txt")
+        self.refused(name, "ready", "new.txt")
         os.remove(os.path.join(self.dir, "new.txt"))
         self.write("local.env", "theirs\n", cwd=wt)
         self.git("add", "-f", "local.env", cwd=wt)
         self.git("commit", "-qm", "env", cwd=wt)
         self.write("local.env", "SECRET\n")
-        self.assertNotIn("SECRET", self.refused(name, "local.env"))
+        self.assertNotIn("SECRET", self.refused(name, "ready", "local.env"))
 
     def test_refuses_when_a_folder_it_needs_is_the_users_file(self):
         name, _ = self.tweak({"d/x.txt": "x\n"})
         self.write("d", "mine\n")
-        self.refused(name, "d")
+        self.refused(name, "ready", "d")
 
     def test_refuses_a_file_hidden_from_status(self):
         name, _ = self.tweak()
         self.git("update-index", "--assume-unchanged", "app.py")
         self.write("app.py", "mine\n")
-        self.refused(name, "app.py")
-
-    def test_refuses_a_merge_commit_over_staged_changes(self):
-        name, _ = self.tweak()
-        self.write("theirs.txt", "t\n")
-        self.commit("user commit")
-        self.write("staged.txt", "s\n")
-        self.git("add", "staged.txt")
-        self.refused(name, "staged", "staged.txt")
+        self.refused(name, "ready", "app.py")
 
     def test_refuses_while_the_worktree_has_uncommitted_changes(self):
         name, wt = self.tweak()
         self.write("loose.txt", "x\n", cwd=wt)
-        self.refused(name, "loose.txt")
+        self.refused(name, "ready", "loose.txt")
 
     def test_refuses_with_nothing_committed(self):
         name, _, _ = self.start()
-        self.refused(name, "nothing")
+        self.refused(name, "ready", "nothing")
 
     def test_a_merge_a_hook_rejects_is_undone(self):
-        name, _ = self.tweak()
-        self.write("theirs.txt", "t\n")
-        self.commit("user commit")
+        name, wt = self.tweak()
+        self.user_commits()
         hook = os.path.join(self.dir, ".git", "hooks", "commit-msg")
         with open(hook, "w") as f:
             f.write("#!/bin/sh\necho no-thanks >&2\nexit 1\n")
         os.chmod(hook, 0o755)
-        self.write("notes.txt", "mine\n")
-        self.refused(name, "no-thanks")
-        self.assertEqual(self.git("rev-parse", "-q", "--verify", "MERGE_HEAD", ok=False), "")
+        self.refused(name, "ready", "no-thanks")
+        self.assertEqual(self.git("rev-parse", "-q", "--verify", "MERGE_HEAD", cwd=wt, ok=False), "")
 
-    def test_refuses_before_merging_when_a_git_filter_fails(self):
-        """A required filter that fails midway would leave the file deleted."""
-        self.write(".gitattributes", "*.bin filter=x\n")
-        self.write("a.bin", "a\n")
-        self.commit("bin")
-        name, _ = self.tweak({"a.bin": "b\n"})
-        for key, value in (("smudge", "false"), ("clean", "cat"), ("required", "true")):
-            self.git("config", "filter.x." + key, value)
-        self.refused(name, "filter", "a.bin")
+    def test_only_a_branch_tweak_made(self):
+        self.git("branch", "tweak/mine")
+        tip = self.git("rev-parse", "HEAD")
+        for command in ("ready", "accept"):
+            self.assertIn("not made by tweak", self.script(command, "mine", tip, code=2))
+        self.assertIn("tweak/mine", self.branches())
+
+
+class Accept(Flow):
+    def test_fast_forwards_keeps_unrelated_edits_and_cleans_up(self):
+        name, _ = self.tweak()
+        commit = self.ready(name)
+        self.write("notes.txt", "mine\n")
+        self.write("staged.txt", "s\n")
+        self.git("add", "staged.txt")
+        self.write("untracked.txt", "u\n")
+        self.git("config", "merge.autostash", "true")
+        status = self.git("status", "--porcelain", "-uall")
+        out = self.accept(name, commit)
+        self.assertIn("fast-forward", out)
+        self.assertEqual(self.git("rev-parse", "HEAD"), commit)
+        self.assertEqual(self.text("notes.txt"), "mine\n")
+        self.assertEqual(self.git("status", "--porcelain", "-uall"), status)
+        self.assertEqual(self.git("stash", "list"), "")
+        self.cleaned_up(name)
+
+    def test_refuses_when_the_users_branch_moved_again(self):
+        name, _ = self.tweak()
+        commit = self.ready(name)
+        self.user_commits()
+        self.refused(name, "accept", "ready", commit=commit)
+
+    def test_only_docs_may_follow_the_commit_shown(self):
+        name, wt = self.tweak()
+        commit = self.ready(name)
+        self.add_docs(name)
+        self.write("late.txt", "l\n", cwd=wt)
+        self.commit("late code", cwd=wt)
+        self.refused(name, "accept", "late.txt", commit=commit)
+        self.git("rm", "-q", "late.txt", cwd=wt)
+        self.git("commit", "-qm", "and gone again", cwd=wt)
+        self.refused(name, "accept", "late.txt", commit=commit)
+
+    def test_refuses_to_touch_uncommitted_docs_then_goes_in_once(self):
+        self.user_commits("docs/HISTORY.md", "h\n")
+        name, _ = self.tweak()
+        commit = self.ready(name)
+        self.add_docs(name)
+        self.write("docs/HISTORY.md", "h\nmine\n")
+        self.refused(name, "accept", "docs/HISTORY.md", commit=commit)
+        self.git("checkout", "-q", "docs/HISTORY.md")
+        self.accept(name, commit)
+        self.assertEqual(self.text("docs/HISTORY.md"), "h\n- row\n")
 
     def test_says_what_git_left_changed_when_a_merge_stops_partway(self):
-        """A filter that passes the check and fails in the merge: no false `nothing was changed`."""
+        """A required filter that fails midway: no false `nothing was changed`."""
         self.write(".gitattributes", "*.bin filter=x\n")
         self.write("a.bin", "a\n")
         self.commit("bin")
         name, _ = self.tweak({"a.bin": "b\n"})
-        once = os.path.join(self.tmp, "once")
-        for key, value in (("smudge", f"test ! -e '{once}' && touch '{once}' && cat"),
-                           ("clean", "cat"), ("required", "true")):
+        commit = self.shown(name)
+        for key, value in (("smudge", "false"), ("clean", "cat"), ("required", "true")):
             self.git("config", "filter.x." + key, value)
-        err = self.script("accept", name, code=2)
+        err = self.script("accept", name, commit, code=2)
         self.assertIn("left these changed", err)
         self.assertIn("a.bin", err)
         self.assertNotIn("nothing was changed", err)
         self.assertIn("tweak/" + name, self.branches())
 
-    def test_only_a_branch_tweak_made(self):
-        self.git("branch", "tweak/mine")
-        self.assertIn("not made by tweak", self.script("accept", "mine", code=2))
-        self.assertIn("tweak/mine", self.branches())
+    def test_an_initialised_submodule_does_not_leave_the_branch_behind(self):
+        lib = os.path.join(self.tmp, "lib")
+        subprocess.run(["git", "init", "-q", "-b", "main", lib], check=True)
+        self.identity(lib)
+        self.user_commits_in(lib)
+        self.git("-c", "protocol.file.allow=always", "submodule", "add", "-q", lib, "lib")
+        self.commit("add submodule")
+        for command in ("accept", "reject"):
+            with self.subTest(command=command):
+                name, wt = self.tweak({f"{command}.txt": "x\n"}, slug=command)
+                self.git("-c", "protocol.file.allow=always", "submodule", "update", "--init", "-q", cwd=wt)
+                out = self.accept(name) if command == "accept" else self.script("reject", name)
+                self.assertNotIn("left:", out)
+                self.cleaned_up(name)
+
+    def user_commits_in(self, where):
+        self.write("l.txt", "l\n", cwd=where)
+        self.commit("lib", cwd=where)
+
+    def test_says_what_is_left_and_how_to_remove_it(self):
+        name, wt = self.tweak()
+        commit = self.ready(name)
+        self.git("worktree", "lock", wt)
+        out = self.accept(name, commit)
+        self.assertRegex(out, r"(?m)^left: .*git worktree remove")
+        self.assertEqual(self.text("app.py"), "tweaked\n")
 
 
 class Reject(Repo):
@@ -561,7 +752,6 @@ class Reject(Repo):
         self.git("checkout", "-q", "tweak/" + name)
         self.script("reject", name, code=2)
         self.assertIn("tweak/" + name, self.branches())
-
 
 
 def step(text, title):
@@ -613,9 +803,9 @@ class Skill(unittest.TestCase):
         check = step(self.text, "Check and summarize")
         self.assertRegex(check, r"(?i)first line is `Asked:`[^\n]*no sentence[^\n]*before")
 
-    def test_a_refused_accept_leaves_the_users_files_to_the_user(self):
-        end = step(self.text, "Accept, keep or reject")
-        self.assertRegex(end, r"(?i)theirs to do[^\n]*don't offer to[^\n]*never suggest discarding")
+    def test_the_scripts_lines_are_shown_not_restated(self):
+        self.assertRegex(self.text, r"`refused:`, `left:` and `error:`[^\n]*show them")
+        self.assertRegex(self.text, r"(?i)never do the script's job by hand")
 
     def test_checks_the_branch_itself(self):
         """D74."""
@@ -627,11 +817,18 @@ class Skill(unittest.TestCase):
 
     def test_drafted_wording_and_blast_radius(self):
         check = step(self.text, "Check and summarize")
-        self.assertRegex(check, r"(?m)^\s*AI-generated suggestion for <ID>:$")
-        self.assertRegex(check, r"amend\.py\S* --docs <worktree>/docs [^\n]*--dry-run")
+        self.assertRegex(check, r"skills/amend/SKILL\.md` § Showing drafted wording[^\n]*label")
+        self.assertRegex(check, r"amend\.py\S* --docs <docs> [^\n]*--dry-run")
         preview = re.search(r"^python3 [^\n]*propagate\.py[^\n]*$", check, re.M).group(0)
         self.assertNotIn("--flag", preview)
         self.assertRegex(check, r"(?i)about 200 lines[^\n]*git diff")
+
+    def test_the_writer_may_edit_docs_only_to_resolve_a_conflict(self):
+        self.assertRegex(step(self.text, "Build"), r"edit nothing there, except to resolve a merge conflict")
+
+    def test_names_every_doc_accepting_will_change(self):
+        check = step(self.text, "Check and summarize")
+        self.assertRegex(check, r"(?i)every doc that accepting will change[^\n]*REQUIREMENTS[^\n]*GLOSSARY[^\n]*phase doc[^\n]*task file[^\n]*PLAN")
 
     def test_final_say_every_time(self):
         say = step(self.text, "The final say")
@@ -653,26 +850,31 @@ class Skill(unittest.TestCase):
 
     def test_a_rewritten_branch_is_told_before_the_final_say(self):
         check = step(self.text, "Check and summarize")
-        self.assertRegex(check, r"`rewritten:`[^\n]*rewritten since the tweak started")
-        self.assertRegex(check, r"(?i)redo[^\n]*new tweak[^\n]*only if they say so[^\n]*keep[^\n]*reject")
+        self.assertRegex(check, r"`rewritten:`[^\n]*rewritten since the tweak started[^\n]*choices the line gives")
         self.assertRegex(step(self.text, "The final say"), r"(?i)`rewritten:`[^\n]*no accept")
         self.assertRegex(self.text, r"(?m)^- \*\*A kept tweak:\*\*[^\n]*`rewritten:`")
 
     def test_names_ignored_files_before_they_go(self):
         self.assertRegex(step(self.text, "Check and summarize"), r"`worktree ignored:`[^\n]*delete")
 
-    def test_accept_writes_docs_in_the_worktree_then_merges(self):
+    def test_accept_readies_then_writes_docs_once_then_fast_forwards(self):
         """R23.4, D57, D64."""
         end = step(self.text, "Accept, keep or reject")
+        order = [end.index(x) for x in ("`ready <slug> <commit>`", "update_status.py", "`accept <slug> <commit>`")]
+        self.assertEqual(order, sorted(order))
+        self.assertRegex(end, r"(?i)rerun the tests[^\n]*fail or[^\n]*`differs: yes`[^\n]*step 3")
+        self.assertRegex(end, r"`docs written:`[^\n]*never add a row twice")
         self.assertIn("budhilthijm-skills:amend", end)
         self.assertIn("§ When tweak runs amend", end)
-        self.assertRegex(end, r"update_status\.py\S* --docs <worktree>/docs --row")
+        self.assertRegex(end, r"update_status\.py\S* --docs <docs> --row")
         self.assertRegex(end, r"`✅`[^\n]*acceptance[^\n]*ran[^\n]*passed[^\n]*`🔵`")
-        self.assertLess(end.index("update_status.py"), end.index("accept <slug>"))
-        self.assertRegex(end, r"(?i)no `docs/REQUIREMENTS\.md`[^\n]*no docs")
+        self.assertRegex(end, r"(?i)no `docs/REQUIREMENTS\.md`[^\n]*write none")
         self.assertRegex(end, r"reject <slug>")
-        self.assertRegex(end, r"git branch")
         self.assertRegex(end, r"--discard")
+        self.assertRegex(end, r"recover:")
+
+    def test_a_pick_up_reruns_the_tests(self):
+        self.assertRegex(self.text, r"(?m)^- \*\*A kept tweak:\*\*[^\n]*rerun the tests")
 
     def test_never_pushes_offers_jumppoint_or_edits_the_checkout(self):
         self.assertRegex(self.text, r"(?i)never push")

@@ -23,8 +23,12 @@ Only what the R rows don't already state.
 - A potential conflict with a row, found before the code or in the finished diff, is shown with the row's ID, its text and what differs; accepting then means rewording the row as shown. No conflict means no question (R23.4, D71).
 - With a reword, the phases and tasks that would be flagged stale or updated are listed with the drafted wording (R23.4).
 - The final question is asked every time: accept, adjust (same agent, same branch, then checked again), keep the branch for later, or reject. Accepting approves the drafted wording too (R23.5, D56).
-- Accept writes the docs on the tweak's branch, merges it (fast-forward when it can) and removes the branch and worktree. It refuses, with the branch kept, after a branch switch, once the branch was rewritten (an amend, reset or rebase dropped what the tweak is built on; the user is told before the final say and offered a redo, keep or reject), on a merge conflict, over uncommitted, untracked or ignored files, or with uncommitted changes in the worktree (R23.3, D56).
-- Ignored files in the tweak's worktree go with it and are named; reject treats new ones, build and cache output aside, as uncommitted work (R23.3, D56).
+- Accepting is for the commit shown, so a commit added since is refused. The tweak's branch is brought up to date with the user's branch in the worktree; a conflict changes nothing and names the files, and new commits mean the tests run again, with the final say repeated if they fail or the change now differs (R23.3, D56).
+- The docs are written after that, on the tweak's branch, once: a branch that already wrote them says so. The user's branch is only fast-forwarded, and only docs/ may have been added since the commit shown (R23.4, D56).
+- It refuses, with the branch kept, after a branch switch, once the branch was rewritten (the user is told before the final say and offered a redo, keep or reject), over uncommitted, untracked or ignored files, or with uncommitted changes in the worktree (R23.3, D56).
+- Every doc accepting will change is named at the final say (R23.4).
+- Ignored files in the tweak's worktree are listed, and any made since the start are deleted only after the user was told (R23.3, D56).
+- A kept tweak's tests run again when it is picked up (R23.3).
 - Keep records what was asked and why, so a new window can pick the tweak up (R23.3, D56).
 - Reject removes only a branch and worktree tweak made, prints the commit, and refuses over uncommitted changes the user hasn't been told about (R23.3, D56).
 - Detached HEAD, a repository with no commits, a folder outside Git and a branch named `tweak` are refused. Submodules aren't covered, and tweak says so (R23.3).
@@ -70,8 +74,8 @@ Only what the R rows don't already state.
 ## Implementation Decisions
 
 - **tweak's split:** the main window asks before coding only when needed (D70), compares the request with the likely rows (D71) and makes the branch and worktree with tweak's script. One Sonnet agent then writes, tests and commits there, with no Claude marks (D63). The main window checks the branch's diff against the request and the rows (D74), summarizes it and asks for the final say (D56).
-- **tweak's script:** `tweak_git.py` (`start`, `diff`, `accept`, `reject`, `keep`, `list`) holds the safety rules. It changes the user's checkout only through accept's merge, forces no merge or checkout, and marks the branches it makes in their git config.
-- **tweak's docs step:** runs only after the user accepts, on the tweak's branch, so code and docs merge together. It goes through amend: a reword, a new child or a new capability (D57). If no requirement changed, the step is skipped.
+- **tweak's script:** `tweak_git.py` (`start`, `diff`, `ready`, `accept`, `reject`, `keep`, `list`) holds the safety rules. It changes the user's checkout only through accept's fast-forward, forces no merge or checkout, and marks the branches it makes in their git config.
+- **tweak's docs step:** runs only after the user accepts and the branch is up to date, on the tweak's branch, so code and docs arrive together. It goes through amend: a reword, a new child or a new capability (D57). If no requirement changed, the step is skipped.
 - **tweak's status tag:** tweak passes the row and its new tag to update-status, which stays the only writer of tags and rolls the capability up. This needs a way to set one row without a task (D64).
 - **PLAN coverage for tweak's rows:** PLAN isn't edited. The coverage check counts a built row under any phase that lists its capability, or children of it (D64), and a capability whose live rows are all built needs no phase (D73). A row the user adds through amend by hand starts `⬜` and is placed in a phase as today.
 - **amend's additions:** three new modes in its script, for a queued idea (D54), a child row and a capability with its first row (D55). Each takes the next free ID and writes HISTORY first, as its other modes do.
