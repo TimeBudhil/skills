@@ -1,10 +1,10 @@
 # 09: Phase acceptance
 
-**What to build:** The phase's end-to-end check on one fixture project: tweak makes a small behaviour change through a Sonnet agent and updates its row, then a new window resumes from an unmerged branch and shows every suggested next step. The user reviews the drafts of the two new skills. Problems found here are fixed in this task.
+**What to build:** The phase's end-to-end check on one fixture project: tweak makes a small behaviour change through a Sonnet agent and updates its row, then a new window resumes from an unmerged branch and shows every suggested next step. The user reviews the drafts of the two new skills. Problems found here are fixed in this task, and so are the changes from that review: tweak takes additions and asks only when unclear, amend adds capabilities, and Claude's ideas are marked as AI-generated suggestions (D70–D73).
 
 **Blocked by:** 02, 04, 07, 08
 
-**Covers:** N2.3 (tweak and get-takeaways), N4.1
+**Covers:** N2.3 (tweak and get-takeaways), N4.1, R11.6
 
 **Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t09`)
 

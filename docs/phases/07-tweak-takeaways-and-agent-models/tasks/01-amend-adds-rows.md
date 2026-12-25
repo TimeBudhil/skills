@@ -14,3 +14,5 @@
 - [x] The capability's tag is rolled up again after a child is added.
 - [x] No skill, template, README text or test names the stretch skill; the Stretch bucket is unchanged.
 - [x] All the pack's unit and static tests pass.
+
+_Superseded:_ the text above on D55 is replaced by HISTORY entry "2026-12-24: Amended R4.1, R23.1, R23.2, R23.5, R24.1, D53, D55, D64".

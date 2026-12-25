@@ -14,3 +14,5 @@
 - [x] The coverage check accepts a built row whose capability, or its children, a phase already lists, and still reports an unstarted row in no phase.
 - [x] With no REQUIREMENTS, the code change is made and tweak says no docs were updated; no run offers update-jumppoint.
 - [x] All the pack's unit and static tests pass.
+
+_Superseded:_ the text above on D64 is replaced by HISTORY entry "2026-12-24: Amended R4.1, R23.1, R23.2, R23.5, R24.1, D53, D55, D64".

@@ -1,5 +1,7 @@
 # 01: to-plan tracer
 
+**Stale:** R4.1 changed, see HISTORY entry "2026-12-24: Amended R4.1, R23.1, R23.2, R23.5, R24.1, D53, D55, D64 (R4.1, R23.1, R23.2, R23.5, R24.1, D53, D55, D64)". Reconcile this doc with it, then delete this line.
+
 **What to build:** to-plan reads IDs, titles, Decisions and Open Questions from REQUIREMENTS. It proposes ordered phases (each with its R-ids, the N-ids checked, blockers or 'none', a 'done when' and the reason for its position), waits for approval, then writes PLAN from the template.
 
 **Blocked by:** None (can start immediately)

@@ -14,3 +14,5 @@
 - [x] With another file already changed, the tweak goes ahead and leaves it out of the diff shown; when the tweak needs that same file, it asks first.
 - [x] The instructions say to ask the user when tests still fail or the agent finds the change too big, and to say so when the project has no tests.
 - [x] The README row exists, and all the pack's unit and static tests pass.
+
+_Superseded:_ the text above on R23.1, R23.2, R23.5 and D55 (the go-ahead and the new-capability stop) is replaced by HISTORY entry "2026-12-24: Amended R4.1, R23.1, R23.2, R23.5, R24.1, D53, D55, D64".

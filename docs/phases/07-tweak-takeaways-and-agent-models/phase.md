@@ -1,6 +1,6 @@
 # Phase 07: Tweak, takeaways and agent models
 
-_Written 2026-12-24 · closes R5.4, R9.5, R9.6, R10.2, R10.3, R11.4, R11.5, R23, R24, R25 · checks N1.1, N2.3, N4.1 · decisions D19, D20, D30, D40, D42, D47, D48, D49, D52, D53, D54, D55, D56, D57, D58, D59, D60, D61, D63, D64, D65, D66, D67, D68, D69 · blocked by: 06 · status `🟡`_
+_Written 2026-12-24 · closes R5.4, R9.5, R9.6, R10.2, R10.3, R11.4, R11.5, R11.6, R23, R24, R25 · checks N1.1, N2.3, N4.1 · decisions D19, D20, D30, D40, D42, D47, D48, D49, D52, D53, D54, D55, D56, D57, D58, D59, D60, D61, D63, D64, D65, D66, D67, D68, D69, D70, D71, D72, D73 · blocked by: 06 · status `🟡`_
 
 ## Problem Statement
 
@@ -8,7 +8,7 @@ A small change has no home in the pack: either it goes through a grill, a plan a
 
 ## Solution
 
-Two new skills: `tweak` makes a minor code change and keeps the docs current, and `get-takeaways` lists what a conversation produced. CONVENTIONS gains one table of agent models that every skill follows. amend can add queued ideas and new child rows. JUMPPOINT lists suggested next steps, each with its command, and gather-jumppoint can read them from a branch that isn't merged. Phase docs replace user stories with a short Behaviours list, and the stretch skill is removed.
+Two new skills: `tweak` makes a quick code change and lets the docs catch up, and `get-takeaways` lists what a conversation produced. CONVENTIONS gains one table of agent models that every skill follows. amend can add queued ideas, new child rows and new capabilities. JUMPPOINT lists suggested next steps, each with its command, and gather-jumppoint can read them from a branch that isn't merged. Phase docs replace user stories with a short Behaviours list, and the stretch skill is removed.
 
 ## Behaviours
 
@@ -16,17 +16,22 @@ Only what the R rows don't already state.
 
 **tweak**
 
-- A request that needs a new capability is caught before the agent starts. If the agent finds out midway, it stops and reports, and tweak asks the user what to do with any edits already made (R23.2).
-- Uncommitted changes in other files are left alone and kept out of the diff shown. If the tweak must edit a file that already has uncommitted changes, it asks first (R23.3).
+- Fixes, changed behaviour and additions are all taken, one needing a new capability included (R23.2).
+- A request that is clearly too big for a quick change warns and lets the user tweak anyway or use the full planning flow, and nothing changes before the answer. The same question applies if the agent finds this midway, with undo as a further option (R23.2, D70).
+- There is no standing go-ahead question: tweak says what will change and in which files, then starts. It asks first only when the request can be read more than one way (R23.5, D70).
+- Uncommitted changes in other files are left alone and kept out of the diff shown. If the tweak must edit a file that already has uncommitted changes, it asks first; docs amend would write count, GLOSSARY included (R23.3, D68).
+- A potential conflict with a row, found before the code or in the finished diff, is shown with the row's ID, its text and what differs, with the options reword, adjust the tweak or stop. No conflict means no question (R23.4, D71).
+- With the reword option, the phases and tasks that would be flagged stale or updated are listed first (R23.4).
 - If tests still fail after the agent tried to fix them, tweak shows the failures and asks the user what to do. No docs change before that answer (R23.3).
 - With no tests in the project, tweak says so, and a changed row is tagged `🔵` unless its acceptance check was run another way (R23.3, R23.4).
 - With no `docs/REQUIREMENTS.md`, tweak makes the code change and says no docs were updated (R23.4).
-- A reworded row that started work relies on is still flagged stale by amend (R23.4).
+- The why is asked for only when the request gives none (R23.4).
 - tweak never offers update-jumppoint, and neither does amend when tweak runs it (R23.4).
 
 **get-takeaways**
 
 - Only what was said in the conversation is listed. An item the user already rejected isn't listed as open (R24.1).
+- An idea or action Claude raised and the user hasn't taken up is listed with `(AI-generated suggestion)`; once adopted it's listed without it, and unanswered it is never a decision (R24.1, D72).
 - In a conversation with nothing to list, all three lists say none (R24.1).
 
 **Agent models**
@@ -39,6 +44,7 @@ Only what the R rows don't already state.
 - A queued idea needs no why from the user; its HISTORY entry says it was added without investigation (R11.4).
 - Adding a child to a retired or unknown capability is refused, and nothing is written (R11.5).
 - A new child needs an acceptance criterion; without one it is refused (R11.5).
+- A new capability needs a name, a requirement, a criterion and a why; without one nothing is written (R11.6).
 
 **JUMPPOINT**
 
@@ -57,12 +63,12 @@ Only what the R rows don't already state.
 
 ## Implementation Decisions
 
-- **tweak's split:** the main window agrees the change with the user, checks its size (D55) and notes which files already have uncommitted changes (D68). One Sonnet agent then writes the code and any test and runs the project's tests (D63). The main window shows the diff and the test result, and never commits (D56).
-- **tweak's docs step:** runs only after tests pass, or after the user's answer when they don't (D69). It goes through amend: a reword for an existing row, a new child for a small new behaviour (D57). If no requirement changed, the step is skipped.
+- **tweak's split:** the main window says what will change, asks only when unclear or too big (D70), compares the change with the likely rows (D71) and notes which files already have uncommitted changes (D68). One Sonnet agent then writes the code and any test and runs the project's tests (D63). The main window shows the diff and the test result, and never commits (D56).
+- **tweak's docs step:** runs after the code, only after tests pass, or after the user's answer when they don't (D69). It compares the finished diff with the rows, then goes through amend: a reword, a new child or a new capability (D57). If no requirement changed, the step is skipped.
 - **tweak's status tag:** tweak passes the row and its new tag to update-status, which stays the only writer of tags and rolls the capability up. This needs a way to set one row without a task (D64).
-- **PLAN coverage for tweak's rows:** PLAN isn't edited. The coverage check counts a built row under any phase that lists its capability, or children of it (D64). A child the user adds through amend by hand starts `⬜` and is placed in a phase as today.
-- **amend's additions:** two new modes in its script, one for a queued idea (D54) and one for a child row (D55). Both take the next free ID and write HISTORY first, as its other modes do.
-- **get-takeaways:** instructions only: three lists, no files, no script and no JUMPPOINT offer (D53).
+- **PLAN coverage for tweak's rows:** PLAN isn't edited. The coverage check counts a built row under any phase that lists its capability, or children of it (D64), and a capability whose live rows are all built needs no phase (D73). A row the user adds through amend by hand starts `⬜` and is placed in a phase as today.
+- **amend's additions:** three new modes in its script, for a queued idea (D54), a child row and a capability with its first row (D55). Each takes the next free ID and writes HISTORY first, as its other modes do.
+- **get-takeaways:** instructions only: three lists, no files, no script and no JUMPPOINT offer (D53). Claude's untaken ideas carry the AI-generated mark (D72).
 - **Agent models table:** lives in CONVENTIONS and names every agent with its role, writer or reviewer. Skills point to it and don't restate the models (D19, D58). Writers: update-jumppoint, implementers, tweak's writer, review fixes, merge conflicts, to-flows. Reviewers: review-phase's two agents.
 - **Override line:** `Agent models: writers <model>, reviewers <model>`, one decision line per project, last match wins (D66). It is read the way the merge-mode line is: decision lines only, never prose (D49).
 - **prototype** isn't in the table: it starts no agent and stays as it is.
@@ -85,10 +91,12 @@ Only what the R rows don't already state.
   - R10.3, N4.1: a new window given the unpushed branch names the next phase, its open tasks and their R-ids, and the current branch and files are unchanged.
   - R11.4: one request adds one S line and one HISTORY entry.
   - R11.5: a new child takes the next free ID, no other row's text changes, and the refusals write nothing.
+  - R11.6: a new capability takes the next free number, counting retired ones, and the refusals write nothing.
   - R23.1, R23.3, R23.5: a tweak changes the code through one agent started on Sonnet, creates no phase or task file, and leaves HEAD unchanged.
-  - R23.2: a request needing a new capability changes no file and points to grill-requirements.
+  - R23.2: an addition needing a new capability is built and recorded through amend; a clearly too-big request changes no file before the user chooses.
+  - R23.5: a clear request starts with no go-ahead question.
   - R23.4: a bug fix leaves no docs change; a behaviour change leaves its row, the right tag and one HISTORY entry.
-  - R24.1, R24.2: the reply has three lists, and no file is read or written.
+  - R24.1, R24.2: the reply has three lists, an unanswered Claude idea carries the mark, and no file is read or written.
   - R25.1, R25.2: every place a skill starts an agent has a row in the table and points to it.
   - R25.3: an override line changes both roles' models; a malformed one is reported and ignored.
   - R2.10, D52: the warning names the branch form in both places, and nothing in the pack refers to the stretch skill.
