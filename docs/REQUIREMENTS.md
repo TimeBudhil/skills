@@ -53,11 +53,11 @@ _Last updated: 2026-12-24_
 | R3.4 | Keeps the current interview rules: four buckets, two-level IDs, acceptance criteria, rounds via AskUserQuestion with a recommended option | Output passes the template; every In-Scope/N child has a criterion | `✅` |
 | R3.5 | When the project has no merge-mode D-id, asks once how a finished phase reaches main (by hand, push + PR, or push + watch CI + merge; default by hand) and records it as a D-id (D24) | A first run on a new project leaves exactly one merge-mode D-id | `✅` |
 
-### R4: to-plan `✅`
+### R4: to-plan `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R4.1 | Groups the R-ids with work still to do into ordered phases with dependencies, defining phase boundaries, in PLAN.md (D73) | Every In-Scope R-id with unbuilt work is in exactly one phase and a fully built capability needs none; no task text in PLAN | `✅` |
+| R4.1 | Groups the R-ids with work still to do into ordered phases with dependencies, defining phase boundaries, in PLAN.md (D73) | Every In-Scope R-id with unbuilt work is in exactly one phase and a fully built capability needs none; no task text in PLAN | `🔵` |
 | R4.2 | Marks which phases can run in parallel | Each phase lists "blocked by" phases or "none" | `✅` |
 | R4.3 | Re-run keeps numbers and contents of started or done phases | A re-run after a requirements change only adds or edits unstarted phases | `✅` |
 | R4.4 | Asks "one phase or several?" before grouping any R-ids (D31) | The question comes before PLAN is written; on "one", PLAN has a single phase holding every In-Scope R-id | `✅` |
@@ -120,7 +120,7 @@ _Last updated: 2026-12-24_
 | R10.2 | Its brief shows every suggested next step in JUMPPOINT, main and alternatives, so the user picks (D60) | The brief lists each one with its command | `✅` |
 | R10.3 | Takes an optional branch and reads JUMPPOINT and the docs it links from that branch, pushed or not, without checking it out (D61) | With JUMPPOINT only on an unpushed local branch, the command briefs from that branch and the current branch is unchanged | `✅` |
 
-### R11: amend `🟡`
+### R11: amend `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -129,7 +129,7 @@ _Last updated: 2026-12-24_
 | R11.3 | Lists affected phases and tasks; updates unstarted ones, flags started ones stale for the user | Each affected item is updated or flagged; none silently left | `✅` |
 | R11.4 | Adds a queued idea to Stretch on request, with no interview: the next free S-id, one line marked as a queued idea, and one HISTORY entry (D54) | One request adds exactly one S line and one HISTORY entry; no question about scope is asked | `✅` |
 | R11.5 | Adds one new child row under an existing capability, with its acceptance criterion and a HISTORY entry; tweak uses it (D55) | The row takes the capability's next free child ID; no other row's text changes | `✅` |
-| R11.6 | Adds a new capability with its first child row, with its acceptance criterion and a HISTORY entry; tweak uses it (D55) | The capability takes the next free R or N number, counting retired ones; a missing name, requirement, criterion or why writes nothing | `⬜` |
+| R11.6 | Adds a new capability with its first child row, with its acceptance criterion and a HISTORY entry; tweak uses it (D55) | The capability takes the next free R or N number, counting retired ones; a missing name, requirement, criterion or why writes nothing | `✅` |
 
 ### R12: restructure `✅`
 

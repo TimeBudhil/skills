@@ -47,7 +47,7 @@ python3 "$A/propagate.py" --docs docs --ids <ID>[,<ID>...] [--history "<entry he
 
 1. **Take the input.** One or more IDs and the change the user wants. IDs that change together go in one run, so they share one HISTORY entry. A bucket move is a run of its own. A queued idea, a new child row or a new capability has no ID yet: follow § Additions instead. Done when every ID is named, and for a move the target bucket or capability, or you've gone to § Additions.
 2. **Read the rows.** Grep each ID's row or line. An ID with no row, a capability heading (`R3`, not `R3.2`) or a retired row isn't amended or moved: say so and stop for that ID. A whole capability moves child by child. D and O have no bucket and don't move. Done when each ID's current row or line is in front of you, or you've told the user why that ID stops.
-3. **Draft the new wording and show the blast radius.** Write the new text in the row's own style (one behaviour per R or N child, one line per decision). For a move into R or N, ask whether it's a new capability or a child of an existing one. Run amend.py with `--dry-run` (it prints the old and new lines, and a move's new ID) and propagate.py with the IDs, no `--flag` (old and new ID for a move). Show the user both: the new wording, and every phase and task that will be updated or flagged. Ask them to approve or correct the wording (with `AskUserQuestion` if it's available). Done when the user has approved the exact text you'll write.
+3. **Draft the new wording and show the blast radius.** Write the new text in the row's own style (one behaviour per R or N child, one line per decision). For a move into R or N, ask whether it's a new capability or a child of an existing one. Run amend.py with `--dry-run` (it prints the old and new lines, and a move's new ID) and propagate.py with the IDs, no `--flag` (old and new ID for a move). Show the user both: the new wording, labelled an AI-generated suggestion, and every phase and task that will be updated or flagged. Ask them to approve or correct the wording (with `AskUserQuestion` if it's available). Done when the user has approved the exact text you'll write.
 4. **Get the why.** If the user gave no reason, ask for one. Never write a why the user didn't give, and never run without one: the script refuses an empty `--why`. Add `--rejected` only when the user named alternatives they turned down. Done when you have the user's own reason.
 5. **Write.** Run amend.py once with the approved text, without `--dry-run`. Done when it exits 0.
 6. **Confirm the entry and flag started items.** Run propagate.py with the same IDs (old and new for a move), `--history "<heading>"` (the heading amend.py printed) and `--flag`. It first checks HISTORY has that heading and refuses (exit 2, nothing flagged) if not: then stop and tell the user. Started and claimed docs are never rewritten here, not even their ID lists: the flag tells whoever resumes what to reconcile. Done when every `stale` item reads `flagged` or `already flagged`. A `no phase doc to flag` line goes to the user in the report.
@@ -79,7 +79,7 @@ The user wants an idea noted for later, not worked on. Ask nothing about scope, 
 One new behaviour under an existing capability. Behaviour that no existing capability covers is § A new capability.
 
 - Draft the requirement (one behaviour) and its acceptance criterion in the capability's own style. Without a criterion there is no row: ask for one.
-- Run amend.py with `--add-child <capability>` and `--dry-run`, show the user the new ID and text, and get their approval and their why (step 4).
+- Run amend.py with `--add-child <capability>` and `--dry-run`, show the user the new ID and text, as an AI-generated suggestion, and get their approval and their why (step 4).
 - Run it without `--dry-run`. It takes the next free child ID, starts the row at `` `⬜` `` and rolls the capability's tag up again. A retired or unknown capability, or a missing criterion, is refused and nothing is written.
 - Then continue from step 6 with the new ID; step 8 places it in a phase.
 
@@ -88,7 +88,7 @@ One new behaviour under an existing capability. Behaviour that no existing capab
 Behaviour that no existing capability covers, with its first child row. A larger scope, with several capabilities still to be pinned down, is grill-requirements' work.
 
 - Draft the capability's name (a few words), its first requirement (one behaviour) and the acceptance criterion. Without a criterion there is no row: ask for one.
-- Run amend.py with `--add-capability R` (`N` for a quality bar) and `--dry-run`, show the user the new IDs, name and text, and get their approval and their why (step 4).
+- Run amend.py with `--add-capability R` (`N` for a quality bar) and `--dry-run`, show the user the new IDs, name and text, as an AI-generated suggestion, and get their approval and their why (step 4).
 - Run it without `--dry-run`. It takes the next free number, counting retired ones, and starts the row at `` `⬜` ``. A missing name, requirement, criterion or why is refused and nothing is written.
 - Then continue from step 6 with both new IDs; step 8 places the capability in a phase. More rows go in by § A new child row.
 
