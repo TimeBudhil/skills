@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t02`)
 
-- [ ] The template's headings include Behaviours and not User Stories, and its rules say what a line holds.
-- [ ] Searching skills, templates and README for user stories finds nothing (R5.4's criterion).
-- [ ] The phase doc checker passes on phase 07's own phase doc.
-- [ ] The checker fails on a doc whose Behaviours line names no R-id, and accepts a section that says `_None._`.
-- [ ] All the pack's unit and static tests pass.
+- [x] The template's headings include Behaviours and not User Stories, and its rules say what a line holds.
+- [x] Searching skills, templates and README for user stories finds nothing (R5.4's criterion).
+- [x] The phase doc checker passes on phase 07's own phase doc.
+- [x] The checker fails on a doc whose Behaviours line names no R-id, and accepts a section that says `_None._`.
+- [x] All the pack's unit and static tests pass.
