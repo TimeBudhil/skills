@@ -6,7 +6,7 @@
 
 **Covers:** R23.4
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t08`)
 
 - [ ] R23.4's criterion holds in headless runs: a bug fix leaves no docs change; a behaviour change leaves its row and one HISTORY entry.
 - [ ] The changed row is `✅` when its acceptance check ran and passed, and `🔵` when it couldn't run; its capability's tag is rolled up.
