@@ -54,7 +54,7 @@ Give each slice its **blocking edges**: only the tasks that genuinely gate it. K
 
 **Coverage.** Every live R and N child from step 1 is in at least one slice's Covers (R6.1). A slice that delivers only part of a child says which part in brackets. Before step 3, check the union of Covers against your list; add or widen slices until nothing is missing.
 
-**Checklist.** Each slice gets one observable pass/fail check per line. Where an R row's acceptance criterion applies, point at it by id (`R6.1's criterion holds: ...`) rather than copying it.
+**Checklist.** Each slice gets one observable pass/fail check per line. Where an R row's acceptance criterion applies, point at it by id (`R6.1's criterion holds: ...`) rather than copying it. Take the edge cases from the phase doc's Behaviours section: each line becomes, or is part of, a check in a slice that covers its R-id.
 
 Done when every slice has a title, its blocking edges, its Covers and a checklist, and the union of Covers includes every live R and N child from step 1.
 

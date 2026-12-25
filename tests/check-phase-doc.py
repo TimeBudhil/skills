@@ -36,6 +36,18 @@ def ids(text, p):
     """R7 / R7.1 / N3.2 / D10 style IDs with prefix p, as a set."""
     return set(re.findall(r'\b' + p + r'\d+(?:\.\d+)?\b', text))
 
+def behaviours_wrong(doc):
+    """The lines of the Behaviours section that break R5.4: it is `_None._` alone, or list
+    items that each name an R-id. Prose and group labels between the items are let through."""
+    m = re.search(r'^## Behaviours\n(.*?)(?=^## |\Z)', doc, re.M | re.S)
+    lines = [l.strip() for l in m.group(1).splitlines() if l.strip()] if m else []
+    if lines == ['_None._']:
+        return []
+    items = [l for l in lines if re.match(r'([-*+]|\d+\.) ', l)]
+    if not items:
+        return lines or ['empty or missing section']
+    return [l for l in lines if l == '_None._' or (l in items and not ids(l, 'R'))]
+
 def plan_row(fx, nn):
     for l in open(os.path.join(fx, 'docs', 'PLAN.md')):
         c = [x.strip() for x in l.strip().strip('|').split('|')]
@@ -84,8 +96,8 @@ def check_phase(fx, nn, reqs):
     (ok if kids <= rows else bad)(f'{nn}: R children named exist in REQUIREMENTS (unknown: {sorted(kids - rows)})')
     tl, wl = testing_labels(doc), template_testing_labels()
     (ok if tl == wl else bad)(f'{nn}: Testing Decisions labels are the template\'s (got {tl}, want {wl})')
-    stories = re.findall(r'^\d+\. As ', doc, re.M)
-    (ok if len(stories) >= 10 else bad)(f'{nn}: long user-story list ({len(stories)} stories, want >= 10)')
+    wrong = behaviours_wrong(doc)
+    (ok if not wrong else bad)(f'{nn}: Behaviours is _None._ or lines that each name an R-id (wrong: {wrong})')
     (ok if not re.search(r'```', doc) else bad)(f'{nn}: no code blocks in the phase doc')
     return doc
 

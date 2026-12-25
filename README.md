@@ -65,7 +65,7 @@ Every doc lives in the project's `docs/`. Its template, with the full rules, is 
 | `PLAN.md` | Ordered phases, their R-ids, blockers and status | to-plan; update-status sets status | Only the current phase's section and the Phases table |
 | `HISTORY.md` | Append-only log: the why behind decisions, old texts, archived phases | Any skill that adds a decision, retires an ID or archives a phase | Grepped by ID, never read whole |
 | `GLOSSARY.md` | One line per domain term | grill-requirements, then any skill that introduces a term | Every skill that writes prose, whole |
-| `phase.md` | One phase's problem, solution, user stories and decisions (`phases/NN-slug/phase.md`) | to-phase-doc | to-tasks, implement-phase, whole |
+| `phase.md` | One phase's problem, solution, behaviours and decisions (`phases/NN-slug/phase.md`) | to-phase-doc | to-tasks, implement-phase, whole |
 | `tasks/NN-slug.md` | One vertical slice: what to build, blockers, covered IDs, status, checklist | to-tasks; update-status edits Status | implement-phase and its implementers |
 | `VISUAL-IDENTITY.md` | Optional: principles, tokens (colour, type, spacing), layout and how the look was picked, at most 60 lines | prototype, after a yes to its offer | to-phase-doc, for phases that touch UI |
 | `flows/<kind>-<slug>.md` | One flow: its F-id, kind, trigger, numbered F-steps naming R or D ids, end state | to-flows | to-phase-doc, the steps that name its R-ids; implement-phase, for `dev-*.md` overrides |
