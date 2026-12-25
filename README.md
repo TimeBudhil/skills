@@ -27,7 +27,7 @@ Start with grill-requirements in any folder, even an empty one. After it, plan t
 
 ### When to open a new window
 
-implement-phase commits the next step to JUMPPOINT on the phase branch. A new window sees the next step only after the phase PR, with its JUMPPOINT, is merged into main. Merge first, then open the window. The full git and CI flow is in `templates/CONVENTIONS.md` § Dev flow.
+implement-phase commits the next step to JUMPPOINT on the phase branch. A new window sees the next step only after the phase PR, with its JUMPPOINT, is merged into main. Merge first, then open the window. To look before the merge, run `/budhilthijm-skills:gather-jumppoint phase/NN-slug` in the new window: it reads that branch without checking it out. The full git and CI flow is in `templates/CONVENTIONS.md` § Dev flow.
 
 ## Skills
 
@@ -41,8 +41,8 @@ Status: `✅` built in this version, `⬜` planned.
 | `to-tasks` | Break one phase into vertical-slice task files after the user approves the breakdown | `phase.md`, GLOSSARY | `tasks/NN-slug.md` | `✅` |
 | `implement-phase` | Build a phase's frontier tasks (or a subset), claiming each, calling tdd per task and review-phase at the end, then archive the phase | JUMPPOINT, `phase.md`, task files | Code, task checklists; HISTORY on archive; the JUMPPOINT commit on the phase branch; push and PR per the merge mode | `✅` |
 | `update-status` | Set task, requirement and phase status tags; a claim records the branch | Task Status lines, REQUIREMENTS tags, PLAN | Task Status lines, REQUIREMENTS tags, PLAN status, `phase.md` meta line | `✅` |
-| `update-jumppoint` | Rewrite JUMPPOINT: rules, doc index, next phase, blocking open questions, suggested next steps with their commands (a main one and 2–3 alternatives); run at the end of implement-phase and offered by writing skills except wireframe and to-flows in brief mode (`templates/CONVENTIONS.md` § Offer protocol) | CONVENTIONS, PLAN, REQUIREMENTS (by ID), `phase.md` meta lines | JUMPPOINT | `✅` |
-| `gather-jumppoint` | Load just enough context for the next task in a fresh window and show the suggested next steps with their commands; read-only | JUMPPOINT, then only the files and IDs it links | Nothing | `✅` |
+| `update-jumppoint` | Rewrite JUMPPOINT: rules, doc index, next phase, blocking open questions, suggested next steps with their commands (a main one and 2–3 alternatives), then print the gather-jumppoint command for a new window; run at the end of implement-phase and offered by writing skills except wireframe and to-flows in brief mode (`templates/CONVENTIONS.md` § Offer protocol) | CONVENTIONS, PLAN, REQUIREMENTS (by ID), `phase.md` meta lines | JUMPPOINT | `✅` |
+| `gather-jumppoint` | Load just enough context for the next task in a fresh window and show the suggested next steps with their commands, from a named branch if given; read-only | JUMPPOINT, then only the files and IDs it links | Nothing | `✅` |
 | `amend` | Change a requirement or decision in place, keep its ID, and update or flag affected phases and tasks; queue an idea in Stretch or add a child requirement | REQUIREMENTS (by ID), PLAN, phase docs, task files | REQUIREMENTS, HISTORY, unstarted phase and task docs | `✅` |
 | `to-flows` | Write or update one flow file from a description, wireframe or prototype, with its INDEX line; runs alone or in a subagent from a brief | `flows/INDEX.md`, the flow being updated, GLOSSARY, REQUIREMENTS (by ID) | A `flows/<kind>-<slug>.md` file and its `flows/INDEX.md` line | `✅` |
 | `restructure` | Map a project's existing docs into the standard set, then offer grill-requirements | The project's existing docs | The doc set, HISTORY, one line in CLAUDE.md | `✅` |
