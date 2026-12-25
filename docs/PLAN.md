@@ -16,7 +16,7 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 | 04 | Build | R7, R13, R14 | N3.2, N6.1 | 02, 03 | `🔵` |
 | 05 | Change and migration | R11, R12 | N1.2, N4.1, N5.1, N2.1 | 04 | `✅` |
 | 06 | Skill refinements and new skills | R2.8–R2.10, R3.5, R4.4, R7.6–R7.9, R9.4, R15, R16, R17, R18, R19, R20, R21, R22 | N1.6, N6.3, N6.4, N6.5 | 01, 02, 04 | `✅` |
-| 07 | Tweak, takeaways and agent models | R5.4, R9.5, R9.6, R10.2, R10.3, R11.4, R11.5, R23, R24, R25 | N1.1, N2.3, N4.1 | 06 | `⬜` |
+| 07 | Tweak, takeaways and agent models | R5.4, R9.5, R9.6, R10.2, R10.3, R11.4, R11.5, R11.6, R23, R24, R25 | N1.1, N2.3, N4.1 | 06 | `✅` |
 
 **Parallel:** 02 and 03 can run at the same time once 01 is done. 06 runs alone, after 01, 02 and 04. 07 runs alone, after 06.
 
@@ -40,13 +40,6 @@ _Bootstrap: drafted by hand because to-plan doesn't exist yet. All five phase do
 - **Why here:** needs task files (P3) and update-status claims (P2).
 - **Done when:** implement-phase builds P5's tasks in at least two parallel windows without a collision, and the phase is archived per R2.7.
 - **Phase doc:** [phases/04-build/phase.md](phases/04-build/phase.md) · [6 tasks](phases/04-build/tasks/)
-
-## 07: Tweak, takeaways and agent models
-
-- **Closes:** R5.4 (Behaviours in place of user stories), R9.5 and R9.6 (suggested next steps, the new-window command), R10.2 and R10.3 (show every suggested step, read from a branch), R11.4 and R11.5 (queued ideas, new child rows), R23 tweak, R24 get-takeaways, R25 agent models. Also removes the stretch skill (D52) and applies the reworded R2.10, which stays listed under 06.
-- **Why here:** it changes skills that 06 and earlier phases built; tweak needs amend's new child rows (R11.5) and the agent model table (R25).
-- **Done when:** on a fixture project, tweak makes a small behaviour change through a Sonnet agent and updates its row, and a new window then resumes from an unmerged branch and shows every suggested next step.
-- **Phase doc:** [phases/07-tweak-takeaways-and-agent-models/phase.md](phases/07-tweak-takeaways-and-agent-models/phase.md) · [9 tasks](phases/07-tweak-takeaways-and-agent-models/tasks/)
 
 ## Not planned
 

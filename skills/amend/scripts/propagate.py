@@ -20,6 +20,9 @@ Output lines:
   stale phase NN (started): no phase doc to flag    (tell the user)
   coverage: ok | coverage: <R-id> in no phase | coverage: <R-id> in phases NN, NN
   coverage: retired <R-id> still in unstarted phase NN
+A built (`🔵` or `✅`) row in no phase of its own counts under the phase that
+lists its capability's other children (D64), and a capability whose live rows are
+all built needs no phase: PLAN orders work still to do.
 
 Exit 0 on success, 2 on a refusal (nothing written). Paths are relative to --docs.
 """
@@ -45,6 +48,9 @@ META_RE = re.compile(r"^_Written .*status `(?P<tag>.)`_$", re.M)
 PLAN_ROW_RE = re.compile(r"^\| (?P<nn>\d\d) \| (?P<name>[^|]*) \| (?P<rids>[^|]*) \|.*\| `(?P<tag>.)` \|$", re.M)
 
 
+STALE_LINE_RE = re.compile(r"^\*\*Stale:\*\*.*$", re.M)
+
+
 class Refused(Exception):
     pass
 
@@ -67,6 +73,7 @@ class Ref:
         self.rx = re.compile(r"(?<![A-Za-z0-9.])(?:" + "|".join(alts) + ")")
 
     def search(self, text):
+        text = STALE_LINE_RE.sub("", text)  # a flag quotes IDs; that isn't relying on them
         if self.rx.search(text):
             return True
         if self.num:
@@ -168,6 +175,7 @@ def coverage(req_text, rows):
         for rid in re.findall(r"R\d+(?:\.\d+)?", m["rids"]):
             where.setdefault(rid, []).append(nn)
     problems = []
+    tags = update_status.live_rows(req_text)
 
     def place(rid, nns):
         if not nns:
@@ -177,11 +185,15 @@ def coverage(req_text, rows):
 
     for cap, kids in caps.items():
         whole = where.get(cap, [])
-        if whole or not any(where.get(k) for k in kids):
+        unplaced = not whole and not any(where.get(k) for k in kids)
+        if unplaced and kids and all(tags.get(k) in ("🔵", "✅") for k in kids):
+            continue  # fully built: nothing left to order
+        if whole or unplaced:
             place(cap, whole + sorted({nn for k in kids for nn in where.get(k, [])}))
         else:
             for k in kids:
-                place(k, where.get(k, []))
+                if where.get(k) or tags.get(k) not in ("🔵", "✅"):
+                    place(k, where.get(k, []))
     for rid in sorted(retired_rids(req_text)):
         for nn in where.get(rid, []):
             if rows[nn]["tag"] == "⬜":

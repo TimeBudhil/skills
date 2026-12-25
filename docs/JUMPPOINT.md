@@ -6,9 +6,14 @@ _Last updated: 2026-12-24_
 
 ## Next
 
-- **Phase 07: Tweak, takeaways and agent models:** `⬜`, blocked by nothing (06 is `✅`). Closes R5.4, R9.5, R9.6, R10.2, R10.3, R11.4, R11.5, R23, R24, R25. See [PLAN.md § 07](PLAN.md#07-tweak-takeaways-and-agent-models).
-- **Next action:** Implement phase 07: run `/budhilthijm-skills:implement-phase 07`. Context: [phases/07-tweak-takeaways-and-agent-models/phase.md](phases/07-tweak-takeaways-and-agent-models/phase.md).
-- **After that:** PLAN has no phase after 07. Phases 01, 02 and 04 are still `🔵`, with six tasks awaiting verification (3, 1 and 2).
+- **Every phase in PLAN is built:** 03, 05, 06 and 07 are `✅`; 01, 02 and 04 are `🔵` (built, not verified).
+- **Next action:** None. The user's words: "I will continue to test and manage on real projects, and I will come back and update statuses accordingly."
+- **Alternatives (AI-generated suggestions):** None, by the user's choice.
+- **Still `🔵`:** [phase 01](PLAN.md#01-foundation) tasks 01, 03 and 07 ([doc](phases/01-foundation/phase.md)); [phase 02](PLAN.md#02-state-skills) task 06 ([doc](phases/02-state-skills/phase.md)); [phase 04](PLAN.md#04-build) tasks 01 and 06 ([doc](phases/04-build/phase.md)).
+- **Rows still `🔵`:** R1.1, R1.4, R2.1, R2.2, R2.5, R2.6, R3.1, R3.3, R4.1, R7.3, R7.5, R9.2, R13.1, N1.4, N3.2, N6.1, N6.2.
+- **Still `🟡`:** N2.3 (only the tweak and get-takeaways reviews are on record).
+- **Stale flags:** phase 02's `phase.md` and task 01 are flagged for the amended R4.1.
+- **After that:** PLAN has no phase after 07.
 
 ## Open questions
 
@@ -46,4 +51,4 @@ Bump `_Last updated_` in each doc you change.
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
 | [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Folders for 01, 02, 04 (`🔵`) and 07 (`⬜`, 9 tasks); 03, 05 and 06 archived |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Folders for 01, 02 and 04 (`🔵`); 03, 05, 06 and 07 archived |

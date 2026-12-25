@@ -215,7 +215,7 @@ class ReadmeRows(unittest.TestCase):
         row = readme_row("`update-jumppoint`")[1]
         self.assertNotIn("every writing skill", row)
         self.assertIn("end of implement-phase", row)
-        self.assertRegex(row, r"except wireframe and to-flows in brief mode")
+        self.assertRegex(row, r"except tweak, wireframe and to-flows in brief mode")
         self.assertIn("§ Offer protocol", row)
 
     def test_grill_requirements_writes_flows(self):

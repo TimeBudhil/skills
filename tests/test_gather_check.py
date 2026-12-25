@@ -64,6 +64,20 @@ class GatherCheckTest(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertIn("FAIL  brief names R2.2", r.stdout)
 
+    def test_fails_when_a_suggested_command_is_missing(self):
+        """R10.2: the brief lists every suggested step in Next with its command."""
+        with open(os.path.join(self.tmp, "docs", "JUMPPOINT.md"), "a", encoding="utf-8") as f:
+            f.write("- **Next action:** Build it: `/x:implement-phase 01`.\n- **Alternatives:**\n"
+                    "  - Scope more: `/x:grill-requirements`\n")
+        subprocess.run(["git", "-C", self.tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                        "commit", "-qam", "next"], check=True)
+        brief = "Phase 01. Task 01 covers R2.1–R2.4. `/x:implement-phase 01`"
+        r = self.check(brief)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn("FAIL  brief lists `/x:grill-requirements`", r.stdout)
+        r = self.check(brief + " `/x:grill-requirements`")
+        self.assertEqual(r.returncode, 0, r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

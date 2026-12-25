@@ -124,6 +124,17 @@ def main():
             check(re.search(rf"\b{rid}\b", nxt) is not None, f"Next names {rid}")
     check("**Next action:**" in nxt, "Next has a Next action")
 
+    # R9.5: one main step and 2–3 alternatives, each with its command.
+    command = r"`[^`]+`"
+    main_lines = [l for l in nxt.splitlines() if l.startswith("- **Next action:**")]
+    check(len(main_lines) == 1, f"Next has one main step ({len(main_lines)})")
+    check(all(re.search(command, l) for l in main_lines), "the main step has a command")
+    block = re.search(r"^- \*\*Alternatives(?: \(AI-generated suggestions\))?:\*\*.*\n((?:  - .*(?:\n|\Z))*)", nxt, re.M)
+    alts = block.group(1).splitlines() if block else []
+    check(2 <= len(alts) <= 3, f"Next has 2–3 alternatives ({len(alts)})")
+    for l in alts:
+        check(re.search(command, l) is not None, f"alternative has a command: {l.strip()}")
+
     # Open questions: lists O-ids, or says none in one line when REQUIREMENTS has none.
     req = (docs / "REQUIREMENTS.md").read_text()
     oq = re.search(r"^## Open Questions\n(.*?)(?=^## |\Z)", req, re.M | re.S)

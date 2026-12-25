@@ -1,6 +1,6 @@
 ---
 name: update-status
-description: Move a task's status (ready, in progress with its branch as the claim, built, verified) and roll the change up to its requirement tags and its phase in PLAN. Use when a task is claimed or finished, when implement-phase or an implementer reports progress, or when the user wants to fix a wrong status mark by hand.
+description: Move a task's status (ready, in progress with its branch as the claim, built, verified), or one requirement row's tag without a task, and roll the change up to its requirement tags and its phase in PLAN. Use when a task is claimed or finished, when implement-phase or an implementer reports progress, or when the user wants to fix a wrong status mark by hand.
 ---
 
 # Update Status
@@ -12,13 +12,22 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" \
   --docs docs --phase <NN> --task <NN> --status <status> [--branch <name>] [--force]
 ```
 
+One requirement row with no task behind it (tweak's, D64) is set the same way, by ID:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-status/scripts/update_status.py" \
+  --docs docs --row <R2.3> --status <built|verified>
+```
+
+It writes that row's tag and rolls its capability up; PLAN, phase docs and task files are left alone. A row that is retired, missing or has no Status cell is refused and nothing is written.
+
 `<status>` is `ready`, `in-progress`, `built` or `verified` (the tags `⬜`, `🟡`, `🔵`, `✅` work too). The tags and their meaning are in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md`; the Status line's exact text is in `${CLAUDE_PLUGIN_ROOT}/templates/TASK.md`. The script writes both formats; you never type a Status line yourself.
 
 The script is also the pack's one source for the status words and tags, the roll-up rule and the doc read/write helpers: amend's and implement-phase's scripts import it (one documented import at the top of each) instead of copying them.
 
 ## Steps
 
-1. **Pick the arguments.** From the caller or the user: the phase number, the task number, the new status and, for a claim, the branch name (`git branch --show-current` when it's the current branch). When the user names a task by title, find its file under `docs/phases/NN-slug/tasks/` and use its number. Done when you have the phase, the task, the status and, for a claim, the branch.
+1. **Pick the arguments.** For one row with no task: the row's ID and the new status, run with `--row` (above), then step 3. For a task, from the caller or the user: the phase number, the task number, the new status and, for a claim, the branch name (`git branch --show-current` when it's the current branch). When the user names a task by title, find its file under `docs/phases/NN-slug/tasks/` and use its number. Done when you have the phase, the task, the status and, for a claim, the branch.
 2. **Run the script once.** Done when it exits.
 3. **Relay the result.** Exit 0: pass the script's output lines back verbatim, including any `phase NN ready to archive` line, which the caller acts on. Non-zero: the move was refused or failed and nothing was written; pass the refusal back as it is, naming the branch that holds the claim. Done when the caller has the script's output, or its refusal, unchanged.
 

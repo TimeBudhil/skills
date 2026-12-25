@@ -167,10 +167,15 @@ class ImplementPhase(unittest.TestCase):
         self.assertIn("jumppoint --phase NN", body)
         self.assertIn("land --phase NN --jumppoint", body)
         self.assertIn("update-jumppoint", body)
-        self.assertIn("SendMessage", body)
-        self.assertRegex(body, r"[Pp]roposed next step")
+        self.assertIn("§ Offer protocol step 4", body)
+        self.assertRegex(body, r"[Ss]uggested next step")
         self.assertRegex(body, r"[Dd]on't ask[^.]*update JUMPPOINT now\?")
         self.assertIn("never on the default branch", body)
+
+    def test_after_a_merge_the_new_window_command_names_no_branch(self):
+        """R9.6: step 5's line named the phase branch, which step 6 may have merged."""
+        body = dict(steps(self.text))["7"]
+        self.assertRegex(body, r"(?i)step 6 merged it[^\n]*pull[^\n]*`/budhilthijm-skills:gather-jumppoint`")
 
     def test_unmerged_blocker_asks_wait_or_stack(self):
         """R7.8, D42: the first claim's exit 4 is asked each time: wait, or claim with --stack."""
@@ -299,10 +304,10 @@ class UpdateJumppointRelay(unittest.TestCase):
         body = self.text
         self.assertIn("§ Offer protocol", body)
         # Subagent: proposal first, nothing written yet; then writes the answer, not the proposal.
-        self.assertRegex(body, r"(?i)in a subagent.*reply with .*proposal.*before writing")
-        self.assertRegex(body, r"(?i)write.*the user's (answer|next step).*not the proposal")
+        self.assertRegex(body, r"(?i)in a subagent.*reply with .*suggestion.*before writing")
+        self.assertRegex(body, r"(?i)write.*the user's (answer|next step).*not the suggestion")
         self.assertRegex(body, r"(?i)by hand.*ask")
-        self.assertIn("Proposed next step:", body)
+        self.assertIn("AI-generated suggested next steps:", body)
 
 
 class GrillMergeModeAndFlows(unittest.TestCase):
@@ -378,11 +383,30 @@ class ReadmeSkillStatus(unittest.TestCase):
         self.assertFalse([l for l in rows if l.rstrip().endswith("`⬜` |")])
 
 
+class AmendAdditions(unittest.TestCase):
+    """R11.4, R11.5: amend's instructions for a queued idea and a new child."""
+
+    def section(self):
+        return re.search(r"^## Additions\n(.*?)(?=^## )", skill("amend"), re.M | re.S).group(1)
+
+    def test_both_go_through_the_script(self):
+        self.assertIn("--queue", self.section())
+        self.assertIn("--add-child", self.section())
+
+    def test_a_queued_idea_asks_nothing_about_scope(self):
+        queued = re.search(r"^### A queued idea\n(.*?)(?=^### )", self.section(), re.M | re.S).group(1)
+        self.assertIn("Ask nothing about scope", queued)
+        self.assertNotIn("AskUserQuestion", queued)
+
+    def test_the_first_step_sends_additions_there(self):
+        self.assertIn("§ Additions", dict(steps(skill("amend")))["1"])
+
+
 class PluginRootFallback(unittest.TestCase):
     def test_phase_06_skills_share_one_plugin_root_fallback(self):
         """One wording for an empty ${CLAUDE_PLUGIN_ROOT} in the skills phase 06 added."""
         wording = "If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder two levels above this SKILL.md."
-        for name in ("prototype", "wireframe", "to-flows", "stretch", "merge-docs"):
+        for name in ("prototype", "wireframe", "to-flows", "merge-docs"):
             with self.subTest(skill=name):
                 text = skill(name)
                 self.assertIn(wording, text)

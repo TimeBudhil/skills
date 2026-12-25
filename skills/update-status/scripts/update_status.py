@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """update-status: the only writer of progress marks.
 
-Sets one task's Status line (the claim included). Stdlib only.
+Sets one task's Status line (the claim included), or, with --row, one
+requirement row's tag without a task (D64). Stdlib only.
 """
 import argparse
 import glob
@@ -55,8 +56,9 @@ def status_line(status, branch):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--docs", default="docs")
-    p.add_argument("--phase", required=True)
-    p.add_argument("--task", required=True)
+    p.add_argument("--phase")
+    p.add_argument("--task")
+    p.add_argument("--row", help="an R or N child row (R2.3), tagged without a task")
     p.add_argument("--status", required=True)
     p.add_argument("--branch")
     p.add_argument("--force", action="store_true",
@@ -65,6 +67,12 @@ def main(argv=None):
     status = ALIASES.get(a.status, a.status)
     if status not in STATUSES:
         fail(f"unknown status {a.status!r}; use one of {', '.join(STATUSES)}")
+    if a.row:
+        if a.phase or a.task or a.branch or a.force:
+            fail("--row takes only --status: no --phase, --task, --branch or --force")
+        return set_one_row(a.docs, a.row, STATUSES[status][0])
+    if not (a.phase and a.task):
+        fail("give --phase and --task, or --row")
     path = find_task(a.docs, a.phase.zfill(2), a.task.zfill(2))
     text = read(path)
     m = STATUS_RE.search(text)
@@ -183,6 +191,27 @@ def roll_up_requirements(docs, task_covers):
         mine = [tag for tag, ids in tasks if rid in ids]
         if mine:
             new_tags[rid] = min(mine, key=ORDER.index)
+
+    write_tags(path, text, new_tags)
+
+
+def set_one_row(docs, rid, tag):
+    path = os.path.join(docs, "REQUIREMENTS.md")
+    if not os.path.exists(path):
+        fail(f"refused: no {path}")
+    text = read(path)
+    rows = live_rows(text)
+    if rid not in rows:
+        fail(f"refused: {rid} is not a live R or N row with a Status cell (retired, "
+             "or not in REQUIREMENTS); nothing written")
+    if rows[rid] == tag:
+        print(f"{rid}: already `{tag}`")
+    write_tags(path, text, {rid: tag})
+
+
+def write_tags(path, text, new_tags):
+    """Set the rows in new_tags and roll up their capability headings."""
+    rows = live_rows(text)
 
     def set_row(m):
         tag = new_tags.get(m["id"]) if m["id"] in rows else None

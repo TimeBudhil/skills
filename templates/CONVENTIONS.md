@@ -71,21 +71,46 @@ A phase is archived once every one of its tasks is `✅` (update-status reports 
 
 The phase's number is never reused. Anything that pointed into the deleted folder points to the HISTORY entry instead.
 
+## AI-generated suggestions
+
+Anything Claude came up with for the user to take or leave (a next step, a row's new wording, a mapping, a breakdown) is called an AI-generated suggestion wherever the user or a doc sees it. What the user writes or adopts is theirs and carries no such label. A plain verb ("suggest running X") and a quoted command stay as they are. A doc written earlier with `suggested` or `proposed` means the same.
+
 ## Offer protocol
 
 Every skill that writes docs ends with this step, after its own docs are written and checked. It's the only way a skill other than update-jumppoint touches JUMPPOINT (R9.2, N1.4, N6.2).
 
 1. **Ask.** Ask the user one question: "update JUMPPOINT now?" (with `AskUserQuestion` if it's available, recommended answer yes). Never skip the question and never treat silence or an earlier yes as a yes.
 2. **On no:** stop. Don't read, write or touch `docs/JUMPPOINT.md`; it stays unchanged. Say `/update-jumppoint` refreshes it anytime.
-3. **On yes:** start one subagent (the Agent tool) with this one-line brief, and do nothing else with JUMPPOINT yourself:
+3. **On yes:** start one subagent (the Agent tool), on the model § Agent models gives `update-jumppoint`, with this one-line brief, and do nothing else with JUMPPOINT yourself:
 
-   > Run the update-jumppoint skill on this project's docs/ as the offer protocol's relay: reply first with only your proposed next step, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count and the next step it names, or the error.
+   > Run the update-jumppoint skill on this project's docs/ as the offer protocol's relay: reply first with only your AI-generated suggested next steps, then wait for my answer. Write JUMPPOINT with my answer and reply with exactly one line: the file's line count, the next step it names and the new-window command, or the error.
 
-4. **Relay, in two steps** (D48). The subagent first replies with one line: its proposed next step, worked out from the project's state. Ask the user to write the next step, with the proposal as the suggested answer. Send the answer back to the same subagent (SendMessage), which writes JUMPPOINT with the answer, not the proposal, when they differ, and replies with its one line. Show the user that line as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
+4. **Relay, in two steps** (D48, D67). The subagent first replies with only its suggestions: an `AI-generated suggested next steps:` line, then 3–4 numbered steps, each with its exact command, the recommended one first. Ask the user one question, saying the options are AI-generated suggestions, with those steps as the options and free text allowed. Send the answer back to the same subagent (SendMessage). It writes JUMPPOINT with the user's pick or own text as the main step and the rest of its suggestions as alternatives (at most three), then replies with its one line. Show the user that line as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
+
+**tweak's exception** (R23.4): tweak makes no offer, and amend makes no offer either when tweak runs it.
 
 **wireframe's exception** (R17.2): wireframe makes no offer, so a run leaves exactly one HISTORY entry in `docs/`. A skill it hands over to (grill-requirements, to-flows) still makes its own.
 
 **implement-phase's exception** (D30): at the end of a phase, implement-phase doesn't ask step 1's question. It always runs update-jumppoint with the relay above and commits JUMPPOINT on the phase branch through its script, never on the default branch, so one merge carries the code, the archive and the next step (§ Dev flow).
+
+## Agent models
+
+Every agent the pack starts, its role and its default model (D58). Skills point here and name no model themselves (D19).
+
+| Agent | Started by | Role | Default model |
+|---|---|---|---|
+| update-jumppoint | § Offer protocol; implement-phase, end of a phase | writer | `sonnet` |
+| implementer | implement-phase, one per claimed task | writer | `sonnet` |
+| tweak's writer | tweak | writer | `sonnet` |
+| review fixes | implement-phase, after review-phase | writer | `sonnet` |
+| merger | implement-phase, merge conflicts | writer | `sonnet` |
+| to-flows | grill-requirements | writer | `sonnet` |
+| Spec reviewer | review-phase | reviewer | `opus` |
+| Standards reviewer | review-phase | reviewer | `opus` |
+
+**Passing the model:** before starting an agent, run `python3 "${CLAUDE_PLUGIN_ROOT}/skills/implement-phase/scripts/agent_models.py"` from the project root, and pass the model it prints for the agent's role (`writers:` or `reviewers:`) as the Agent tool's `model`. Show the user each `ignored` line it prints. One run serves every agent a skill starts.
+
+**Override:** a project changes both roles with one decision line in REQUIREMENTS, `Agent models: writers <model>, reviewers <model>` (D66). Only decision lines count, never prose that mentions it, and the last well-formed one wins; a malformed one is ignored (D49). With none, the table's defaults apply.
 
 ## Free-text answers
 
@@ -103,7 +128,7 @@ The pack's default git and CI flow (D39). implement-phase follows it; its steps 
 6. **Attribution, then the merge mode.** `handover` reads the project's merge mode and acts on it; in the two push modes, the attribution check script (`skills/implement-phase/scripts/check_attribution.py`) runs on the phase branch first, before the push: flagged unpushed commits are cleaned and pushed ones only listed, which doesn't stop the push; a failed check stops it with nothing pushed. In `by hand` it prints the check's command for the user to run before pushing (D24, D45, D46, D49). No git hook (D45).
 7. **The user merges and opens a new window.** The phase branch reaches main by the merge mode (the user merges by hand, or the PR is merged); then the user opens a new window for the next step (D40).
 
-**New-window warning:** a new window sees the next step only after the phase PR, with its JUMPPOINT, is merged into main. Open it once the merge is done, not before.
+**New-window warning:** a new window sees the next step only after the phase PR, with its JUMPPOINT, is merged into main. Open it once the merge is done, not before. To look before the merge, give gather-jumppoint the phase branch: `/budhilthijm-skills:gather-jumppoint phase/NN-slug` reads that branch's JUMPPOINT and leaves the checkout alone (D61).
 
 **Merge mode.** How a finished phase reaches main is one D-id per project, asked by grill-requirements and changed with amend (D24). Its line reads `Merge mode: ` then exactly one of `by hand` (stop; the user pushes and merges), `push + PR` (push the phase branch and open a PR) or `push + watch CI + merge` (push, open a PR, watch CI and merge only on green; red or pending CI stops with the failure shown and no fix attempted, D41). The last match wins (D49). With no merge-mode decision, act as `by hand`.
 

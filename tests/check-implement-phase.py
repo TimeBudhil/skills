@@ -24,8 +24,9 @@ Usage:
         the concurrency checks.
       mode `archive` (task 06; `/implement-phase 01` run to the end): as `whole` up to the
         commit before the archive; then the archive commit appends the HISTORY entry and
-        deletes docs/phases/01-calc/ together, PLAN shows phase 01 on one line, and the log
-        ran review-phase before archiving and ended with the update-jumppoint offer.
+        deletes docs/phases/01-calc/ together, PLAN shows phase 01 on one line, the JUMPPOINT
+        commit follows it at the tip and changes only docs/JUMPPOINT.md, and the log ran
+        review-phase before archiving and didn't end by offering update-jumppoint (D30).
 Exits non-zero if any check fails.
 """
 import json
@@ -212,9 +213,14 @@ def fixture(root, mode, logs):
 def archived(root, logs):
     """Archive checks (task 06: R7.5, N6.1). Returns the commit before the archive."""
     subj = git(root, "log", "-1", "--format=%s", BRANCH)
-    if not check(subj == "archive: phase 01 Calc", f"the integration tip is the archive commit: {subj!r}"):
+    changed = git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", BRANCH).split()
+    check(subj == "jumppoint: phase 01 next step" and changed == ["docs/JUMPPOINT.md"],
+          f"the integration tip is the JUMPPOINT commit, changing only JUMPPOINT (D30): {subj!r} {changed}")
+    archive = BRANCH + "~1"
+    subj = git(root, "log", "-1", "--format=%s", archive)
+    if not check(subj == "archive: phase 01 Calc", f"the commit before it is the archive commit: {subj!r}"):
         return None
-    files = git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", BRANCH).split()
+    files = git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", archive).split()
     check("docs/HISTORY.md" in files and "docs/phases/01-calc/phase.md" in files,
           "HISTORY entry and folder deletion are one commit")
     history = git(root, "show", f"{BRANCH}:docs/HISTORY.md")
@@ -230,9 +236,9 @@ def archived(root, logs):
     check(0 <= i_review < i_archive, "review-phase ran (Skill tool) before the archive")
     results = [json.loads(l).get("result", "") for l in text.splitlines() if '"type":"result"' in l]
     last = results[-1] if results else ""
-    check(bool(re.search(r"update-jumppoint|update JUMPPOINT", last, re.I)) and "?" in last,
-          "the run ends with the update-jumppoint offer (a question in its last message)")
-    return BRANCH + "^1"
+    check(bool(last) and not re.search(r"update[- ]jumppoint[^.\n]*\?", last, re.I),
+          "the run ends without the update-jumppoint offer (D30)")
+    return archive + "^1"
 
 
 static()

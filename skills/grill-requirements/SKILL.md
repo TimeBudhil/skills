@@ -55,7 +55,7 @@ Read what's there before asking anything:
 - **`docs/HISTORY.md`**, if it exists: never read it. Grep it for the highest number used with each prefix (`grep -oE '\*\*D[0-9]+' docs/HISTORY.md`), since retired and closed IDs may only be there.
 - **The codebase**, if there is one: explore it: stack, existing features, data models, routes, tests, config. Map each existing feature to a capability (an existing R row where one fits) and give it a status tag from the conventions (built and checked by a passing test: `✅`; built with no check you can run: `🔵`; incomplete: `🟡`). With no codebase, every row starts `⬜`.
 
-**First round.** Open with what you found, so the user can confirm or correct it: each existing feature with its proposed capability and tag ("I see login with email/password, built, with a passing test: `✅`. Keep it in scope as-is?"). In update mode, ask in the same round only about:
+**First round.** Open with what you found, so the user can confirm or correct it: each existing feature with an AI-generated suggestion for its capability and tag ("I see login with email/password, built, with a passing test: `✅`. Keep it in scope as-is?"). In update mode, ask in the same round only about:
 
 - **Gaps:** features in the code with no row, and template sections that are empty or missing.
 - **Changes:** what the user wants added, moved between buckets, or dropped.
@@ -71,7 +71,7 @@ Then skip every later step the existing file already settles, and run the rest o
 - A dropped item is retired, not deleted.
 - Every retirement and replaced text goes into this session's HISTORY entry, with the old text.
 
-Done when you know whether this is a fresh file or an update; every existing feature you found has a proposed capability and tag; and, in an update, you have the highest ID used for each prefix and the list of gaps, changes and untestable items to ask about.
+Done when you know whether this is a fresh file or an update; every existing feature you found has an AI-generated suggestion for its capability and tag; and, in an update, you have the highest ID used for each prefix and the list of gaps, changes and untestable items to ask about.
 
 ### 2. Context
 
@@ -139,7 +139,7 @@ Done when the user confirms the files; REQUIREMENTS' `##` headings are exactly i
 
 Flows are written after REQUIREMENTS, so every id a step cites exists. If `docs/flows/INDEX.md` doesn't exist (check with `test -f`, don't read it), write it from `${CLAUDE_PLUGIN_ROOT}/templates/FLOWS-INDEX.md`'s skeleton with `_None._` as the whole `## Flows` section (R21.2). With no flows named in step 8, that's all: a project with no flows still has `docs/flows/INDEX.md` saying `_None._`.
 
-With flows named, run to-flows the way `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Offer protocol runs update-jumppoint, without the question (the user already answered the flow questions): start one subagent (the Agent tool) for all the flows, with this brief, followed by one entry per flow in the brief format `${CLAUDE_PLUGIN_ROOT}/skills/to-flows/SKILL.md` § Two ways in gives (read that section for it):
+With flows named, run to-flows the way `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Offer protocol runs update-jumppoint, without the question (the user already answered the flow questions): start one subagent (the Agent tool) for all the flows, on the model § Agent models gives `to-flows`, with this brief, followed by one entry per flow in the brief format `${CLAUDE_PLUGIN_ROOT}/skills/to-flows/SKILL.md` § Two ways in gives (read that section for it):
 
 > Run the to-flows skill on this project's docs/ from this brief, asking nothing, and reply with exactly one line: `flows: F<n> <file>, ...` (then `; not written: <names>` if any), or the error.
 

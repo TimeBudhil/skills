@@ -2,6 +2,8 @@
 
 _Written 2026-11-25 · closes R4, R8, R9, R10 · checks N1.1, N1.4, N1.5, N6.2 · decisions D5–D8, D10, D17 · blocked by: 01 · can run in parallel with 03 · status `🔵`_
 
+**Stale:** R4.1 changed, see HISTORY entry "2026-12-24: Amended R4.1, R23.1, R23.2, R23.5, R24.1, D53, D55, D64 (R4.1, R23.1, R23.2, R23.5, R24.1, D53, D55, D64)". Reconcile this doc with it, then delete this line.
+
 ## Problem Statement
 
 After grill-requirements there's no way to turn requirements into an ordered, executable plan. There's also nothing that tells a new session where things stand. Today that takes a hand-written handoff doc in every new window, and the next session has to re-read large files to find its place. Progress marks (requirement tags, task status, phase status) would be set by hand and drift. And when several implementation windows run at once, nothing keeps them from picking up the same work.
