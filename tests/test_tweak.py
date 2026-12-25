@@ -555,6 +555,9 @@ class AmendUnderTweak(unittest.TestCase):
         self.assertRegex(self.section, r"(?i)new child[^\n]*skip steps 6[^\n]*8")
         self.assertRegex(self.section, r"(?i)no stale flag")
 
+    def test_a_reword_was_previewed(self):
+        self.assertRegex(self.section, r"(?i)reword[^\n]*amend\.py `--dry-run`[^\n]*propagate\.py[^\n]*without `--flag`")
+
     def test_a_reword_is_still_flagged(self):
         self.assertRegex(self.section, r"(?i)reword[^\n]*step 6[^\n]*flag")
 
@@ -562,6 +565,29 @@ class AmendUnderTweak(unittest.TestCase):
         text = read(os.path.join(ROOT, "templates", "CONVENTIONS.md"))
         offer = text.split("## Offer protocol", 1)[1].split("\n## ", 1)[0]
         self.assertRegex(offer, r"\*\*tweak's exception\*\*[^\n]*amend[^\n]*no offer")
+
+
+class BlastRadius(unittest.TestCase):
+    """A reword's stale flags and updates are shown before the user approves it."""
+
+    def setUp(self):
+        self.text = read(SKILL)
+
+    def test_previewed_with_amends_scripts_before_the_user_picks(self):
+        compare = step(self.text, "Compare with the requirements")
+        self.assertRegex(compare, r"amend\.py\S* --docs docs --change [^\n]*--dry-run")
+        preview = re.search(r"^python3 [^\n]*propagate\.py[^\n]*$", compare, re.M)
+        self.assertIsNotNone(preview)
+        self.assertNotIn("--flag", preview.group(0))
+        self.assertRegex(compare, r"(?i)every phase and task[^\n]*stale")
+
+    def test_previewed_docs_count_as_docs_the_tweak_writes(self):
+        """D68."""
+        agree = step(self.text, "Agree the change")
+        self.assertRegex(agree, r"Docs the tweak will write count too[^\n]*phase doc[^\n]*task file[^\n]*preview")
+
+    def test_writer_reads_no_docs_beyond_its_brief(self):
+        self.assertRegex(self.text, r"> Make one code change[^\n]*Don't read anything under `docs/` beyond")
 
 
 class ReadmeRow(unittest.TestCase):

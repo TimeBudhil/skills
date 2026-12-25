@@ -46,6 +46,16 @@ Without a `docs/REQUIREMENTS.md`, skip to step 3. Otherwise grep every row of ea
 - **A small new behaviour** that no row states and none contradicts: it will be a new child row (step 7).
 - **The change alters or conflicts with a row,** even when the user asked for exactly that behaviour: tell them plainly, giving for each such row the row's ID, its current text and acceptance criterion, and what differs. Then ask what to do (with `AskUserQuestion` if it's available): **reword the row through amend** (show the row's proposed new text and criterion with this option; the change goes ahead, step 7 rewords it), **adjust the tweak** so it fits the row (say how), or **stop** (nothing is changed).
 
+**Show the blast radius before they pick.** A reword also reaches the phases and tasks that reference the row. So draft the new text and criterion, then preview them with amend's own scripts, which write nothing without `--flag`:
+
+```bash
+A="${CLAUDE_PLUGIN_ROOT}/skills/amend/scripts"
+python3 "$A/amend.py" --docs docs --change <ID> "<new text>" [--criterion <ID> "<new criterion>"] --dry-run
+python3 "$A/propagate.py" --docs docs --ids <ID>[,<ID>...]
+```
+
+With the reword option, list every phase and task the second one prints: each `stale` line is a started phase doc or claimed task that will get a stale flag, each `update` line an unstarted doc that may be edited. If it prints neither, say no phase or task is affected.
+
 Never decide that silently: no agent starts and nothing is written until the user has picked. A conflict you only see later (in the agent's diff or reply) is put to them the same way, with taking the edits back (step 5's `undo`) as part of stopping.
 
 Done when you know which rows stay, which one is reworded and what row is added, and the user has picked for every conflict.
@@ -54,7 +64,7 @@ Done when you know which rows stay, which one is reworded and what row is added,
 
 Run `snapshot` to see which files already have uncommitted changes. Tell the user, in a few lines, what behaviour will change and which files you expect to edit, and ask them to go ahead or correct it (with `AskUserQuestion` if it's available, recommended answer go ahead).
 
-If the tweak must edit a file that already has uncommitted changes, name it and ask before anything is edited (D68): go ahead (their changes stay, and the diff shows only the tweak's) or stop. Files with uncommitted changes that the tweak doesn't need are left alone and don't need a question. Docs the tweak will write count too: `docs/REQUIREMENTS.md` and `docs/HISTORY.md` when step 2 found a requirement to reword or add.
+If the tweak must edit a file that already has uncommitted changes, name it and ask before anything is edited (D68): go ahead (their changes stay, and the diff shows only the tweak's) or stop. Files with uncommitted changes that the tweak doesn't need are left alone and don't need a question. Docs the tweak will write count too: `docs/REQUIREMENTS.md` and `docs/HISTORY.md` when step 2 found a requirement to reword or add, and for a reword every phase doc, task file and `docs/PLAN.md` that step 2's preview listed.
 
 When a requirement will be reworded or added, say which in the same message, and ask why if the request gives no reason: amend records the user's own why.
 
@@ -66,7 +76,7 @@ Run `snapshot` again, right before starting the agent, and keep this id: the use
 
 **Start one agent to write the change** (the Agent tool, `run_in_background: false`): it is `tweak's writer` in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Agent models, so follow that section's passing the model rule. Brief it:
 
-> Make one code change in `<project root>`: <the agreed change>. Expected files: <files>. When behaviour changes, add or update a test for it. Then run the project's existing tests (<command, if you know it>); if they fail, fix your change and run them again. If the project has no tests, don't set up a test framework; say there are none. Edit nothing under `docs/`. Don't edit or create ignored files (`git check-ignore <path>` tells) or files inside a nested repository; if the change needs one, stop and report which. Don't commit, stage, stash, check out or restore anything. These files have changes the user hasn't committed: <list, or none>. Don't edit any of them except <those the user agreed to, or none>; if you need another, stop and report which. If the change turns out to need a new capability (more than one small behaviour), stop and report why, leaving your edits as they are. Reply with the test command and its result (with the failure output, if any) and the files you changed, or with why you stopped.
+> Make one code change in `<project root>`: <the agreed change, with the row's new text and criterion when one is reworded or added>. Expected files: <files>. When behaviour changes, add or update a test for it. Then run the project's existing tests (<command, if you know it>); if they fail, fix your change and run them again. If the project has no tests, don't set up a test framework; say there are none. Don't read anything under `docs/` beyond what this brief gives you, and edit nothing there. Don't edit or create ignored files (`git check-ignore <path>` tells) or files inside a nested repository; if the change needs one, stop and report which. Don't commit, stage, stash, check out or restore anything. These files have changes the user hasn't committed: <list, or none>. Don't edit any of them except <those the user agreed to, or none>; if you need another, stop and report which. If the change turns out to need a new capability (more than one small behaviour), stop and report why, leaving your edits as they are. Reply with the test command and its result (with the failure output, if any) and the files you changed, or with why you stopped.
 
 One agent does the whole tweak: anything further goes to that same agent (SendMessage), not to a new one.
 
