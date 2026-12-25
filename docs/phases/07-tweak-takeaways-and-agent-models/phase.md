@@ -1,6 +1,6 @@
 # Phase 07: Tweak, takeaways and agent models
 
-_Written 2026-12-24 · closes R5.4, R9.5, R9.6, R10.2, R10.3, R11.4, R11.5, R11.6, R23, R24, R25 · checks N1.1, N2.3, N4.1 · decisions D19, D20, D30, D40, D42, D47, D48, D49, D52, D53, D54, D55, D56, D57, D58, D59, D60, D61, D63, D64, D65, D66, D67, D68, D69, D70, D71, D72, D73 · blocked by: 06 · status `🟡`_
+_Written 2026-12-24 · closes R5.4, R9.5, R9.6, R10.2, R10.3, R11.4, R11.5, R11.6, R23, R24, R25 · checks N1.1, N2.3, N4.1 · decisions D19, D20, D30, D40, D42, D47, D48, D49, D52, D53, D54, D55, D56, D57, D58, D59, D60, D61, D63, D64, D65, D66, D67, D68, D69, D70, D71, D72, D73, D74 · blocked by: 06 · status `🟡`_
 
 ## Problem Statement
 
@@ -18,7 +18,8 @@ Only what the R rows don't already state.
 
 - Fixes, changed behaviour and additions are all taken, one needing a new capability included (R23.2).
 - A request that is clearly too big for a quick change warns and lets the user tweak anyway or use the full planning flow, and nothing changes before the answer. The same question applies if the agent finds this midway, with undo as a further option (R23.2, D70).
-- There is no standing go-ahead question: tweak says what will change and in which files, then starts. It asks first only when the request can be read more than one way (R23.5, D70).
+- There is no standing go-ahead question. Before coding, tweak asks only when the request can be read more than one way, a file with uncommitted changes must be edited, the request is clearly too big or it may conflict with a row (R23.5, D70).
+- Before showing the diff, tweak checks it against the request and the rows. Anything missing goes back to the same agent; anything extra, or an unsettled conflict, is asked about before the work is called done or docs change. The result opens with the Asked, Changed, Extra and Conflicts block. A test added for the change isn't extra (R23.5, D74).
 - Uncommitted changes in other files are left alone and kept out of the diff shown. If the tweak must edit a file that already has uncommitted changes, it asks first; docs amend would write count, GLOSSARY included (R23.3, D68).
 - A potential conflict with a row, found before the code or in the finished diff, is shown with the row's ID, its text and what differs, with the options reword, adjust the tweak or stop. No conflict means no question (R23.4, D71).
 - With the reword option, the phases and tasks that would be flagged stale or updated are listed first (R23.4).
@@ -63,8 +64,8 @@ Only what the R rows don't already state.
 
 ## Implementation Decisions
 
-- **tweak's split:** the main window says what will change, asks only when unclear or too big (D70), compares the change with the likely rows (D71) and notes which files already have uncommitted changes (D68). One Sonnet agent then writes the code and any test and runs the project's tests (D63). The main window shows the diff and the test result, and never commits (D56).
-- **tweak's docs step:** runs after the code, only after tests pass, or after the user's answer when they don't (D69). It compares the finished diff with the rows, then goes through amend: a reword, a new child or a new capability (D57). If no requirement changed, the step is skipped.
+- **tweak's split:** the main window asks before coding only when needed (D70), compares the change with the likely rows (D71) and notes which files already have uncommitted changes (D68). One Sonnet agent then writes the code and any test and runs the project's tests (D63). The main window checks the diff against the request and the rows (D74), shows it with the test result, and never commits (D56).
+- **tweak's docs step:** runs after the code, only after tests pass, or after the user's answer when they don't (D69). The finished diff was already compared with the rows (D74); it goes through amend: a reword, a new child or a new capability (D57). If no requirement changed, the step is skipped.
 - **tweak's status tag:** tweak passes the row and its new tag to update-status, which stays the only writer of tags and rolls the capability up. This needs a way to set one row without a task (D64).
 - **PLAN coverage for tweak's rows:** PLAN isn't edited. The coverage check counts a built row under any phase that lists its capability, or children of it (D64), and a capability whose live rows are all built needs no phase (D73). A row the user adds through amend by hand starts `⬜` and is placed in a phase as today.
 - **amend's additions:** three new modes in its script, for a queued idea (D54), a child row and a capability with its first row (D55). Each takes the next free ID and writes HISTORY first, as its other modes do.
@@ -94,7 +95,7 @@ Only what the R rows don't already state.
   - R11.6: a new capability takes the next free number, counting retired ones, and the refusals write nothing.
   - R23.1, R23.3, R23.5: a tweak changes the code through one agent started on Sonnet, creates no phase or task file, and leaves HEAD unchanged.
   - R23.2: an addition needing a new capability is built and recorded through amend; a clearly too-big request changes no file before the user chooses.
-  - R23.5: a clear request starts with no go-ahead question.
+  - R23.5: the reply opens with the Asked, Changed, Extra and Conflicts block, and an extra change or a conflict is asked about.
   - R23.4: a bug fix leaves no docs change; a behaviour change leaves its row, the right tag and one HISTORY entry.
   - R24.1, R24.2: the reply has three lists, an unanswered Claude idea carries the mark, and no file is read or written.
   - R25.1, R25.2: every place a skill starts an agent has a row in the table and points to it.

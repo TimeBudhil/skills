@@ -218,7 +218,7 @@ _Last updated: 2026-12-24_
 | R22.2 | The script runs on demand, and implement-phase calls it on the phase branch before pushing in the push + PR and push + watch CI + merge modes; no git hook (D45) | A push-mode run on a fixture with a flagged commit calls the script before `git push` | `✅` |
 | R22.3 | On a hit, it strips the attribution from unpushed commits (drops the trailer and line, resets author and committer to the user's git identity); pushed commits are only listed (D46) | After a run, the branch's unpushed commits have no flagged commit | `✅` |
 
-### R23: tweak `✅`
+### R23: tweak `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -226,7 +226,7 @@ _Last updated: 2026-12-24_
 | R23.2 | Handles code fixes, changed behaviour and additions, one needing a new capability included; only a clearly too-big request stops, to let the user go on as a tweak or use the full planning flow (D55) | An addition needing a new capability is built and recorded through amend, never sent to grill-requirements; a clearly too-big request changes no file before the user chooses | `✅` |
 | R23.3 | Works on the current branch, adds or updates a test when behaviour changes, runs the project's existing tests, shows the diff and never commits (D56) | After a run, HEAD is unchanged, the test result is reported and the diff is shown | `✅` |
 | R23.4 | Updates docs only when a requirement is reworded or added, through amend; otherwise leaves docs/ untouched (D57) | A pure bug fix leaves no docs/ diff; a behaviour change leaves its row and one HISTORY entry | `✅` |
-| R23.5 | Starts one Sonnet agent to write the change; the main window says what will change, asks first only when unclear, and shows the result (D63, D70) | On a fixture run, a clear request starts with no go-ahead question and the edits come from one agent started on Sonnet | `✅` |
+| R23.5 | Starts one Sonnet agent to write the change; the main window asks before coding only when needed, checks the finished diff against the request and the requirement rows, and shows the result under an Asked, Changed, Extra and Conflicts block (D63, D70, D74) | On a fixture run the edits come from one agent started on Sonnet and the reply opens with the Asked, Changed, Extra and Conflicts block above the diff and test result; an extra change or a conflict is asked about before the work is shown as done or docs change | `🔵` |
 
 ### R24: get-takeaways `✅`
 
@@ -402,10 +402,11 @@ _Skipped areas:_ Accessibility, Reliability/availability, Scalability, Security 
 - **D67:** update-jumppoint proposes 3–4 next steps in one question; the user's pick or own text is the main step, the rest are the alternatives.
 - **D68:** tweak runs on a dirty working tree, shows only its own changes, and asks first only when it must edit a file that already has uncommitted changes.
 - **D69:** When tests still fail after tweak's agent tried to fix them, tweak asks the user what to do.
-- **D70:** tweak asks before coding only when a request can be read more than one way, or when a file with uncommitted changes must be edited (D68); a request that is clearly too big warns and lets the user choose, before coding or midway, with undo midway.
+- **D70:** tweak has no standing go-ahead question: before coding it asks only when a request can be read more than one way, a file with uncommitted changes must be edited (D68), the request is clearly too big (warn and let the user choose) or it may conflict with a requirement (D71); a too-big finding midway is asked too, with undo as a further option.
 - **D71:** tweak asks whenever a potential conflict with a requirement is found, before or after the code; the rows it adds write no stale flags.
 - **D72:** Anything Claude came up with for the user is called an AI-generated suggestion; what the user wrote or adopted isn't marked. CONVENTIONS states the rule once.
 - **D73:** A capability whose live rows are all built needs no PLAN phase, because PLAN orders work still to do; an unstarted row in no phase is still reported.
+- **D74:** tweak checks its own finished diff before showing it, against the request (anything missing goes back to the agent, anything extra is asked about) and against the requirement rows, and opens the result with the Asked, Changed, Extra and Conflicts block; this replaces an announcement before the agent starts.
 
 ## Open Questions
 

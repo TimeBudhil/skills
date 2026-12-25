@@ -1,6 +1,6 @@
 ---
 name: amend
-description: Change a requirement or decision in REQUIREMENTS in place, keeping its ID, move an item between buckets (for example Stretch to In-Scope), queue an idea as a Stretch line, or add one child row under a capability; append one HISTORY entry with the old text, the new text and the why; then update the unstarted phases and tasks that reference it and flag started ones stale. Use when the user runs /amend with an ID and a change, or asks to change, reword, revise, correct, promote or demote an existing requirement (R, N, S, X), decision (D) or open question (O), to queue, note or park an idea for later, or to add a requirement row to an existing capability.
+description: Change a requirement or decision in REQUIREMENTS in place, keeping its ID, move an item between buckets (for example Stretch to In-Scope), queue an idea as a Stretch line, add one child row under a capability, or add a new capability with its first row; append one HISTORY entry with the old text, the new text and the why; then update the unstarted phases and tasks that reference it and flag started ones stale. Use when the user runs /amend with an ID and a change, or asks to change, reword, revise, correct, promote or demote an existing requirement (R, N, S, X), decision (D) or open question (O), to queue, note or park an idea for later, to add a requirement row to an existing capability, or to add a new capability.
 ---
 
 # Amend

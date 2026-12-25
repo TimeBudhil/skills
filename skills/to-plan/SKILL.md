@@ -108,4 +108,4 @@ Then:
 
 - In step 3, edit the existing `docs/PLAN.md` in place instead of rewriting it: change only unstarted rows and sections, add new ones in number order, collapse done ones, and update `_Last updated_` and **Parallel**. Afterwards, check that every frozen phase's row and section are unchanged.
 
-The suggestion in step 2 shows only the changes: new phases, re-cut unstarted ones, and where each new R-id went.
+The AI-generated suggestion in step 2 shows only the changes: new phases, re-cut unstarted ones, and where each new R-id went.

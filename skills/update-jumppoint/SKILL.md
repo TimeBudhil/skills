@@ -20,7 +20,7 @@ Read both whole before step 1. If they and this file ever disagree on the doc's 
 
 Read only these, and only the parts named:
 
-- **PLAN:** `docs/PLAN.md`, the title line, the Phases table and the `**Parallel:**` line. Then only the `## NN:` section of the phase you pick in step 2. If there's no PLAN, skip to step 2's proposal rules.
+- **PLAN:** `docs/PLAN.md`, the title line, the Phases table and the `**Parallel:**` line. Then only the `## NN:` section of the phase you pick in step 2. If there's no PLAN, skip to step 2's rules for the AI-generated suggestions.
 - **Open questions:** `docs/REQUIREMENTS.md`, only its `## Open Questions` section (`sed -n '/^## Open Questions/,/^## /p'`). Never the whole file.
 - **Phase folders:** list `docs/phases/`.
 - **Tasks of the picked phase:** grep `**Status:**` and `**Blocked by:**` in `docs/phases/<NN-slug>/tasks/*.md`. Don't read task files whole.

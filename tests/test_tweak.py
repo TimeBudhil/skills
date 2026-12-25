@@ -527,10 +527,10 @@ class Conflicts(unittest.TestCase):
     def test_no_conflict_means_no_question(self):
         self.assertRegex(self.step, r"(?i)no conflict means no question")
 
-    def test_compared_again_with_the_finished_diff(self):
-        docs = step(self.text, "Update the docs")
-        self.assertRegex(docs, r"(?i)compare again, with the finished diff[^\n]*\bask")
-        self.assertRegex(docs, r"(?i)stopping takes the edits back[^\n]*undo")
+    def test_compared_again_once_before_anything_is_shown(self):
+        check = step(self.text, "Check the diff yourself, then show it")
+        self.assertRegex(check, r"(?i)\*\*Conflict:\*\*[^\n]*stop with `undo")
+        self.assertNotIn("Compare again", step(self.text, "Update the docs"))
 
     def test_says_what_differs_and_offers_the_choices(self):
         self.assertRegex(self.step, r"(?i)the row's ID, its current text[^\n]*what differs")
@@ -550,6 +550,14 @@ class DocsStep(unittest.TestCase):
 
     def test_leaves_docs_alone_when_no_requirement_changed(self):
         self.assertRegex(self.step, r"(?i)bug fix[^\n]*leave `docs/` untouched")
+
+    def test_amend_owns_the_add_child_call(self):
+        """tweak hands the docs to amend and never calls amend.py --add-child itself,
+        so the flag is matched in amend, which tweak's step names."""
+        self.assertNotIn("--add-child", read(SKILL))
+        amend = read(os.path.join(ROOT, "skills", "amend", "SKILL.md"))
+        self.assertIn("--add-child", amend.split("### A new child row", 1)[1])
+        self.assertIn("§ When tweak runs amend", self.step)
 
     def test_amend_rewords_adds_a_row_or_adds_a_capability(self):
         self.assertRegex(self.step, r"(?i)rewords a row, adds a child row[^\n]*adds a new capability")
@@ -616,22 +624,57 @@ class BlastRadius(unittest.TestCase):
         self.assertRegex(self.text, r"> Make one code change[^\n]*Don't read anything under `docs/` beyond")
 
 
-class StatementBeforeTheAgent(unittest.TestCase):
-    """With no go-ahead question, the message is the user's only notice before code."""
+class SelfCheck(unittest.TestCase):
+    """D74: tweak checks the finished diff itself before showing it."""
 
     def setUp(self):
         self.text = read(SKILL)
+        self.check = step(self.text, "Check the diff yourself, then show it")
 
-    def test_the_message_sits_right_before_the_agent_call(self):
-        hand = step(self.text, "Hand it to one agent")
-        self.assertRegex(hand, r"Changing: <[^>]*>\nFiles I expect to edit: <files>")
-        self.assertRegex(hand, r"(?i)Agent call with no such text before it is wrong")
-        self.assertLess(hand.index("Run `snapshot` again"), hand.index("Changing: <"))
-        self.assertLess(hand.index("Changing: <"), hand.index("Start one agent to write the change"))
+    def test_after_the_agent_and_before_the_docs(self):
+        titles = re.findall(r"^### \d+\. (.*)$", self.text, re.M)
+        at = titles.index("Check the diff yourself, then show it")
+        self.assertLess(titles.index("Check the result"), at)
+        self.assertLess(at, titles.index("Update the docs"))
 
-    def test_it_is_in_the_done_when(self):
-        self.assertRegex(step(self.text, "Hand it to one agent"),
-                         r"Done when the `Changing:` message went out before the Agent call")
+    def test_compares_with_the_request_and_the_rows(self):
+        self.assertRegex(self.check, r"(?i)against the request[^\n]*extra")
+        self.assertRegex(self.check, r"(?i)against the requirements[^\n]*grep the rows")
+        self.assertRegex(self.check, r"(?i)test the agent added[^\n]*isn't extra")
+        self.assertRegex(self.check, r"(?i)missing[^\n]*send the same agent on[^\n]*check again")
+
+    def test_the_exact_block(self):
+        self.assertIn("Asked:     <the request in a few words>\nChanged:   <files>\n"
+                      "Extra:     <what wasn't asked for, or none>\nConflicts: <row IDs, or none>", self.check)
+        self.assertRegex(self.check, r"Done when the reply opens with the `Asked:`")
+
+    def test_asks_before_done_or_docs(self):
+        self.assertRegex(self.check, r"(?i)don't call the work done or touch docs until they answer")
+        self.assertRegex(self.check, r"(?i)\*\*Extra:\*\* keep it, adjust it[^\n]*undo")
+
+    def test_no_announcement_rule_is_left(self):
+        self.assertNotIn("Changing:", self.text)
+
+    def test_says_when_it_asks_before_coding(self):
+        say = step(self.text, "Say what will change, then start")
+        self.assertRegex(say, r"Besides a clearly too-big request[^\n]*conflict[^\n]*only in these two cases")
+
+
+class LabelElsewhere(unittest.TestCase):
+    """D72: a breakdown, a mapping and the rest carry the label."""
+
+    def test_skills_that_show_claudes_drafts(self):
+        for name, pattern in (("to-tasks", r"breakdown under the line `AI-generated suggestion:`"),
+                              ("restructure", r"mapping under the line `AI-generated suggestion:`"),
+                              ("to-plan", r"The AI-generated suggestion in step 2"),
+                              ("update-jumppoint", r"rules for the AI-generated suggestions"),
+                              ("tweak", r"smaller first step[^\n]*`AI-generated suggestion:`")):
+            with self.subTest(skill=name):
+                self.assertRegex(read(os.path.join(ROOT, "skills", name, "SKILL.md")), pattern)
+
+    def test_amends_description_names_the_new_capability(self):
+        text = read(os.path.join(ROOT, "skills", "amend", "SKILL.md"))
+        self.assertRegex(text, r"(?m)^description:.*add a new capability")
 
 
 class DraftedWordingLabel(unittest.TestCase):

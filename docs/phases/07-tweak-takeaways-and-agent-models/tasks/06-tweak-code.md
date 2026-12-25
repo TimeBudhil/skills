@@ -16,3 +16,5 @@
 - [x] The README row exists, and all the pack's unit and static tests pass.
 
 _Superseded:_ the text above on R23.1, R23.2, R23.5 and D55 (the go-ahead and the new-capability stop) is replaced by HISTORY entry "2026-12-24: Amended R4.1, R23.1, R23.2, R23.5, R24.1, D53, D55, D64".
+
+_Superseded:_ how the main window announces and checks a change (R23.5) is replaced by HISTORY entry "2026-12-24: Amended R23.5, D70 (R23.5, D70)".

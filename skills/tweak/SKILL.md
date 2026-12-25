@@ -1,6 +1,6 @@
 ---
 name: tweak
-description: "Make one quick code change on the current branch with no grill, plan or tasks: a fix, a changed behaviour or an addition, new capabilities included. One agent writes the code and any test and runs the project's tests; the diff and test result are shown and nothing is committed. The docs catch up afterwards, through amend. A potential conflict with an existing requirement is put to the user, and so is a request that is clearly too big for a quick change. Use when the user runs /tweak with a change, or asks for a quick tweak, small fix or small addition without planning it."
+description: "Make one quick code change on the current branch with no grill, plan or tasks: a fix, a changed behaviour or an addition, new capabilities included. One agent writes the code and any test and runs the project's tests; the finished diff is checked against the request and the requirements, shown with the test result, and nothing is committed. The docs catch up afterwards, through amend. A potential conflict with an existing requirement is put to the user, and so is a request that is clearly too big for a quick change. Use when the user runs /tweak with a change, or asks for a quick tweak, small fix or small addition without planning it."
 ---
 
 # Tweak
@@ -34,7 +34,7 @@ It leaves HEAD, the index and the stash alone. Use `undo` to take the tweak's ed
 
 Find the code the request touches. Tweak takes a code fix, a change to a behaviour that already exists, or an addition, including one that needs a new capability.
 
-Only a request that is **clearly too big** for a quick change (a whole subsystem, several new capabilities, or design choices that need their own planning) stops to ask: say why, and let the user choose (with `AskUserQuestion` if it's available): **go ahead as a tweak anyway**, or **use the full planning flow** (`/budhilthijm-skills:grill-requirements`, then `to-plan`, `to-phase-doc`, `to-tasks` and `implement-phase`), which ends the tweak. Change no file and start no agent before they answer. When in doubt, it isn't too big.
+Only a request that is **clearly too big** for a quick change (a whole subsystem, several new capabilities, or design choices that need their own planning) stops to ask: say why, and let the user choose (with `AskUserQuestion` if it's available): **go ahead as a tweak anyway**, or **use the full planning flow** (`/budhilthijm-skills:grill-requirements`, then `to-plan`, `to-phase-doc`, `to-tasks` and `implement-phase`), which ends the tweak. A smaller first step you offer alongside is labelled `AI-generated suggestion:`. Change no file and start no agent before they answer. When in doubt, it isn't too big.
 
 Done when the change goes ahead as a tweak, or the user has picked the full flow.
 
@@ -42,7 +42,7 @@ Done when the change goes ahead as a tweak, or the user has picked the full flow
 
 Without a `docs/REQUIREMENTS.md`, skip to step 3. Otherwise make a quick grep of the likely rows before any code is written: find the capabilities the change touches by their headings, then their rows (`grep -nE '^\| R2\.[0-9]+ \|' docs/REQUIREMENTS.md` for R2). Compare the change with each row's requirement and acceptance criterion. A fix that brings the code back to its row, and an addition no row contradicts, conflict with nothing: **no conflict means no question.**
 
-When you pick up a potential conflict (the change alters what a row says, or could contradict it), here or in step 7, ask, even when the user asked for exactly that behaviour. **Ask like this:** tell them plainly, giving for each such row the row's ID, its current text and acceptance criterion, and what differs. Then ask what to do (with `AskUserQuestion` if it's available):
+When you pick up a potential conflict (the change alters what a row says, or could contradict it), here or in step 6, ask, even when the user asked for exactly that behaviour. **Ask like this:** tell them plainly, giving for each such row the row's ID, its current text and acceptance criterion, and what differs. Then ask what to do (with `AskUserQuestion` if it's available):
 
 - **reword the row through amend** (the change goes ahead, and step 7 rewords it), shown with the new text and criterion as below;
 - **adjust the tweak** so it fits the row (say how);
@@ -73,9 +73,9 @@ Done when you know which rows the change is likely to reword or add, and the use
 
 ### 3. Say what will change, then start
 
-Run `snapshot` to see which files already have uncommitted changes. Work out what behaviour will change and which files you expect to edit; you tell the user at the start of step 4, right before the agent starts. Don't wait for a go-ahead.
+Run `snapshot` to see which files already have uncommitted changes. Say in a line what will change and where, then start: don't wait for a go-ahead.
 
-Ask first only in two cases:
+Besides a clearly too-big request (step 1) and a potential conflict (step 2), ask before coding only in these two cases:
 
 - **The request can be read more than one way:** give the readings and let the user pick.
 - **The tweak must edit a file that already has uncommitted changes:** name it and ask before anything is edited (D68): go ahead (their changes stay, and the diff shows only the tweak's) or stop. Files with uncommitted changes that the tweak doesn't need are left alone and don't need a question. Docs the tweak will write count too: `docs/REQUIREMENTS.md` and `docs/HISTORY.md` when a requirement will be reworded or added, `docs/GLOSSARY.md` when amend would add a term to it, and for a reword every phase doc, task file and `docs/PLAN.md` that step 2's preview listed.
@@ -84,14 +84,7 @@ Done when you know the change and the expected files, and the user has answered 
 
 ### 4. Hand it to one agent
 
-Run `snapshot` again and keep this id: the user may have edited files since step 3. Get the agent's model (below) now too, so nothing is left to run between the message and the agent.
-
-**Then write this to the user, as text in your response, and make the Agent call right after it in the same response.** With no go-ahead question, it is their only notice before code is written, so **an Agent call with no such text before it is wrong**, however small or clear the change:
-
-```text
-Changing: <what behaviour will change>
-Files I expect to edit: <files>
-```
+Run `snapshot` again, right before starting the agent, and keep this id: the user may have edited files since step 3.
 
 **Start one agent to write the change** (the Agent tool, `run_in_background: false`): it is `tweak's writer` in `${CLAUDE_PLUGIN_ROOT}/templates/CONVENTIONS.md` § Agent models, so follow that section's passing the model rule. Brief it:
 
@@ -99,7 +92,7 @@ Files I expect to edit: <files>
 
 One agent does the whole tweak: anything further goes to that same agent (SendMessage), not to a new one.
 
-Done when the `Changing:` message went out before the Agent call, and the agent has replied.
+Done when the agent has replied.
 
 ### 5. Check the result
 
@@ -109,7 +102,7 @@ Before you send the agent on again (below), run `diff <finished>`: any `changed:
 
 Then, by what the agent reported:
 
-- **Too big** (it found the change far bigger than the brief): show why and the diff so far, and ask the user as in step 1, with undo as a further option: go ahead as a tweak anyway (send the agent on), use the full planning flow (their edits stay as they are), or `undo <id> <finished>`.
+- **Too big** (it found the change far bigger than the brief): show why and the diff so far, and ask the user as in step 1, with undo as a further option: go ahead as a tweak anyway (send the agent on), use the full planning flow (their edits stay as they are), or `undo <id> <finished>`. Label a smaller step you offer `AI-generated suggestion:`.
 - **It needs a file with uncommitted changes:** ask before it is edited, as in step 3, and on a yes send the agent on.
 - **Tests still fail** after its own attempts: show the failures and the diff, and ask the user what to do (D69): have the agent try again with their guidance, keep the edits as they are, or `undo <id> <finished>`. Never decide for them.
 - **It needs an ignored file or one in a nested repository:** tweak can't show or undo that edit. Tell the user which file and what to change in it, and leave it to them.
@@ -117,18 +110,40 @@ Then, by what the agent reported:
 
 Done when the diff is in front of you and every question the agent's reply raised is answered.
 
-### 6. Show the result
+### 6. Check the diff yourself, then show it
 
-In your reply, give the diff from the last `diff <id>` in a `diff` code block as the script printed it (the user can't see your tool output), along with any `not shown:` lines, then the test command and its result, or that the project has no tests. Say that nothing was committed.
+Before the user sees it, check the diff from the last `diff <id>` yourself:
 
-Done when the user has the diff and the test result.
+- **Against the request:** is everything they asked for there, and is any file or behaviour extra? Extra is whatever they didn't ask for, even when a project instruction (CLAUDE.md) or the agent's own judgement called for it. A test the agent added for the change isn't extra.
+- **Against the requirements** (skip without a REQUIREMENTS): grep the rows of every capability the diff touches and compare what the code now does with each.
+
+Something missing: send the same agent on to finish it (step 5's rules), then check again.
+
+Then reply. The result opens with this exact block, above the diff:
+
+```text
+Asked:     <the request in a few words>
+Changed:   <files>
+Extra:     <what wasn't asked for, or none>
+Conflicts: <row IDs, or none>
+```
+
+Below it give the diff in a `diff` code block as the script printed it (the user can't see your tool output), any `not shown:` lines, then the test command and its result, or that the project has no tests. Say that nothing was committed.
+
+When there is something extra, or a conflict the user hasn't settled, end that reply by asking, and don't call the work done or touch docs until they answer:
+
+- **Extra:** keep it, adjust it (say how; send the agent on), or `undo <id> <finished>`.
+- **Conflict:** as step 2 says, label and preview included: reword the row, adjust the tweak, or stop with `undo <id> <finished>`.
+
+After an adjustment, check again from the top.
+
+Done when the reply opens with the `Asked:` / `Changed:` / `Extra:` / `Conflicts:` block above the diff and test result, nothing asked for is missing, and the user has answered for everything extra and every conflict.
 
 ### 7. Update the docs
 
-Do this only after the tests passed, or after the user's answer when they didn't (or there are none). Edits taken back with `undo` change no docs.
+Do this only after the tests passed, or after the user's answer when they didn't (or there are none). Wait for step 6's answers first. Edits taken back with `undo` change no docs.
 
 - **No `docs/REQUIREMENTS.md`:** say no docs were updated, and stop here.
-- **Compare again, with the finished diff:** grep the rows of every capability the diff touches and compare what the code now does with each. A potential conflict you haven't put to the user (or a diff that goes beyond what they picked) is asked now, as step 2 says, preview included. Adjusting the tweak sends the agent on (step 5's rules), then compare again; stopping takes the edits back with `undo <id> <finished>`.
 - **No requirement changed** (a bug fix, a code fix, a behaviour the rows already state): leave `docs/` untouched and say so.
 - **A requirement changed or the behaviour is new:** run amend (the Skill tool, `budhilthijm-skills:amend`; if it isn't installed, follow `${CLAUDE_PLUGIN_ROOT}/skills/amend/SKILL.md`), and tell it that tweak runs it, so its § When tweak runs amend applies. Amend rewords a row, adds a child row under the capability that covers the behaviour, or, when none does, adds a new capability. Word the row for what the code now does, acceptance criterion included, and when you show that wording for approval, print it under amend's label, word for word: `AI-generated suggestion for <ID>:` (`CONVENTIONS.md` § AI-generated suggestions). The why is the user's: take it from their request, and ask for it only when the request gives none. If amend would write a doc that step 3's `uncommitted:` lines name and they haven't agreed to, ask before it does (D68).
 
