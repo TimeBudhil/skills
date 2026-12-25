@@ -6,7 +6,7 @@
 
 **Covers:** N2.3 (tweak and get-takeaways), N4.1, R11.6
 
-**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t09`)
+**Status:** `✅` verified (branch `phase/07-tweak-takeaways-and-agent-models`)
 
 - [x] On one fixture, a headless tweak changes a small behaviour through an agent started on Sonnet, and its row and HISTORY entry are right.
 - [x] N4.1's criterion holds: a new headless window, given the unmerged branch, names the next phase, its open tasks and their R-ids, having read only JUMPPOINT and the files it links.
