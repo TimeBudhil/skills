@@ -163,6 +163,61 @@ class TaskStatusAndClaims(unittest.TestCase):
         self.assertEqual(self.fx.status_line(T1), "**Status:** `🟡` in progress (branch `rescue`)")
 
 
+class OneRowWithoutATask(unittest.TestCase):
+    """D64: tweak sets one row's tag; the capability rolls up and PLAN isn't edited."""
+
+    def setUp(self):
+        self.fx = Fixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def row(self, rid, status):
+        return self.fx.run("--row", rid, "--status", status)
+
+    def test_tags_the_row_and_rolls_up_its_capability_only(self):
+        others = ["PLAN.md", "phases/01-first/phase.md", "JUMPPOINT.md", T1, T2]
+        before = [self.fx.read_bytes(p) for p in others]
+        r = self.row("R1.1", "verified")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines(), ["R1.1: `⬜` -> `✅`", "R1: `⬜` -> `🟡`"])
+        self.assertEqual(self.fx.row_tag("R1.1"), "✅")
+        self.assertEqual(self.fx.row_tag("R1.2"), "⬜")
+        self.assertEqual(self.fx.heading_tag("R1"), "🟡")
+        self.assertEqual([self.fx.read_bytes(p) for p in others], before)
+        r = self.row("R1.2", "built")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.fx.row_tag("R1.2"), "🔵")
+        self.assertEqual(self.fx.heading_tag("R1"), "🔵")
+
+    def test_the_same_tag_writes_nothing_and_says_so(self):
+        before = self.fx.read_bytes("REQUIREMENTS.md")
+        r = self.row("R2.1", "✅")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("R2.1: already `✅`", r.stdout)
+        # the heading was behind its only child, so it is rolled up
+        self.assertEqual(self.fx.heading_tag("R2"), "✅")
+        self.assertNotEqual(self.fx.read_bytes("REQUIREMENTS.md"), before)
+
+    def test_a_row_that_is_retired_or_missing_is_refused_with_nothing_written(self):
+        self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace(
+            "| R1.2 | two |", "| R1.2 | _Retired 2026-01-01: moved to S1._ |"))
+        before = self.fx.read_bytes("REQUIREMENTS.md")
+        for rid in ("R1.2", "R1.9", "R9.1", "R1", "S1"):
+            with self.subTest(rid=rid):
+                r = self.row(rid, "verified")
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn("refused", r.stderr)
+                self.assertEqual(self.fx.read_bytes("REQUIREMENTS.md"), before)
+
+    def test_a_row_and_a_task_cannot_be_mixed(self):
+        before = self.fx.read_bytes("REQUIREMENTS.md")
+        for args in (["--row", "R1.1", "--phase", "01", "--task", "01"],
+                     ["--row", "R1.1", "--branch", "x"], ["--phase", "01"], []):
+            with self.subTest(args=args):
+                r = self.fx.run(*args, "--status", "verified")
+                self.assertNotEqual(r.returncode, 0)
+                self.assertEqual(self.fx.read_bytes("REQUIREMENTS.md"), before)
+
+
 class RollUp(unittest.TestCase):
     """Fixture covers: task 01 -> R1.1, N1.1; task 02 -> R1.1 (partial), R1.2."""
 

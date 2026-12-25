@@ -354,6 +354,94 @@ class UndoKeepsLaterEdits(Repo):
         self.assertEqual(self.text("app.py"), "tweaked, with the users fix, tweaked again\n")
 
 
+class LeavePaths(Repo):
+    """A --leave path is normalised, and one that matches nothing is refused."""
+
+    def setUp(self):
+        super().setUp()
+        os.mkdir(self.path("sub"))
+        self.since, _ = self.snapshot()
+        self.write("app.py", "tweaked, then fixed by hand\n")
+        self.write("notes.txt", "tweaked\n")
+        self.finished = self.diff(self.since)[0]
+
+    def test_other_spellings_of_the_path_are_left(self):
+        for spelling in ("./app.py", "sub/../app.py", os.path.realpath(self.path("app.py")),
+                         self.path("app.py")):
+            with self.subTest(spelling=spelling):
+                self.write("notes.txt", "tweaked\n")
+                lines = self.undo(self.since, self.finished, "--leave", spelling, code=2)
+                self.assertEqual(self.text("app.py"), "tweaked, then fixed by hand\n", lines)
+                self.assertEqual(self.text("notes.txt"), "notes\n")
+
+    def test_dotted_path_is_relative_to_the_current_folder(self):
+        r = subprocess.run([sys.executable, SCRIPT, "undo", self.since, self.finished,
+                            "--leave", "../app.py"], cwd=self.path("sub"),
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertEqual(self.text("app.py"), "tweaked, then fixed by hand\n")
+
+    def test_repeating_the_flag_leaves_each_file(self):
+        self.undo(self.since, self.finished, "--leave", "app.py", "--leave", "notes.txt", code=2)
+        self.assertEqual(self.text("app.py"), "tweaked, then fixed by hand\n")
+        self.assertEqual(self.text("notes.txt"), "tweaked\n")
+
+    def test_unknown_path_is_refused_with_nothing_changed(self):
+        for args in (["ap.py"], ["app.py", "nope.py"], ["sub"], []):
+            with self.subTest(args=args):
+                r = self.run_script("undo", self.since, self.finished, "--leave", *args)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertEqual(r.stdout, "")
+                self.assertEqual(self.text("app.py"), "tweaked, then fixed by hand\n")
+                self.assertEqual(self.text("notes.txt"), "tweaked\n")
+
+
+class NewIgnoreRuleOverAFolderThatWasThere(Repo):
+    """A folder already holding the user's untracked files is never called new."""
+
+    def setUp(self):
+        super().setUp()
+        os.mkdir(self.path("scratch"))
+        self.write("scratch/mine.txt", "users_own\n")
+
+    def tweak(self, *made):
+        since, _ = self.snapshot()
+        self.write(".gitignore", "scratch/\n")
+        for path in made:
+            self.write(path, "made_by_tweak\n")
+        finished, out = self.diff(since)
+        return since, finished, out
+
+    def test_nothing_new_inside_is_not_reported(self):
+        since, finished, out = self.tweak()
+        self.assertNotIn("new)", out)
+        self.assertNotIn("not shown: scratch", out)
+        lines = self.undo(since, finished)
+        self.assertEqual(lines, ["removed: .gitignore"])
+        self.assertEqual(self.text("scratch/mine.txt"), "users_own\n")
+
+    def test_only_the_file_that_is_new_is_named(self):
+        since, finished, out = self.tweak("scratch/made.txt")
+        self.assertIn("not shown: scratch/made.txt (ignored, new)", out)
+        self.assertNotIn("not shown: scratch/ ", out)
+        self.assertNotIn("mine.txt", out)
+        lines = self.undo(since, finished, code=2)
+        self.assertEqual([l for l in lines if l.startswith("left: ")],
+                         ["left: scratch/made.txt (new ignored file)"])
+
+    def test_folder_that_held_only_an_ignored_file(self):
+        self.write(".gitignore", "*.log\n")
+        os.mkdir(self.path("logs"))
+        self.write("logs/a.log", "log\n")
+        since, _ = self.snapshot()
+        self.write(".gitignore", "*.log\nlogs/\n")
+        self.write("logs/made.txt", "made\n")
+        finished, out = self.diff(since)
+        self.assertIn("not shown: logs/made.txt (ignored, new)", out)
+        self.assertNotIn("not shown: logs/ ", out)
+        self.assertNotIn("a.log", out)
+
+
 class Skill(unittest.TestCase):
     """The rules are written. Whether Claude follows them is the headless runs' job."""
 
@@ -403,6 +491,77 @@ class Skill(unittest.TestCase):
     def test_plugin_root_fallback(self):
         self.assertIn("If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is the folder "
                       "two levels above this SKILL.md.", self.text)
+
+
+def step(text, title):
+    m = re.search(rf"^### \d+\. {title}\n(.*?)(?=^### |^## |\Z)", text, re.M | re.S)
+    return m.group(1) if m else ""
+
+
+class Conflicts(unittest.TestCase):
+    """The user's decision: a change that alters or conflicts with a requirement is
+    shown to them with options, before any code or docs are written."""
+
+    def setUp(self):
+        self.text = read(SKILL)
+        self.step = step(self.text, "Compare with the requirements")
+
+    def test_compared_before_the_agent_starts(self):
+        titles = re.findall(r"^### \d+\. (.*)$", self.text, re.M)
+        self.assertLess(titles.index("Compare with the requirements"), titles.index("Hand it to one agent"))
+        self.assertLess(titles.index("Compare with the requirements"), titles.index("Update the docs"))
+        self.assertRegex(self.step, r"grep -nE")
+
+    def test_says_what_differs_and_offers_the_choices(self):
+        self.assertRegex(self.step, r"(?i)the row's ID, its current text[^\n]*what differs")
+        for choice in (r"(?i)reword the row through amend", r"(?i)adjust the tweak", r"(?i)\bstop\b"):
+            self.assertRegex(self.step, choice)
+        self.assertRegex(self.step, r"(?i)never decide[^\n]*silently")
+
+
+class DocsStep(unittest.TestCase):
+    """R23.4, D57, D64, D69."""
+
+    def setUp(self):
+        self.step = step(read(SKILL), "Update the docs")
+
+    def test_only_after_tests_pass_or_the_users_answer(self):
+        self.assertRegex(self.step, r"(?i)only after the tests passed, or after the user's answer")
+
+    def test_leaves_docs_alone_when_no_requirement_changed(self):
+        self.assertRegex(self.step, r"(?i)bug fix[^\n]*leave `docs/` untouched")
+
+    def test_goes_through_amend_then_tags_the_row(self):
+        self.assertIn("budhilthijm-skills:amend", self.step)
+        self.assertRegex(self.step, r"--add-child|new child row")
+        self.assertRegex(self.step, r"update_status\.py\S* --docs docs --row")
+        self.assertRegex(self.step, r"`✅`[^\n]*acceptance[^\n]*ran[^\n]*passed[^\n]*`🔵`")
+
+    def test_no_requirements_and_no_jumppoint(self):
+        self.assertRegex(self.step, r"(?i)no `docs/REQUIREMENTS\.md`[^\n]*no docs were updated")
+        self.assertRegex(read(SKILL), r"(?i)no JUMPPOINT offer")
+
+
+class AmendUnderTweak(unittest.TestCase):
+    def setUp(self):
+        text = read(os.path.join(ROOT, "skills", "amend", "SKILL.md"))
+        m = re.search(r"^## When tweak runs amend\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+        self.section = m.group(1) if m else ""
+
+    def test_no_jumppoint_offer(self):
+        self.assertRegex(self.section, r"(?i)skip step 11")
+
+    def test_a_new_child_writes_no_stale_flags_and_is_not_placed_in_a_phase(self):
+        self.assertRegex(self.section, r"(?i)new child[^\n]*skip steps 6[^\n]*8")
+        self.assertRegex(self.section, r"(?i)no stale flag")
+
+    def test_a_reword_is_still_flagged(self):
+        self.assertRegex(self.section, r"(?i)reword[^\n]*step 6[^\n]*flag")
+
+    def test_conventions_names_the_exception(self):
+        text = read(os.path.join(ROOT, "templates", "CONVENTIONS.md"))
+        offer = text.split("## Offer protocol", 1)[1].split("\n## ", 1)[0]
+        self.assertRegex(offer, r"\*\*tweak's exception\*\*[^\n]*amend[^\n]*no offer")
 
 
 class ReadmeRow(unittest.TestCase):

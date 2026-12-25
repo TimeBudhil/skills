@@ -134,7 +134,9 @@ for cap in caps:
     elif len(whole) > 1:
         fail(f"{cap} in phases {whole} (must be exactly one)")
     elif not whole:
-        if not kids or not all(kids.values()):
+        # D64: a built row counts under the phase that lists its capability's other children
+        built = set(re.findall(r"^\| (R\d+\.\d+) \|.*\| `(?:🔵|✅)` \|$", inscope, re.M))
+        if not any(kids.values()) or any(not v and k not in built for k, v in kids.items()):
             fail(f"{cap} not in any phase (or some of its children missing)")
         for k, v in kids.items():
             if len(v) > 1:

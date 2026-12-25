@@ -83,6 +83,8 @@ Every skill that writes docs ends with this step, after its own docs are written
 
 4. **Relay, in two steps** (D48, D67). The subagent first replies with only its proposals: a `Proposed next steps:` line, then 3–4 numbered steps, each with its exact command, the recommended one first. Ask the user one question, with those steps as the options and free text allowed. Send the answer back to the same subagent (SendMessage). It writes JUMPPOINT with the user's pick or own text as the main step and the rest of its proposals as alternatives (at most three), then replies with its one line. Show the user that line as is. Don't read JUMPPOINT afterwards to check it; the subagent did.
 
+**tweak's exception** (R23.4): tweak makes no offer, and amend makes no offer either when tweak runs it.
+
 **wireframe's exception** (R17.2): wireframe makes no offer, so a run leaves exactly one HISTORY entry in `docs/`. A skill it hands over to (grill-requirements, to-flows) still makes its own.
 
 **implement-phase's exception** (D30): at the end of a phase, implement-phase doesn't ask step 1's question. It always runs update-jumppoint with the relay above and commits JUMPPOINT on the phase branch through its script, never on the default branch, so one merge carries the code, the archive and the next step (§ Dev flow).

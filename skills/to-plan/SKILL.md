@@ -54,7 +54,7 @@ First, before grouping any R-ids, ask the user one question: "one phase or sever
 Cut the In-Scope R-ids into phases:
 
 - **Unit:** a phase closes whole capabilities (`R4`). Split a capability across phases only by its children (`R4.1, R4.2` here, `R4.3` later), never list a capability and its children both.
-- **Every In-Scope R-id in exactly one phase** (R4.1). Nothing from Stretch or Out-of-Scope.
+- **Every In-Scope R-id in exactly one phase** (R4.1). Nothing from Stretch or Out-of-Scope. A built (`🔵` or `✅`) row in no phase, whose capability's other children a phase lists, is already counted there (D64): don't add a phase for it.
 - **Order:** foundations and shared formats first (templates, data models, the doc or API others build on); then whatever unblocks the most; last, the end-to-end or migration work that needs everything. Each phase sits after every phase it needs.
 - **Blocked by:** for each phase, the phase numbers it needs done first, or `none` (R4.2). Phases with the same blockers can run in parallel; say so in the **Parallel** line.
 - **N-ids checked here:** put each N-id in the phase where its check can first run for real (a budget where the doc that has it is first written, an end-to-end check in the last phase). Every N-id lands in at least one phase.
@@ -80,7 +80,7 @@ Write `docs/PLAN.md` from the template's skeleton:
 Then check the file you wrote:
 
 - `wc -l docs/PLAN.md` is at most 150 (N1.5). If not, shorten the **Closes** and **Why here** text.
-- Every In-Scope R-id from step 1 appears in exactly one Phases row.
+- Every In-Scope R-id from step 1 appears in exactly one Phases row, apart from the built rows D64 counts (§ rules above).
 - Every `## ` heading and `- **Label:**` field is the template's, in its order.
 
 Done when all three checks pass and the user has seen the final table.
