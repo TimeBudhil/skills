@@ -69,7 +69,7 @@ _Last updated: 2026-12-24_
 | R5.1 | Writes `phases/NN-slug/phase.md` for one phase, synthesized from PLAN, its R rows, Decisions and GLOSSARY (adapted from Pocock's to-spec) | phase.md names its R-ids and D-ids and uses GLOSSARY terms | `✅` |
 | R5.2 | Reads only the phase's R rows and the D-ids they touch, not all of REQUIREMENTS | Transcript shows grep/section reads only | `✅` |
 | R5.3 | When a needed decision is missing, asks the user inline and records the answer as a new D-id (+ why in HISTORY) | No phase.md names a decision that isn't a D-id | `✅` |
-| R5.4 | phase.md has a short Behaviours section in place of User Stories: one line per edge case the R rows don't already state, each with its R-id (D59) | A new phase.md has no user stories; each Behaviours line names an R-id; `grep -ri "user stor" skills templates README.md` finds nothing | `⬜` |
+| R5.4 | phase.md has a short Behaviours section in place of User Stories: one line per edge case the R rows don't already state, each with its R-id (D59) | A new phase.md has no user stories; each Behaviours line names an R-id; `grep -ri "user stor" skills templates README.md` finds nothing | `🟡` |
 
 ### R6: to-tasks `✅`
 
