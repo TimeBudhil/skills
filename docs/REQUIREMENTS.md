@@ -234,13 +234,13 @@ _Last updated: 2026-12-24_
 | R24.1 | Lists the current conversation's potential features, decisions and action items as three plain lists in chat, one line per item (D53) | After a prototype conversation, the reply has the three lists; an empty one says none | `⬜` |
 | R24.2 | Reads no docs and writes no files, so it works in a project without the pack's docs (D53) | The transcript shows no file read or written; it runs in an empty folder | `⬜` |
 
-### R25: Agent models `⬜`
+### R25: Agent models `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R25.1 | CONVENTIONS holds one table of the pack's agents and their default model: writers (update-jumppoint, implementers, tweak's writer, review fixes, merge conflicts, to-flows) on Sonnet, review-phase's two reviewers on Opus (D58) | Every agent a pack skill starts has a row | `⬜` |
-| R25.2 | Every skill that starts an agent passes the model the table gives | On a fixture run, implementers start on Sonnet and reviewers on Opus | `⬜` |
-| R25.3 | A project overrides the defaults with one decision line in REQUIREMENTS (D58) | With an override line, agents start on the models it names; with none, on the table's | `⬜` |
+| R25.1 | CONVENTIONS holds one table of the pack's agents and their default model: writers (update-jumppoint, implementers, tweak's writer, review fixes, merge conflicts, to-flows) on Sonnet, review-phase's two reviewers on Opus (D58) | Every agent a pack skill starts has a row | `🟡` |
+| R25.2 | Every skill that starts an agent passes the model the table gives | On a fixture run, implementers start on Sonnet and reviewers on Opus | `🟡` |
+| R25.3 | A project overrides the defaults with one decision line in REQUIREMENTS (D58) | With an override line, agents start on the models it names; with none, on the table's | `🟡` |
 
 ## Stretch
 
