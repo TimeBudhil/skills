@@ -6,7 +6,7 @@
 
 **Covers:** R23.1, R23.2, R23.3, R23.5
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t06`)
 
 - [ ] The criteria of R23.1 and R23.5 hold in one headless run: the code changes through one agent started on Sonnet, and no phase or task file appears.
 - [ ] R23.3's criterion holds in that run: HEAD is unchanged, a test covers the changed behaviour, and the test result and diff are shown.
