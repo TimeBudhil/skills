@@ -6,11 +6,11 @@
 
 **Covers:** R9.5, R10.2, N1.1
 
-**Status:** `🟡` in progress (branch `phase/07-tweak-takeaways-and-agent-models-t05`)
+**Status:** `✅` verified (branch `phase/07-tweak-takeaways-and-agent-models`)
 
-- [ ] R9.5's criterion holds: a written JUMPPOINT has one main step and 2–3 alternatives, each with a command.
-- [ ] N1.1's criterion holds: that file is at most 100 lines.
-- [ ] When the user's own text replaces every proposal, it is the main step and at most three proposals are kept as alternatives.
-- [ ] When every phase is `✅`, Next still has a main step and alternatives.
-- [ ] R10.2's criterion holds, and gather-jumppoint's instructions cover a JUMPPOINT with one next action.
-- [ ] The offer protocol, implement-phase's relay and update-jumppoint describe the same relay in a static check, and all the pack's tests pass.
+- [x] R9.5's criterion holds: a written JUMPPOINT has one main step and 2–3 alternatives, each with a command.
+- [x] N1.1's criterion holds: that file is at most 100 lines.
+- [x] When the user's own text replaces every proposal, it is the main step and at most three proposals are kept as alternatives.
+- [x] When every phase is `✅`, Next still has a main step and alternatives.
+- [x] R10.2's criterion holds, and gather-jumppoint's instructions cover a JUMPPOINT with one next action.
+- [x] The offer protocol, implement-phase's relay and update-jumppoint describe the same relay in a static check, and all the pack's tests pass.

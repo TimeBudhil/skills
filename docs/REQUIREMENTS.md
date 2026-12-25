@@ -62,14 +62,14 @@ _Last updated: 2026-12-24_
 | R4.3 | Re-run keeps numbers and contents of started or done phases | A re-run after a requirements change only adds or edits unstarted phases | `✅` |
 | R4.4 | Asks "one phase or several?" before grouping any R-ids (D31) | The question comes before PLAN is written; on "one", PLAN has a single phase holding every In-Scope R-id | `✅` |
 
-### R5: to-phase-doc `🟡`
+### R5: to-phase-doc `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R5.1 | Writes `phases/NN-slug/phase.md` for one phase, synthesized from PLAN, its R rows, Decisions and GLOSSARY (adapted from Pocock's to-spec) | phase.md names its R-ids and D-ids and uses GLOSSARY terms | `✅` |
 | R5.2 | Reads only the phase's R rows and the D-ids they touch, not all of REQUIREMENTS | Transcript shows grep/section reads only | `✅` |
 | R5.3 | When a needed decision is missing, asks the user inline and records the answer as a new D-id (+ why in HISTORY) | No phase.md names a decision that isn't a D-id | `✅` |
-| R5.4 | phase.md has a short Behaviours section in place of User Stories: one line per edge case the R rows don't already state, each with its R-id (D59) | A new phase.md has no user stories; each Behaviours line names an R-id; `grep -ri "user stor" skills templates README.md` finds nothing | `🟡` |
+| R5.4 | phase.md has a short Behaviours section in place of User Stories: one line per edge case the R rows don't already state, each with its R-id (D59) | A new phase.md has no user stories; each Behaviours line names an R-id; `grep -ri "user stor" skills templates README.md` finds nothing | `✅` |
 
 ### R6: to-tasks `✅`
 
@@ -109,26 +109,26 @@ _Last updated: 2026-12-24_
 | R9.2 | Each writing skill except implement-phase (R7.6) offers it as its last step; on yes it runs in a subagent | The user is asked; the main context doesn't load the update | `🔵` |
 | R9.3 | Can be run by hand | `/update-jumppoint` works on its own | `✅` |
 | R9.4 | Proposes the next step from the project's state (e.g. no phase doc → to-phase-doc; phase done and next one not grilled → grill) and asks the user to confirm or change it; no fixed default (D23) | Each run asks with a stated proposal; the written Next matches the answer | `✅` |
-| R9.5 | JUMPPOINT's Next lists suggested next steps: one main step the user wrote, plus 2–3 alternatives in other directions, each with its exact command (D60) | After a run, Next holds one main step and 2–3 alternatives, each with a command; the file is still ≤ 100 lines (N1.1) | `🟡` |
-| R9.6 | After it writes JUMPPOINT, prints the exact gather-jumppoint command to paste into a new window, naming the branch when that JUMPPOINT isn't on the default branch yet (D61) | On an unmerged phase branch the printed command names the branch; on the default branch it names none | `⬜` |
+| R9.5 | JUMPPOINT's Next lists suggested next steps: one main step the user wrote, plus 2–3 alternatives in other directions, each with its exact command (D60) | After a run, Next holds one main step and 2–3 alternatives, each with a command; the file is still ≤ 100 lines (N1.1) | `✅` |
+| R9.6 | After it writes JUMPPOINT, prints the exact gather-jumppoint command to paste into a new window, naming the branch when that JUMPPOINT isn't on the default branch yet (D61) | On an unmerged phase branch the printed command names the branch; on the default branch it names none | `🟡` |
 
 ### R10: gather-jumppoint `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R10.1 | Reads JUMPPOINT, then only the files and IDs it links for the task; read-only | Passes the fresh-window test (N4.1) | `✅` |
-| R10.2 | Its brief shows every suggested next step in JUMPPOINT, main and alternatives, so the user picks (D60) | The brief lists each one with its command | `🟡` |
-| R10.3 | Takes an optional branch and reads JUMPPOINT and the docs it links from that branch, pushed or not, without checking it out (D61) | With JUMPPOINT only on an unpushed local branch, the command briefs from that branch and the current branch is unchanged | `⬜` |
+| R10.2 | Its brief shows every suggested next step in JUMPPOINT, main and alternatives, so the user picks (D60) | The brief lists each one with its command | `✅` |
+| R10.3 | Takes an optional branch and reads JUMPPOINT and the docs it links from that branch, pushed or not, without checking it out (D61) | With JUMPPOINT only on an unpushed local branch, the command briefs from that branch and the current branch is unchanged | `🟡` |
 
-### R11: amend `🟡`
+### R11: amend `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R11.1 | Edits a requirement or decision in place, IDs kept | Changed row keeps its ID | `✅` |
 | R11.2 | Appends the old text and the why to HISTORY | HISTORY has one entry per amend | `✅` |
 | R11.3 | Lists affected phases and tasks; updates unstarted ones, flags started ones stale for the user | Each affected item is updated or flagged; none silently left | `✅` |
-| R11.4 | Adds a queued idea to Stretch on request, with no interview: the next free S-id, one line marked as a queued idea, and one HISTORY entry (D54) | One request adds exactly one S line and one HISTORY entry; no question about scope is asked | `🟡` |
-| R11.5 | Adds one new child row under an existing capability, with its acceptance criterion and a HISTORY entry; tweak uses it (D55) | The row takes the capability's next free child ID; no other row's text changes | `🟡` |
+| R11.4 | Adds a queued idea to Stretch on request, with no interview: the next free S-id, one line marked as a queued idea, and one HISTORY entry (D54) | One request adds exactly one S line and one HISTORY entry; no question about scope is asked | `✅` |
+| R11.5 | Adds one new child row under an existing capability, with its acceptance criterion and a HISTORY entry; tweak uses it (D55) | The row takes the capability's next free child ID; no other row's text changes | `✅` |
 
 ### R12: restructure `✅`
 
@@ -227,12 +227,12 @@ _Last updated: 2026-12-24_
 | R23.4 | Updates docs only when a requirement is reworded or added, through amend; otherwise leaves docs/ untouched (D57) | A pure bug fix leaves no docs/ diff; a behaviour change leaves its row and one HISTORY entry | `⬜` |
 | R23.5 | Starts one Sonnet agent to write the change; the main window agrees the change with the user and shows the result (D63) | On a fixture run, the edits come from one agent started on Sonnet | `⬜` |
 
-### R24: get-takeaways `🟡`
+### R24: get-takeaways `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R24.1 | Lists the current conversation's potential features, decisions and action items as three plain lists in chat, one line per item (D53) | After a prototype conversation, the reply has the three lists; an empty one says none | `🟡` |
-| R24.2 | Reads no docs and writes no files, so it works in a project without the pack's docs (D53) | The transcript shows no file read or written; it runs in an empty folder | `🟡` |
+| R24.1 | Lists the current conversation's potential features, decisions and action items as three plain lists in chat, one line per item (D53) | After a prototype conversation, the reply has the three lists; an empty one says none | `✅` |
+| R24.2 | Reads no docs and writes no files, so it works in a project without the pack's docs (D53) | The transcript shows no file read or written; it runs in an empty folder | `✅` |
 
 ### R25: Agent models `🟡`
 
@@ -280,11 +280,11 @@ _Queued ideas: not investigated yet, to be grilled later._
 
 ## Non-functional
 
-### N1: Context efficiency `🟡`
+### N1: Context efficiency `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N1.1 | JUMPPOINT.md stays at or under 100 lines (budget may be raised later) | `wc -l` ≤ 100 after every update-jumppoint | `🟡` |
+| N1.1 | JUMPPOINT.md stays at or under 100 lines (budget may be raised later) | `wc -l` ≤ 100 after every update-jumppoint | `✅` |
 | N1.2 | No skill reads HISTORY.md except by grep for a named ID, or on user request | No skill instruction opens HISTORY whole | `✅` |
 | N1.3 | After creation, REQUIREMENTS.md is read by ID or section only (to-plan may read IDs and titles) | Skills grep or read sections, never the whole file | `✅` |
 | N1.4 | update-jumppoint runs in a subagent | Main session loads only its result line | `🔵` |

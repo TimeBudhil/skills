@@ -180,7 +180,7 @@ class OfferProtocolExceptions(unittest.TestCase):
         self.assertIn("proposed next step", self.body)
         self.assertIn("SendMessage", self.body)
         self.assertRegex(self.body, r"same subagent")
-        self.assertRegex(self.body, r"answer.*not the proposal|proposal.*as the suggested answer")
+        self.assertRegex(self.body, r"pick or own text as the main step")
 
     def test_brief_asks_for_the_proposal_first(self):
         """The step 3 brief matches step 4: proposal first, wait, then the one line."""

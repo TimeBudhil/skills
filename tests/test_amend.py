@@ -95,6 +95,136 @@ class Fixture:
         return text[len(HISTORY):]
 
 
+class QueueIdea(unittest.TestCase):
+    """R11.4: one Stretch line and one HISTORY entry, no why asked for."""
+
+    def setUp(self):
+        self.fx = Fixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def queue(self, *extra):
+        return self.fx.run("--queue", "--name", "CSV import", "--text", "load rows from a file", *extra)
+
+    def test_adds_exactly_one_stretch_line_with_the_next_free_id(self):
+        r = self.queue()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        line = "- **S3: CSV import**: load rows from a file. _Why stretch:_ queued idea.\n"
+        req = self.fx.read("REQUIREMENTS.md")
+        self.assertIn("needs sync first\n" + line, req)
+        self.assertEqual(req.replace(line, "").replace("2026-02-02", "2026-01-01"), REQUIREMENTS)
+        self.assertIn("queued S3", r.stdout)
+        self.assertIn("history: ## 2026-02-02: Queued S3 (S3)", r.stdout)
+
+    def test_adds_one_history_entry_saying_it_was_not_investigated(self):
+        self.queue()
+        added = self.fx.new_history()
+        self.assertEqual(added.count("\n## "), 1, added)
+        self.assertIn("\n## 2026-02-02: Queued S3 (S3)\n", added)
+        self.assertIn("- **S3:** queued: CSV import: load rows from a file. "
+                      "Added without investigation.\n", added)
+
+    def test_an_id_only_history_has_is_not_reused(self):
+        self.fx.write("HISTORY.md", HISTORY + "\n- **S7:** long gone.\n")
+        self.assertIn("queued S8", self.queue().stdout)
+
+    def test_dry_run_writes_nothing(self):
+        r = self.queue("--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("S3 new: CSV import: load rows from a file", r.stdout)
+        self.assertEqual(self.fx.read("REQUIREMENTS.md"), REQUIREMENTS)
+        self.assertEqual(self.fx.read("HISTORY.md"), HISTORY)
+
+    def test_a_queued_idea_needs_a_name_and_text(self):
+        for args in (["--queue", "--text", "x"], ["--queue", "--name", "x"]):
+            with self.subTest(args=args):
+                self.assertEqual(self.fx.run(*args).returncode, 2)
+                self.assertEqual(self.fx.read("REQUIREMENTS.md"), REQUIREMENTS)
+                self.assertEqual(self.fx.read("HISTORY.md"), HISTORY)
+
+
+class AddChild(unittest.TestCase):
+    """R11.5: one new child row under an existing capability."""
+
+    def setUp(self):
+        self.fx = Fixture()
+        self.addCleanup(self.fx.tmp.cleanup)
+
+    def add(self, cap, *extra, criterion="A toast shows", why="Asked for"):
+        args = ["--add-child", cap, "--text", "Users see a confirmation"]
+        if criterion is not None:
+            args += ["--new-criterion", criterion]
+        if why is not None:
+            args += ["--why", why]
+        return self.fx.run(*args, *extra)
+
+    def assert_refused(self, r, before=REQUIREMENTS):
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertEqual(self.fx.read("REQUIREMENTS.md"), before)
+        self.assertEqual(self.fx.read("HISTORY.md"), HISTORY)
+
+    def test_takes_the_next_free_child_id_and_changes_no_other_row(self):
+        r = self.add("R1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        row = "| R1.11 | Users see a confirmation | A toast shows | `⬜` |\n"
+        req = self.fx.read("REQUIREMENTS.md")
+        self.assertIn("| Session ends | `⬜` |\n" + row, req)
+        self.assertEqual(req.replace(row, "").replace("2026-02-02", "2026-01-01"), REQUIREMENTS)
+        self.assertIn("added R1.11", r.stdout)
+        added = self.fx.new_history()
+        self.assertEqual(added.count("\n## "), 1, added)
+        self.assertIn("\n## 2026-02-02: Added R1.11 (R1.11)\n", added)
+        self.assertIn("- **R1.11:** new: Users see a confirmation | criterion: A toast shows. Asked for.\n", added)
+
+    def test_retired_ids_are_counted(self):
+        self.fx.write("HISTORY.md", HISTORY + "\n- **R2.4 old text:** gone\n")
+        self.assertIn("added R2.5", self.add("R2").stdout)
+
+    def test_a_table_without_status_gets_a_row_without_one(self):
+        r = self.add("N1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("| Under 2 s |\n| N1.2 | Users see a confirmation | A toast shows |\n",
+                      self.fx.read("REQUIREMENTS.md"))
+
+    def test_the_capability_tag_is_rolled_up_again(self):
+        self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace("### R2: Beta `⬜`", "### R2: Beta `✅`").replace(
+            "| A CSV downloads | `⬜` |", "| A CSV downloads | `✅` |"))
+        self.assertEqual(self.add("R2").returncode, 0)
+        self.assertIn("### R2: Beta `🟡`", self.fx.read("REQUIREMENTS.md"))
+
+    def test_the_roll_up_leaves_retired_rows_out(self):
+        self.fx.write("REQUIREMENTS.md", REQUIREMENTS.replace(
+            "| A CSV downloads | `⬜` |",
+            "| A CSV downloads | `⬜` |\n| R2.2 | _Retired 2026-01-01: dropped._ | | `✅` |"))
+        self.assertEqual(self.add("R2").returncode, 0)
+        self.assertIn("### R2: Beta `⬜`", self.fx.read("REQUIREMENTS.md"))
+
+    def test_an_unknown_capability_is_refused(self):
+        for cap in ("R9", "R1.1", "R", "S1"):
+            with self.subTest(cap=cap):
+                self.assert_refused(self.add(cap))
+
+    def test_a_retired_capability_is_refused(self):
+        req = REQUIREMENTS.replace("### R2: Beta `⬜`", "### R2: _Retired 2026-01-01: dropped._ `⬜`")
+        self.fx.write("REQUIREMENTS.md", req)
+        r = self.add("R2")
+        self.assert_refused(r, before=req)
+        self.assertIn("retired", r.stderr)
+
+    def test_no_acceptance_criterion_is_refused(self):
+        self.assert_refused(self.add("R1", criterion=None))
+        self.assert_refused(self.add("R1", criterion="  "))
+
+    def test_no_why_is_refused(self):
+        self.assert_refused(self.add("R1", why=None))
+
+    def test_dry_run_writes_nothing(self):
+        r = self.add("R1", "--dry-run", why=None)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("R1.11 new: Users see a confirmation | criterion: A toast shows", r.stdout)
+        self.assertEqual(self.fx.read("REQUIREMENTS.md"), REQUIREMENTS)
+        self.assertEqual(self.fx.read("HISTORY.md"), HISTORY)
+
+
 class AmendRequirementRow(unittest.TestCase):
     def setUp(self):
         self.fx = Fixture()

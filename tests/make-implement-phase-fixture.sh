@@ -82,11 +82,9 @@ There is no way to add or multiply two integers from the command line.
 
 `calc.py` gets three subcommands: `add`, `mul`, and `both`, which prints both results.
 
-## User Stories
+## Behaviours
 
-1. As a user, I want `python3 calc.py add 2 3` to print `5` (R1.1).
-2. As a user, I want `python3 calc.py mul 2 3` to print `6` (R1.2).
-3. As a user, I want `python3 calc.py both 2 3` to print `5 6` (R1.3).
+_None._
 
 ## Implementation Decisions
 

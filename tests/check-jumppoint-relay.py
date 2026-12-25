@@ -7,7 +7,8 @@ what it says and leaves.
 Usage:
   python3 tests/check-jumppoint-relay.py proposal <run1-stream-json> <docs-dir>
       Run 1 (the subagent's first turn): its reply states a proposal on a
-      `Proposed next step:` line naming to-phase-doc, and no JUMPPOINT was written.
+      `Proposed next steps:` line then 3–4 numbered steps with commands, the first naming
+      to-phase-doc, and no JUMPPOINT was written.
   python3 tests/check-jumppoint-relay.py written <docs-dir> <answer-word> <proposal-word>
       Run 2 (after the answer is sent back): JUMPPOINT exists, its Next action holds the
       answer, not the proposal, and tests/check-jumppoint.py passes on it.
@@ -34,9 +35,12 @@ def proposal(log, docs):
     events = [json.loads(l) for l in pathlib.Path(log).read_text().splitlines() if l.startswith("{")]
     result = [e for e in events if e.get("type") == "result"]
     text = result[-1].get("result", "") if result else ""
-    line = next((l for l in text.splitlines() if "Proposed next step:" in l), "")
-    check(bool(line), f"the first reply states a proposal: {line.strip()!r}")
-    check("to-phase-doc" in line, "the proposal follows the state rule (no phase doc -> to-phase-doc)")
+    check("Proposed next steps:" in text, "the first reply states its proposals")
+    steps = re.findall(r"^\s*\d\. .*$", text, re.M)
+    check(3 <= len(steps) <= 4, f"3–4 proposed steps ({len(steps)})")
+    check(all(re.search(r"`[^`]+`", s) for s in steps), "each proposed step has a command")
+    check(bool(steps) and "to-phase-doc" in steps[0],
+          "the first follows the state rule (no phase doc -> to-phase-doc)")
     check(not (pathlib.Path(docs) / "JUMPPOINT.md").exists(), "no JUMPPOINT was written before the answer")
     writes = [b for e in events if e.get("type") == "assistant"
               for b in e.get("message", {}).get("content", [])

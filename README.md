@@ -41,11 +41,10 @@ Status: `✅` built in this version, `⬜` planned.
 | `to-tasks` | Break one phase into vertical-slice task files after the user approves the breakdown | `phase.md`, GLOSSARY | `tasks/NN-slug.md` | `✅` |
 | `implement-phase` | Build a phase's frontier tasks (or a subset), claiming each, calling tdd per task and review-phase at the end, then archive the phase | JUMPPOINT, `phase.md`, task files | Code, task checklists; HISTORY on archive; the JUMPPOINT commit on the phase branch; push and PR per the merge mode | `✅` |
 | `update-status` | Set task, requirement and phase status tags; a claim records the branch | Task Status lines, REQUIREMENTS tags, PLAN | Task Status lines, REQUIREMENTS tags, PLAN status, `phase.md` meta line | `✅` |
-| `update-jumppoint` | Rewrite JUMPPOINT: rules, doc index, next phase, blocking open questions; run at the end of implement-phase and offered by writing skills except wireframe and to-flows in brief mode (`templates/CONVENTIONS.md` § Offer protocol) | CONVENTIONS, PLAN, REQUIREMENTS (by ID), `phase.md` meta lines | JUMPPOINT | `✅` |
-| `gather-jumppoint` | Load just enough context for the next task in a fresh window; read-only | JUMPPOINT, then only the files and IDs it links | Nothing | `✅` |
-| `amend` | Change a requirement or decision in place, keep its ID, and update or flag affected phases and tasks | REQUIREMENTS (by ID), PLAN, phase docs, task files | REQUIREMENTS, HISTORY, unstarted phase and task docs | `✅` |
+| `update-jumppoint` | Rewrite JUMPPOINT: rules, doc index, next phase, blocking open questions, suggested next steps with their commands (a main one and 2–3 alternatives); run at the end of implement-phase and offered by writing skills except wireframe and to-flows in brief mode (`templates/CONVENTIONS.md` § Offer protocol) | CONVENTIONS, PLAN, REQUIREMENTS (by ID), `phase.md` meta lines | JUMPPOINT | `✅` |
+| `gather-jumppoint` | Load just enough context for the next task in a fresh window and show the suggested next steps with their commands; read-only | JUMPPOINT, then only the files and IDs it links | Nothing | `✅` |
+| `amend` | Change a requirement or decision in place, keep its ID, and update or flag affected phases and tasks; queue an idea in Stretch or add a child requirement | REQUIREMENTS (by ID), PLAN, phase docs, task files | REQUIREMENTS, HISTORY, unstarted phase and task docs | `✅` |
 | `to-flows` | Write or update one flow file from a description, wireframe or prototype, with its INDEX line; runs alone or in a subagent from a brief | `flows/INDEX.md`, the flow being updated, GLOSSARY, REQUIREMENTS (by ID) | A `flows/<kind>-<slug>.md` file and its `flows/INDEX.md` line | `✅` |
-| `stretch` | List the live Stretch items with their why stretch; hand each one the user picks to amend as a Stretch to In-Scope move; read-only | REQUIREMENTS' Stretch section (by script) | Nothing (amend writes promotions) | `✅` |
 | `restructure` | Map a project's existing docs into the standard set, then offer grill-requirements | The project's existing docs | The doc set, HISTORY, one line in CLAUDE.md | `✅` |
 | `merge-docs` | Merge two doc sets into one at the repo root `docs/`: check and ask first, restructure a source not in the layout, renumber one set's IDs and phases, ask about each clashing GLOSSARY term | Each source's JUMPPOINT, PLAN Phases table and task Status lines; GLOSSARY clashes (grep) | The root doc set (sources deleted), one HISTORY map entry | `✅` |
 | `tdd` | Build one task test-first (red, green, refactor) | The task file, GLOSSARY, code | Tests and code | `✅` |
@@ -53,6 +52,7 @@ Status: `✅` built in this version, `⬜` planned.
 | `prototype` | Answer one logic or UI question with throwaway code in a gitignored `prototypes/` folder; the logic branch is the proof-of-concept flow | GLOSSARY, REQUIREMENTS (by ID), code | Prototype code (ignored), `.gitignore`; a D-id in REQUIREMENTS and one HISTORY entry; `VISUAL-IDENTITY.md` (on a yes) | `✅` |
 | `wireframe` | Optional: sketch the flows the user lists as greyscale, unstyled screens and links, in Figma when a Figma MCP tool is available, else as HTML in a gitignored `prototypes/<slug>/` folder; offers to-flows and grill-requirements | GLOSSARY, `flows/INDEX.md`, REQUIREMENTS (by ID) | Wireframe (Figma, or ignored HTML), `.gitignore`; one HISTORY entry | `✅` |
 | `huh` | Re-pitch the last message in plain words, with its context and GLOSSARY terms | The last message, GLOSSARY | Nothing | `✅` |
+| `get-takeaways` | List this conversation's potential features, decisions and action items as three plain lists in chat | The conversation only | Nothing | `✅` |
 
 ## Docs
 
@@ -65,7 +65,7 @@ Every doc lives in the project's `docs/`. Its template, with the full rules, is 
 | `PLAN.md` | Ordered phases, their R-ids, blockers and status | to-plan; update-status sets status | Only the current phase's section and the Phases table |
 | `HISTORY.md` | Append-only log: the why behind decisions, old texts, archived phases | Any skill that adds a decision, retires an ID or archives a phase | Grepped by ID, never read whole |
 | `GLOSSARY.md` | One line per domain term | grill-requirements, then any skill that introduces a term | Every skill that writes prose, whole |
-| `phase.md` | One phase's problem, solution, user stories and decisions (`phases/NN-slug/phase.md`) | to-phase-doc | to-tasks, implement-phase, whole |
+| `phase.md` | One phase's problem, solution, behaviours and decisions (`phases/NN-slug/phase.md`) | to-phase-doc | to-tasks, implement-phase, whole |
 | `tasks/NN-slug.md` | One vertical slice: what to build, blockers, covered IDs, status, checklist | to-tasks; update-status edits Status | implement-phase and its implementers |
 | `VISUAL-IDENTITY.md` | Optional: principles, tokens (colour, type, spacing), layout and how the look was picked, at most 60 lines | prototype, after a yes to its offer | to-phase-doc, for phases that touch UI |
 | `flows/<kind>-<slug>.md` | One flow: its F-id, kind, trigger, numbered F-steps naming R or D ids, end state | to-flows | to-phase-doc, the steps that name its R-ids; implement-phase, for `dev-*.md` overrides |

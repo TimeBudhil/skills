@@ -601,9 +601,9 @@ Find cards by typing a reading in kana.
 
 Exact match on a reading, then prefix match while typing.
 
-## User Stories
+## Behaviours
 
-1. As a learner, I want to find a card by its reading, so that I can review it (R1.1, R1.2).
+- A reading with no card shows that none was found (R1.1).
 
 ## Implementation Decisions
 
